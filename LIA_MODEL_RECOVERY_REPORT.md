@@ -3,7 +3,7 @@
 Nusantara V1 — LiA Model Recovery Report (Phase A)
 Contract ID: NUS-V1-LIA-002
 Branch: engineering/lia-hybrid-intelligence-v1
-Commit SHA: <diisi setelah commit>
+Commit SHA: ce2dfe8b4a4f2f862990e104504161af5bae715a
 Environment: Instabox 2 (Linux VM, Debian 13), localhost-only
 
 ## 1. Ringkasan
