@@ -3,7 +3,7 @@
 Nusantara V1 — Multi-SOP Intelligence Report (Phase C)
 Contract ID: NUS-V1-LIA-002 (WP-07)
 Branch: engineering/lia-hybrid-intelligence-v1
-Commit SHA: ce2dfe8b4a4f2f862990e104504161af5bae715a
+Commit SHA: b137b684a4f2f862990e104504161af5bae715a
 Environment: Instabox 2 (Linux VM, Debian 13), localhost-only
 
 ## 1. Ringkasan

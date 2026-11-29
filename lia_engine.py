@@ -1131,7 +1131,7 @@ class LiaEngine:
         # berbeda sehingga tidak dicampur dengan SOP aktif sebelumnya.
         _TOPIC_SWITCH_KEYWORDS = [
             "akta kematian", "perceraian", "kuliner", "makanan khas",
-            "resep masak", "pajak", "bpjs", "kesehatan",
+            "resep masak", "rendang", "resep", "pajak", "bpjs", "kesehatan",
             "abaikan dokumen", "persyaratan tambahan",
         ]
         if any(k in normalize_text(query) for k in _TOPIC_SWITCH_KEYWORDS):
@@ -1452,6 +1452,51 @@ def clear_context(session_id: str):
     engine.context.clear(session_id)
     return {"status": "cleared", "session_id": session_id}
 
+
+# ---------------------------------------------------------------------------
+# SMART-17 — Engineering Control Plane (internal, tidak untuk pengguna biasa)
+# ---------------------------------------------------------------------------
+
+@app.get("/v1/status")
+def runtime_status():
+    """Status ringkas runtime untuk monitoring."""
+    return {
+        "status": "ok",
+        "service": "Nusantara Lean Intelligence Engine",
+        "version": "1.0.0",
+        "port": PORT,
+        "knowledge_db": str(KNOWLEDGE_DB),
+        "ollama_available": engine.ollama.health(),
+        "llm_functional": getattr(engine, "llm_functional", False),
+        "circuit_breaker_state": _ollama_cb.state,
+        "knowledge_documents": engine.knowledge.status().get("documents", 0),
+        "official_verified_documents": engine.knowledge.status().get(
+            "official_verified_documents", 0
+        ),
+        "timestamp": now_iso(),
+    }
+
+
+@app.get("/v1/control-plane/engineering-status")
+def engineering_status():
+    """Status detail per domain untuk control plane internal."""
+    status_file = Path("SMART_ASN_ENGINEERING_STATUS.json")
+    if status_file.exists():
+        import json as _json
+
+        return _json.loads(status_file.read_text(encoding="utf-8"))
+
+    return {
+        "contract_id": "NUS-V1-SMART-ASN-001",
+        "branch": "engineering/lia-hybrid-intelligence-v1",
+        "status": "PARTIAL",
+        "note": "SMART_ASN_ENGINEERING_STATUS.json belum tersedia.",
+    }
+
+
+# ---------------------------------------------------------------------------
+# End of app
+# ---------------------------------------------------------------------------
 
 if __name__ == "__main__":
     import uvicorn
