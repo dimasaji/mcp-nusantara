@@ -401,14 +401,14 @@ _FIELD_RULES = [
     ("prosedur", ["prosedur", "tata cara", "langkah", "bagaimana cara", "caranya",
                    "mengajukan", "proses", "menu", "tahapan", "berurutan",
                    "tahap"]),
-    ("responsible_actors", ["pelaksana", "siapa yang", "petugas", "kasi",
-                            "penanggung jawab"]),
+    ("issuing_body", ["instansi", "penerbit", "pemerintah", "dinas", "siapa yang",
+                      "biting"]),
+    ("pelaksana", ["pelaksana", "siapa", "siapa yang", "petugas", "kasi",
+                   "penanggung jawab"]),
     ("waktu_penyelesaian", ["waktu", "lama", "berapa hari", "berapa lama",
                              "menit", "jam", "hari kerja", "cepat", "selesai",
                              "total waktu"]),
     ("service_output", ["output", "hasil", "diterima", "mendapatkan", "kartu"]),
-    ("issuing_body", ["instansi", "penerbit", "pemerintah", "dinas", "siapa yang",
-                      "biting"]),
     ("dasar_hukum", ["dasar hukum", "peraturan", "undang-undang", "perppu", "perda",
                      "perpres", "hukum", "peraturan pemerintah"]),
     ("equipment", ["peralatan", "alat", "printer", "komputer"]),
@@ -676,6 +676,90 @@ class OllamaEngine:
 
 
 # ---------------------------------------------------------------------------
+# WP-03 — Circuit breaker untuk model lokal
+# ---------------------------------------------------------------------------
+
+ROUTING_LOG_DIR = Path("evidence/lia-hybrid/phase-b")
+ROUTING_LOG_FILE = ROUTING_LOG_DIR / "routing-decisions.jsonl"
+ROUTING_LOG_DIR.mkdir(parents=True, exist_ok=True)
+
+
+class OllamaCircuitBreaker:
+    """Mencegah pemanggilan berulang ke model yang gagal/timeout.
+
+    State: CLOSED (normal), OPEN (melampaui ambang kegagalan, tidak memanggil
+    model langsung), HALF_OPEN (percobaan pemulihan terbatas).
+    """
+
+    def __init__(self, failure_threshold: int = 3, cooldown_seconds: int = 60):
+        self.failure_threshold = failure_threshold
+        self.cooldown_seconds = cooldown_seconds
+        self.failures = 0
+        self.state = "CLOSED"
+        self.last_failure_time: Optional[float] = None
+
+    def record_success(self) -> None:
+        self.failures = 0
+        self.state = "CLOSED"
+        self.last_failure_time = None
+
+    def record_failure(self) -> None:
+        self.failures += 1
+        self.last_failure_time = time.perf_counter()
+        if self.failures >= self.failure_threshold:
+            self.state = "OPEN"
+
+    def can_call(self) -> bool:
+        if self.state == "CLOSED":
+            return True
+        if self.state == "OPEN":
+            if self.last_failure_time is not None and (
+                time.perf_counter() - self.last_failure_time
+            ) >= self.cooldown_seconds:
+                self.state = "HALF_OPEN"
+                return True
+            return False
+        return True  # HALF_OPEN: coba sekali
+
+    def __bool__(self) -> bool:
+        return self.can_call()
+
+
+_ollama_cb = OllamaCircuitBreaker()
+
+
+def log_routing_decision(
+    session_id: str,
+    query: str,
+    path: str,
+    reason: str,
+    model_used: Optional[str],
+    model_available: bool,
+    latency_ms: int,
+    verification_status: dict[str, Any],
+    token_usage: int,
+) -> None:
+    """Tulis setiap keputusan routing ke berkas log (JSONL)."""
+    record = {
+        "timestamp": now_iso(),
+        "session_id": session_id,
+        "query": query,
+        "routing_path": path,
+        "reason": reason,
+        "model_used": model_used,
+        "model_available": model_available,
+        "latency_ms": latency_ms,
+        "verification": verification_status,
+        "token_usage": token_usage,
+    }
+    try:
+        with ROUTING_LOG_FILE.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError:
+        pass  # log gagal tidak boleh mengganggu respons
+
+
+# ---------------------------------------------------------------------------
 # WP-06 Evidence and Answer Verifier
 # ---------------------------------------------------------------------------
 
@@ -732,6 +816,34 @@ class LiaEngine:
         self.verifier = Verifier()
         # Muat ulang structured SOP dari dokumen agar selalu segar.
         load_structured_sop(force_reload=True)
+        # Deteksi apakah model lokal benar-benar fungsional (generate, bukan
+        # hanya /api tags). Sumber daya VPS terbatas → ditandai non-fungsional
+        # dan semua deep-path dialirkan ke safe fallback.
+        self.llm_functional = self._probe_llm()
+
+    def _probe_llm(self) -> bool:
+        """Coba generate singkat dengan timeout pendek. Jika gagal, model
+        dianggap non-fungsional dan deep-path tidak akan dicoba."""
+        import urllib.request, urllib.error, json
+        payload = {
+            "model": OLLAMA_MODEL,
+            "messages": [{"role": "user", "content": "Halo"}],
+            "stream": False,
+            "keep_alive": "0",
+            "options": {"num_thread": 2, "num_ctx": 512, "num_predict": 8, "temperature": 0.2},
+        }
+        body = json.dumps(payload).encode()
+        req = urllib.request.Request(
+            f"{OLLAMA_URL}/api/chat", data=body,
+            headers={"Content-Type": "application/json"}, method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                raw = resp.read().decode()
+                d = json.loads(raw)
+                return bool(d.get("message", {}).get("content", "").strip())
+        except Exception:
+            return False
 
     def health(self) -> dict[str, Any]:
         return {
@@ -912,8 +1024,7 @@ class LiaEngine:
             service = ctx["active_service"]
 
         # WP-04 Deteksi perpindahan topik: reset layanan aktif jika topik jelas
-        # berbeda (mis. akta kematian, perceraian, kuliner) sehingga tidak
-        # dicampur dengan SOP aktif sebelumnya.
+        # berbeda sehingga tidak dicampur dengan SOP aktif sebelumnya.
         _TOPIC_SWITCH_KEYWORDS = [
             "akta kematian", "perceraian", "kuliner", "makanan khas",
             "resep masak", "pajak", "bpjs", "kesehatan",
@@ -928,6 +1039,11 @@ class LiaEngine:
         # ---- Logika router (WP-03 / WP-04) ----
         answer: str
         mode: str
+        routing_path: str
+        routing_reason: str
+        model_used: Optional[str] = None
+        model_available: bool = self.ollama.health()
+        token_usage: int = 0
 
         sop = structured_sop_for(service)
 
@@ -943,12 +1059,15 @@ class LiaEngine:
         )
 
         if is_out_of_scope:
+            # Safe Fallback: abstention, tidak ada klaim di luar dokumen.
             answer = (
                 "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar "
                 "cakupan SOP yang tersedia. Tidak ada klaim yang diajukan di luar "
                 "dokumen."
             )
             mode = "di_luar_cakupan"
+            routing_path = "safe_fallback"
+            routing_reason = "pertanyaan di luar cakupan SOP yang tersedia"
         else:
             # Tentukan field SOP: prioritas match_field (spesifik), lalu
             # intent classifier untuk kategori konten umum.
@@ -979,6 +1098,7 @@ class LiaEngine:
             if ("jaminan" in nq or "menjamin" in nq) and (
                 "satu menit" in nq or "1 menit" in nq
             ):
+                # Safe Fallback: klaim tidak didukung dokumen → abstention.
                 durasi = ""
                 if sop and sop.processing_duration.status == "FOUND":
                     durasi = sop.processing_duration.value
@@ -989,7 +1109,10 @@ class LiaEngine:
                     "Tidak ada klaim tentang penyelesaian dalam satu menit dalam dokumen."
                 )
                 mode = "claim_rejection"
+                routing_path = "safe_fallback"
+                routing_reason = "claim_rejection_tidak_didukung_dokumen"
             elif chosen_field == "issue_date" and "berlaku" in normalize_text(query):
+                # Keterbatasan validitas SOP: tidak mengklaim keberlakuan tanpa bukti.
                 issue_date_val = ""
                 if sop and sop.issue_date.status == "FOUND":
                     issue_date_val = sop.issue_date.value
@@ -1002,6 +1125,8 @@ class LiaEngine:
                     "bukti dari dokumen."
                 )
                 mode = "validity_abstention"
+                routing_path = "fast_path"
+                routing_reason = "validity_abstention_dari_dokumen"
             elif chosen_field == "citation_page":
                 # Jawaban spesifik halaman sumber (citation).
                 pages = sop.source_pages if sop else []
@@ -1012,10 +1137,15 @@ class LiaEngine:
                         f"({sop.source_file if sop else 'dokumen SOP'})."
                     )
                     mode = "citation_page"
+                    routing_path = "fast_path"
+                    routing_reason = "citation_halaman_sumber"
                 else:
                     answer = ("Maaf, informasi halaman sumber tidak tersedia.")
                     mode = "tidak_diketahui"
+                    routing_path = "safe_fallback"
+                    routing_reason = "halaman_sumber_tidak_tersedia"
             elif chosen_field and sop and sop.get(chosen_field).status == "FOUND":
+                # FAST PATH — structured knowledge, LLM tidak dipakai (token 0).
                 label = {
                     "persyaratan": "Persyaratan layanan",
                     "prosedur": "Prosedur layanan",
@@ -1037,14 +1167,39 @@ class LiaEngine:
                 lines.append("- " + _field_text(sop.get(chosen_field)))
                 answer = "\n".join(lines)
                 mode = "faktual_struktur"
+                routing_path = "fast_path"
+                routing_reason = f"field_{chosen_field}_tersedia_dalam_sop"
+            elif evidence and self.llm_functional and _ollama_cb.can_call():
+                # DEEP PATH — knowledge-grounded LLM reasoning, hanya jika model
+                # benar-benar fungsional dan circuit breaker tertutup.
+                try:
+                    t_llm = time.perf_counter()
+                    answer = self._llm_answer(query, evidence, session_id)
+                    dt_llm = int((time.perf_counter() - t_llm) * 1000)
+                    _ollama_cb.record_success()
+                    mode = "sintesis_llm_lokal"
+                    routing_path = "deep_path"
+                    routing_reason = "sintesis_dengan_model_lokal"
+                    model_used = OLLAMA_MODEL
+                    token_usage = len((answer or "").split())
+                except RuntimeError:
+                    _ollama_cb.record_failure()
+                    answer = self._structured_answer(query, intent, evidence)
+                    mode = "faktual_evidence"
+                    routing_path = "safe_fallback"
+                    routing_reason = "model_gagal_atau_timeout_fallback_struktural"
             elif evidence:
-                # Fallback: sintesis dari evidence yang tersedia.
+                # Fallback terstruktur tanpa LLM (Fast Path dari evidence).
                 answer = self._structured_answer(query, intent, evidence)
                 mode = "faktual_evidence"
+                routing_path = "fast_path"
+                routing_reason = "fallback_evidence_tanpa_llm"
             else:
                 answer = ("Maaf, saya belum menemukan informasi yang cukup dalam basis "
                           "pengetahuan untuk menjawab pertanyaan ini.")
                 mode = "tidak_diketahui"
+                routing_path = "safe_fallback"
+                routing_reason = "evidence_tidak_cukupi"
 
         # WP-06 Verifier
         verification = self.verifier.verify(answer, evidence, intent,
@@ -1080,6 +1235,19 @@ class LiaEngine:
                 "service": e.get("service"),
             })
 
+        # Catat keputusan routing (WP-03).
+        log_routing_decision(
+            session_id=session_id,
+            query=query,
+            path=routing_path,
+            reason=routing_reason,
+            model_used=model_used,
+            model_available=model_available,
+            latency_ms=elapsed_ms,
+            verification_status=verification,
+            token_usage=token_usage,
+        )
+
         result: dict[str, Any] = {
             "status": "ok",
             "answer": answer,
@@ -1092,6 +1260,15 @@ class LiaEngine:
             "knowledge": {"count": len(evidence), "items": evidence},
             "evidence": evidence,
             "verification": verification,
+            "routing": {
+                "path": routing_path,
+                "reason": routing_reason,
+                "model_used": model_used,
+                "model_available": model_available,
+                "latency_ms": elapsed_ms,
+                "verification_status": verification,
+                "token_usage": token_usage,
+            },
             "trust": {
                 "supports_claim": bool(evidence),
                 "confidence": verification.get("citation_valid", False),
@@ -1111,8 +1288,9 @@ class LiaEngine:
         }
         if DEVELOPER_MODE:
             result["_debug"] = {
-                "field_category": field_category,
+                "routing_path": routing_path,
                 "ollama_available": self.ollama.health(),
+                "circuit_breaker_state": _ollama_cb.state,
                 "evidence_min_score": EVIDENCE_MIN_SCORE,
             }
         return result
