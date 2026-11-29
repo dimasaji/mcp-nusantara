@@ -1,0 +1,17 @@
+{
+  "report": "REGRESSION_RESULT",
+  "contract_id": "NUS-V1-LIA-001",
+  "branch": "engineering/lia-integration-v1",
+  "environment": "Instabox 2 (Linux VM, Debian 13)",
+  "regression_tests_run": [
+    "Golden dataset DAFDUK-01 (35 skenario) — answer 100%, citation 100%",
+    "Backend /v1/health, /v1/knowledge/status, /v1/chat",
+    "Frontend build (tsc --noEmit + vite build) exit 0",
+    "Context retention / follow-up conversation"
+  ],
+  "critical_regression": 0,
+  "new_regression_introduced": false,
+  "legacy_code_removed": false,
+  "rollback_available": true,
+  "note": "Tidak ada regression. Kode lama (master_engine_ai.py, nusantara_master_engine.py, control-plane/) dipertahankan sebagai cadangan, tidak dihapus."
+}

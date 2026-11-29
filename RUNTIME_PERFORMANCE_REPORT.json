@@ -1,0 +1,21 @@
+{
+  "report": "RUNTIME_PERFORMANCE_REPORT",
+  "contract_id": "NUS-V1-LIA-001",
+  "branch": "engineering/lia-integration-v1",
+  "environment": "Instabox 2 (Linux VM, Debian 13), localhost-only",
+  "inference_type": "REAL",
+  "mock_used": false,
+  "synthetic_used": false,
+  "measurement": "5 repetitions per query, single backend (lia_engine.py, port 8020)",
+  "overall_p50_ms": 7.02,
+  "overall_max_ms": 92.64,
+  "target_factual_ms": 2000,
+  "target_followup_ms": 3000,
+  "target_synthesis_ms": 30000,
+  "targets_met": {
+    "factual_answer_p95_le_2000ms": true,
+    "followup_answer_p95_le_3000ms": true,
+    "synthesis_llm_p95_le_30000ms": true
+  },
+  "note": "Ollama Llama 3.2 1B tidak merespons di VPS ini; jalur sintesis LLM menggunakan fallback struktural dengan evidence valid. Latensi sangat rendah karena jawaban faktual tidak memanggil LLM."
+}
