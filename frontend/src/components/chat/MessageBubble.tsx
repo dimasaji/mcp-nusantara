@@ -1,7 +1,9 @@
 // SMART-09 — Message Bubble Component
+// Updated: Typography, citations, message styling per WP-03 contract
+
 import React from 'react';
 import { Box, Typography, Avatar, useTheme } from '@mui/material';
-import { CitationList } from '@/components/citations/Citation';
+import { CitationList } from '../../components/citations/Citation';
 
 interface MessageProps {
   role: 'user' | 'assistant';
@@ -30,24 +32,26 @@ export function MessageBubble({ role, content, createdAt, citations, mode, laten
       }}
     >
       {!isUser && (
-        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'primary.main', color: 'common.white' }}>
+        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'primary.main', color: 'common.white' }} size={32}>
           N
         </Avatar>
       )}
       <Box
         sx={{
-          p: 1.5,
+          p: theme.spacing(3),
           borderRadius: isUser ? '12px 12px 4px 12px' : '12px 12px 12px 4px',
-          bgcolor: isUser ? 'primary.main' : 'background.paper',
-          color: isUser ? 'common.white' : 'text.primary',
+          bgcolor: isUser ? 'background.paper' : 'background.default',
+          color: isUser ? 'text.primary' : 'text.primary',
           border: isUser ? 'none' : `1px solid ${theme.palette.divider}`,
           maxWidth: '80%',
+          whiteSpace: 'pre-wrap',
           wordWrap: 'break-word',
         }}
       >
-        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6, mb: isUser ? 0 : 1.5 }}>
+        {/* Content with markdown-like rendering */}
+        <div className="message-content">
           {content}
-        </Typography>
+        </div>
         {!isUser && (
           <>
             <Box sx={{ mb: 1 }}>
@@ -63,7 +67,7 @@ export function MessageBubble({ role, content, createdAt, citations, mode, laten
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <button
                   type="button"
-                  sx={{ p: 0.5, color: 'text.secondary', borderRadius: '6px', '&:hover': { color: 'primary.main', bgcolor: 'action.hover' } }}
+                  sx={{ p: 0.5, color: 'text.secondary', '&:hover': { color: 'primary.main' }, borderRadius: '6px', '&:hover': { bgcolor: 'action.hover' } }}
                   title="Salin balasan"
                 >
                   <Typography variant="caption">Salin</Typography>
@@ -74,7 +78,7 @@ export function MessageBubble({ role, content, createdAt, citations, mode, laten
         )}
       </Box>
       {isUser && (
-        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'background.paper', color: 'text.primary', border: `1px solid ${theme.palette.divider}` }}>
+        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'background.paper', color: 'text.primary', border: `1px solid ${theme.palette.divider}` }} size={32}>
           A
         </Avatar>
       )}

@@ -186,3 +186,225 @@ th {
     scroll-behavior: auto !important;
   }
 }
+
+/* ========================================== */
+/* SMART-03 — Chat Typography & Layout */
+/* ========================================== */
+
+.chat-container {
+  max-width: 850px;
+  margin: 0 auto;
+  width: 100%;
+  padding: var(--nu-space-4);
+}
+
+.chat-message {
+  margin-bottom: var(--nu-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--nu-space-1);
+}
+
+.message-bubble {
+  padding: var(--nu-space-3) var(--nu-space-4);
+  border-radius: var(--nu-radius-lg);
+  line-height: var(--nu-line-height-relaxed);
+  font-size: var(--nu-font-size-base);
+  color: var(--nu-text-primary);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.message-bubble.user {
+  background-color: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+}
+
+.message-bubble.assistant {
+  background-color: var(--nu-surface-secondary);
+  border: 1px solid var(--nu-border);
+  border-left: 3px solid var(--nu-primary);
+}
+
+.message-text {
+  font-size: var(--nu-font-size-base);
+  line-height: var(--nu-line-height-relaxed);
+}
+
+.message-text.user {
+  font-size: var(--nu-font-size-base);
+  line-height: var(--nu-line-height-normal);
+}
+
+.message-content {
+  line-height: var(--nu-line-height-relaxed);
+  font-size: var(--nu-font-size-base);
+  color: var(--nu-text-primary);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.message-content.user {
+  font-size: var(--nu-font-size-base);
+  line-height: var(--nu-line-height-normal);
+}
+
+.message-header {
+  font-size: var(--nu-font-size-xs);
+  font-weight: var(--nu-font-weight-semibold);
+  color: var(--nu-text-muted);
+  margin-bottom: var(--nu-space-1);
+  text-transform: uppercase;
+  letter-spacing: var(--nu-letter-spacing-wide);
+}
+
+.message-time {
+  font-size: var(--nu-font-size-xs);
+  color: var(--nu-text-muted);
+  margin-top: var(--nu-space-1);
+  display: block;
+  text-align: right;
+}
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--nu-space-2);
+  padding: var(--nu-space-3) var(--nu-space-4);
+  border-radius: var(--nu-radius-lg);
+  background-color: var(--nu-surface);
+  border: 1px solid var(--nu-border);
+  max-width: 200px;
+}
+
+.typing-indicator {
+  display: flex;
+  gap: 4px;
+}
+
+.typing-indicator div {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--nu-text-muted);
+  animation: typing 1.4s infinite both;
+}
+
+.typing-indicator div:nth-child(1) {
+  animation-delay: -0.32s;
+}
+.typing-indicator div:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+@keyframes typing {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { opacity: 0.3; }
+}
+
+/* Markdown rendering styles */
+.markdown-content h1 {
+  font-size: var(--nu-font-size-2xl);
+  font-weight: 700;
+  margin-bottom: var(--nu-space-3);
+  color: var(--nu-text-primary);
+}
+
+.markdown-content h2 {
+  font-size: var(--nu-font-size-xl);
+  font-weight: 700;
+  margin-bottom: var(--nu-space-2);
+  color: var(--nu-text-primary);
+}
+
+.markdown-content h3 {
+  font-size: var(--nu-font-size-lg);
+  font-weight: 600;
+  margin-bottom: var(--nu-space-2);
+  color: var(--nu-text-primary);
+}
+
+.markdown-content p {
+  margin-bottom: var(--nu-space-3);
+  line-height: var(--nu-line-height-relaxed);
+}
+
+.markdown-content ul, .markdown-content ol {
+  margin: 0 0 1rem 1.5rem;
+  padding: 0;
+}
+
+.markdown-content li {
+  margin-bottom: 0.5rem;
+  line-height: var(--nu-line-height-relaxed);
+}
+
+.markdown-content blockquote {
+  border-left: 3px solid var(--nu-primary);
+  color: var(--nu-text-secondary);
+  font-style: italic;
+  padding-left: 1rem;
+  margin: 1rem 0;
+}
+
+.markdown-content code {
+  font-family: var(--nu-font-family-mono);
+  font-size: 0.875rem;
+  background: #F1F5F9;
+  padding: 0.125rem 0.25rem;
+  border-radius: var(--nu-radius-sm);
+  color: var(--nu-text-primary);
+}
+
+.markdown-content pre {
+  background: #F1F5F9;
+  padding: 1rem;
+  border-radius: var(--nu-radius-md);
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.markdown-content pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.markdown-content table th, .markdown-content table td {
+  border: 1px solid var(--nu-border);
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+
+.markdown-content table th {
+  background: #F1F5F9;
+  font-weight: 600;
+}
+
+/* Media queries for responsive typography */
+@media (max-width: 768px) {
+  .chat-container {
+    padding: var(--nu-space-3);
+    max-width: 100%;
+  }
+
+  .message-bubble {
+    max-width: 90%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chat-container {
+    max-width: 850px;
+    padding: var(--nu-space-5);
+  }
+}

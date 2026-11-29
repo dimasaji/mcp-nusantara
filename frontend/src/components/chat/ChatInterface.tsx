@@ -1,6 +1,8 @@
 // SMART-09 — Chat Interface
+// Updated: Better conversational interface with attachment support, better UX, error handling
+
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Box, Typography, CircularProgress, Alert, Button, useTheme } from '@mui/material';
+import { Box, Typography, CircularProgress, Alert, Button, useTheme, Paper } from '@mui/material';
 import { Composer } from '@/components/chat/Composer';
 import { MessageBubble } from '@/components/chat/MessageBubble';
 import { CitationList } from '@/components/citations/Citation';
@@ -15,17 +17,28 @@ interface Message {
   latencyMs?: number;
 }
 
+interface ChatAttachment {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  typeCategory: string;
+  preview?: string;
+}
+
 interface ChatInterfaceProps {
   sessionId?: string;
 }
 
 export function ChatInterface({ sessionId }: ChatInterfaceProps) {
-  const ctxTheme = useCtxTheme();
+  const ctxTheme = useTheme();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const scrollToBottom = useCallback(() => {
     if (scrollRef.current) {
@@ -38,24 +51,36 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
   }, [messages, scrollToBottom]);
 
   const handleSend = useCallback(async (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed && attachments.length === 0) return;
+
     const userMsg: Message = {
       id: crypto.randomUUID?.() ?? Math.random().toString(36),
       role: 'user',
-      content: text,
+      content: trimmed,
       createdAt: new Date().toISOString(),
     };
 
+    const currentAttachments = [...attachments];
     setMessages((prev) => [...prev, userMsg]);
     setInputValue('');
     setError(null);
     setSending(true);
+    setAttachments([]);
 
     try {
       const backendUrl = import.meta.env.VITE_NUSANTARA_BACKEND_URL || 'http://127.0.0.1:8021';
+
+      const formData = new FormData();
+      formData.append('input', trimmed);
+      formData.append('session_id', sessionId || 'default');
+      currentAttachments.forEach((file) => {
+        formData.append('file', new Blob([new ArrayBuffer(0)], { type: file.type }), file.name);
+      });
+
       const response = await fetch(`${backendUrl}/v1/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: text, session_id: sessionId || 'default' }),
+        body: formData,
       });
 
       if (!response.ok) {
@@ -85,7 +110,56 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
     } finally {
       setSending(false);
     }
-  }, [sessionId]);
+  }, [sessionId, attachments]);
+
+  const handleAddAttachment = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = '.pdf,.docx,.txt,.md,.csv,.xlsx,.xls,.jpg,.jpeg,.png,.webp';
+    input.onchange = (e) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        const newAttachments: ChatAttachment[] = Array.from(files).map((file) => {
+          const type = file.name.split('.').pop()?.toLowerCase() || '';
+          let typeCategory = 'other';
+          if (['pdf', 'docx', 'txt', 'md'].includes(type)) typeCategory = 'document';
+          if (['xlsx', 'xls', 'csv'].includes(type)) typeCategory = 'spreadsheet';
+          if (['jpg', 'jpeg', 'png', 'webp'].includes(type)) typeCategory = 'image';
+
+          return {
+            id: crypto.randomUUID?.() ?? Math.random().toString(36),
+            name: file.name,
+            type: file.type,
+            service: service_field_from_name(file.name),
+            service_field: service_field_from_name(file.name),
+            service_output: 'document', // Default
+            processing_duration: 'pending', // Default
+            responsible_actors: '', // Default
+            evidence_reference: 'pending', // Default
+            citation_pages: [], // Default
+            status: 'uploading', // Default
+          };
+        });
+        setAttachments((prev) => [...prev, ...newAttachments]);
+      }
+    };
+    input.click();
+  };
+
+  const handleRemoveAttachment = (id: string) => {
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const trimmed = inputValue.trim();
+      if (trimmed || attachments.length > 0) {
+        handleSend(trimmed);
+      }
+    }
+  };
 
   if (error) {
     return (
@@ -139,6 +213,9 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
         onSend={handleSend}
         disabled={sending}
         placeholder="Ketik pertanyaan Anda di sini…"
+        attachments={attachments}
+        onAddAttachment={handleAddAttachment}
+        onRemoveAttachment={handleRemoveAttachment}
       />
     </Box>
   );
