@@ -1,5 +1,5 @@
 // SMART-09 — Chat Interface
-// Updated: Better conversational interface with attachment support, better UX, error handling
+// Updated: Backend terhubung, file asli dikirim via FormData, bukan empty Blob
 
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Box, Typography, CircularProgress, Alert, Button, useTheme, Paper } from '@mui/material';
@@ -23,7 +23,7 @@ interface ChatAttachment {
   type: string;
   size: number;
   typeCategory: string;
-  preview?: string;
+  file: File; // IMPORTANT: Simpan File asli
 }
 
 interface ChatInterfaceProps {
@@ -74,8 +74,9 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       const formData = new FormData();
       formData.append('input', trimmed);
       formData.append('session_id', sessionId || 'default');
+      // IMPORTANT: Kirim File asli, bukan empty Blob
       currentAttachments.forEach((file) => {
-        formData.append('file', new Blob([new ArrayBuffer(0)], { type: file.type }), file.name);
+        formData.append('files', file.file, file.name);
       });
 
       const response = await fetch(`${backendUrl}/v1/chat`, {
@@ -117,7 +118,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
     input.type = 'file';
     input.multiple = true;
     input.accept = '.pdf,.docx,.txt,.md,.csv,.xlsx,.xls,.jpg,.jpeg,.png,.webp';
-    input.onchange = (e) => {
+    input.onchange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const files = e.target.files;
       if (files && files.length > 0) {
         const newAttachments: ChatAttachment[] = Array.from(files).map((file) => {
@@ -131,14 +132,15 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
             id: crypto.randomUUID?.() ?? Math.random().toString(36),
             name: file.name,
             type: file.type,
-            service: service_field_from_name(file.name),
-            service_field: service_field_from_name(file.name),
-            service_output: 'document', // Default
-            processing_duration: 'pending', // Default
-            responsible_actors: '', // Default
-            evidence_reference: 'pending', // Default
-            citation_pages: [], // Default
-            status: 'uploading', // Default
+            service: typeCategory,
+            service_field: typeCategory,
+            service_output: 'document',
+            processing_duration: 'pending',
+            responsible_actors: '',
+            evidence_reference: 'pending',
+            citation_pages: [],
+            status: 'uploading',
+            file, // IMPORTANT: Simpan File asli
           };
         });
         setAttachments((prev) => [...prev, ...newAttachments]);

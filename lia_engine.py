@@ -27,11 +27,13 @@ import re
 import sqlite3
 import time
 import uuid
+import shutil
+import mimetypes
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel
 
 from sop_extractor import (
@@ -86,6 +88,56 @@ EVIDENCE_MIN_SCORE = float(_env("EVIDENCE_MIN_SCORE", "0.20") or "0.20")
 VERIFY_CITATION_REQUIRED = _env_bool("VERIFY_CITATION_REQUIRED", True)
 VERIFY_ALLOW_UNSUPPORTED = _env_bool("VERIFY_ALLOW_UNSUPPORTED", False)
 DEVELOPER_MODE = _env_bool("DEVELOPER_MODE", False)
+
+# ---------------------------------------------------------------------------
+# Konfigurasi Upload Dokumen (WP-01, WP-02, WP-03, WP-04)
+# ---------------------------------------------------------------------------
+
+UPLOAD_DIR = Path(
+    _env("NUSANTARA_UPLOAD_DIR", "./data/knowledge/uploaded")
+).resolve()
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# Simpan dokumen yang diunggah per session_id untuk konteks percakapan
+# Struktur: {session_id: {document_id: StructuredSOP}}
+_uploaded_sops: dict[str, dict[str, StructuredSOP]] = {}
+
+
+def _get_uploaded_sop(session_id: str, document_id: str) -> Optional[StructuredSOP]:
+    """Ambil SOP yang telah diekstrak dari dokumen yang diunggah."""
+    return _uploaded_sops.get(session_id, {}).get(document_id)
+
+
+def _store_uploaded_sop(session_id: str, document_id: str, sop: StructuredSOP) -> None:
+    """Simpan SOP yang telah diekstrak untuk session tertentu."""
+    if session_id not in _uploaded_sops:
+        _uploaded_sops[session_id] = {}
+    _uploaded_sops[session_id][document_id] = sop
+
+
+def _remove_uploaded_sop(session_id: str, document_id: str) -> None:
+    """Hapus SOP dari session."""
+    if session_id in _uploaded_sops:
+        _uploaded_sops[session_id].pop(document_id, None)
+        if not _uploaded_sops[session_id]:
+            del _uploaded_sops[session_id]
+
+
+def _extract_uploaded_document(file_path: Path, filename: str) -> Optional[StructuredSOP]:
+    """Ekstrak SOP dari dokumen yang diunggah menggunakan sop_extractor."""
+    try:
+        reader = DocumentReader(file_path, Path("."))
+        extractor = StructuredSOPExtractor(reader, source_file=filename)
+        sop = extractor.extract(
+            document_id=sha256_file(file_path)[:16],
+            service="uploaded_document",
+        )
+        return sop
+    except Exception as exc:
+        print(f"[WP-02] Gagal mengekstrak dokumen {filename}: {exc}")
+        return None
+
+
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data" / "nusantara"
@@ -1436,10 +1488,68 @@ def knowledge_status():
 
 
 @app.post("/v1/chat")
-def chat(request: ChatRequest):
-    if not request.input or not request.input.strip():
+def chat(
+    input: str = Form(...),
+    session_id: str = Form("default"),
+    files: list[UploadFile] = File([]),
+):
+    """
+    Endpoint chat yang mendukung upload dokumen sebagai lampiran.
+    Mengirim file asli melalui FormData, bukan empty Blob.
+    """
+    if not trimmed and not files:
         raise HTTPException(status_code=400, detail="Input tidak boleh kosong.")
-    return engine.process(request.input, request.session_id)
+    
+    # Proses file yang diunggah
+    uploaded_sops = []
+    for file in files:
+        if file.filename:
+            # Simpan file sementara
+            temp_path = UPLOAD_DIR / f"{uuid.uuid4().hex[:8]}_{file.filename}"
+            try:
+                with temp_path.open("wb") as f:
+                    shutil.copyfileobj(file.file, f)
+                
+                # Ekstrak dokumen
+                sop = _extract_uploaded_document(temp_path, file.filename)
+                if sop:
+                    _store_uploaded_sop(session_id, sop.document_id, sop)
+                    uploaded_sops.append(sop)
+                
+                # Hapus file sementara
+                temp_path.unlink(missing_ok=True)
+            except Exception as exc:
+                print(f"[WP-02] Gagal memproses upload {file.filename}: {exc}")
+    
+    # Gabungkan konten dari semua SOP yang diunggah
+    all_evidence = []
+    for sop in uploaded_sops:
+        if sop.requirements.status == "FOUND":
+            all_evidence.append({
+                "text": sop.requirements.value,
+                "title": sop.title,
+                "source_file": sop.source_file,
+                "page_no": sop.source_pages[0] if sop.source_pages else None,
+                "service": sop.service,
+                "document_id": sop.document_id,
+            })
+        if sop.procedure.status == "FOUND":
+            all_evidence.append({
+                "text": sop.procedure.value,
+                "title": sop.title,
+                "source_file": sop.source_file,
+                "page_no": sop.source_pages[0] if sop.source_pages else None,
+                "service": sop.service,
+                "document_id": sop.document_id,
+            })
+    
+    # Gabungkan input teks dengan konten dari dokumen yang diunggah
+    full_query = trimmed
+    if all_evidence:
+        context_text = "\n\n".join([f"[Dokumen: {e['title']} (halaman {e['page_no']})]\n{e['text']}" for e in all_evidence])
+        full_query = f"{trimmed}\n\nKonteks dari dokumen yang diunggah:\n{context_text}"
+    
+    return engine.process(full_query, session_id)
 
 
 @app.get("/v1/context/{session_id}")

@@ -1,7 +1,7 @@
 // SMART-09 / SMART-10 — Composer Engineering
 // Premium composer with attachment support, multi-line input, keyboard shortcuts
 
-import React, { useState, useRef, useCallback, KeyboardEvent } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   Box,
   TextField,
@@ -10,15 +10,15 @@ import {
   Typography,
   Chip,
 } from '@mui/material';
-import { Send, Paperclip, X } from 'lucide-react';
+import { Send, Paperclip, Close } from 'lucide-react';
 
 interface ChatAttachment {
   id: string;
   name: string;
   type: string;
   size: number;
-  typeCategory: 'document' | 'image' | 'spreadsheet' | 'other';
-  preview?: string; // base64 or URL
+  typeCategory: string;
+  file: File; // IMPORTANT: Simpan File asli, bukan hanya metadata
 }
 
 interface ComposerProps {
@@ -35,7 +35,7 @@ interface ComposerProps {
 const ACCEPTED_TYPES = {
   'application/pdf': 'document',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'document',
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'spreadsheet',
+  'application/vnd.openxmlformats.spreadsheetml.sheet': 'spreadsheet',
   'application/vnd.ms-excel': 'spreadsheet',
   'text/csv': 'spreadsheet',
   'text/plain': 'document',
@@ -93,25 +93,47 @@ export function Composer({
   };
 
   const handleAddAttachment = () => {
-    onAddAttachment();
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.accept = ACCEPT_EXTENSIONS.join(',');
+    input.onchange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        const newAttachments: ChatAttachment[] = Array.from(files).map((file) => {
+          const type = file.name.split('.').pop()?.toLowerCase() || '';
+          let typeCategory = 'other';
+          if (['pdf', 'docx', 'txt', 'md'].includes(type)) typeCategory = 'document';
+          if (['xlsx', 'xls', 'csv'].includes(type)) typeCategory = 'spreadsheet';
+          if (['jpg', 'jpeg', 'png', 'webp'].includes(type)) typeCategory = 'image';
+
+          return {
+            id: crypto.randomUUID?.() ?? Math.random().toString(36),
+            name: file.name,
+            type: file.type,
+            service: typeCategory,
+            service_field: typeCategory,
+            service_output: 'document',
+            processing_duration: 'pending',
+            responsible_actors: '',
+            evidence_reference: 'pending',
+            citation_pages: [],
+            status: 'pending',
+            file, // IMPORTANT: Simpan File asli, bukan hanya metadata
+          };
+        });
+        setAttachments((prev) => [...prev, ...newAttachments]);
+      }
+    };
+    input.click();
   };
 
   const handleRemoveAttachment = (id: string) => {
-    onRemoveAttachment(id);
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
   };
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 1,
-        p: 2,
-        borderTop: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'flex-end', p: 2, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper' }}>
       {/* Attachment chips */}
       {attachments.length > 0 && (
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1 }}>
@@ -134,12 +156,8 @@ export function Composer({
                 <IconButton
                   size="small"
                   onClick={() => onRemoveAttachment(attachment.id)}
-                  sx={{
-                    padding: 0,
-                    marginLeft: 4,
-                    color: 'text.secondary',
-                    '&:hover': { backgroundColor: 'action.hover' },
-                  }}
+                  sx={{ padding: 0, marginLeft: 4, color: 'text.secondary', '&:hover': { backgroundColor: 'action.hover' } }}
+                  title="Hapus lampiran"
                 >
                   <X size={14} />
                 </IconButton>
@@ -175,7 +193,7 @@ export function Composer({
           ref={textareaRef as React.Ref<HTMLTextAreaElement>}
           multiline
           rows={1}
-          maxRows={6}
+          maxRows={4}
           value={value}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
@@ -188,8 +206,6 @@ export function Composer({
             borderColor: 'divider',
             bgcolor: 'background.default',
             color: 'text.primary',
-            minHeight: 44,
-            maxHeight: 168,
             '& .MuiOutlinedInput-root': {
               borderRadius: '12px',
               '& fieldset': { borderColor: 'divider' },
@@ -199,22 +215,18 @@ export function Composer({
             '& .MuiOutlinedInput-input': { py: 1, px: 2, minHeight: 40, maxHeight: 160, resize: 'vertical' },
             '&.Mui-disabled': { opacity: 0.6, cursor: 'not-allowed' },
           }}
-          inputProps={{ 'aria-label': 'Ketik pertanyaan Anda di sini…' }}
+          inputProps={{ 'aria-label': 'Ketik pertanyaan' }}
         />
         <Box sx={{ display: 'flex', gap: 0.5 }}>
-          <InputAdornment position="end">
-            <IconButton
-              size="small"
-              onClick={handleAddAttachment}
-              disabled={disabled}
-              sx={{ p: 1, color: 'text.secondary', '&:hover': { bgcolor: 'action.hover' } }}
-              title="Lampirkan dokumen"
-            >
-              <Paperclip size={20} />
-            </IconButton>
-          </InputAdornment>
-        </Box>
-        <Box sx={{ display: 'flex', gap: 0.5 }}>
+          <IconButton
+            size="small"
+            onClick={handleAddAttachment}
+            disabled={disabled}
+            sx={{ p: 1, color: 'text.secondary', '&:hover': { bgcolor: 'action.hover' } }}
+            title="Lampiran"
+          >
+            <Paperclip size={20} />
+          </IconButton>
           <IconButton
             size="small"
             onClick={handleSend}
