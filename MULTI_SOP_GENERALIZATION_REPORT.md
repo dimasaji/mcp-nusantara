@@ -3,7 +3,7 @@
 Nusantara V1 — Multi-SOP Generalization Report
 Contract ID: NUS-V1-LIA-001 (WP-07)
 Branch: engineering/lia-integration-v1
-Commit SHA: <diisi setelah commit>
+Commit SHA: 252ca7b
 Environment: Instabox 2 (Linux VM, Debian 13)
 
 ## 1. Ringkasan

@@ -3,7 +3,7 @@
 Nusantara V1 — Frontend E2E Report
 Contract ID: NUS-V1-LIA-001 (WP-09)
 Branch: engineering/lia-integration-v1
-Commit SHA: <diisi setelah commit>
+Commit SHA: 252ca7b
 Environment: Instabox 2 (Linux VM, Debian 13), localhost-only
 
 ## 1. Ringkasan
