@@ -1,0 +1,145 @@
+// SMART-09 — Chat Interface
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { Box, Typography, CircularProgress, Alert, Button, useTheme } from '@mui/material';
+import { Composer } from '@/components/chat/Composer';
+import { MessageBubble } from '@/components/chat/MessageBubble';
+import { CitationList } from '@/components/citations/Citation';
+
+interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt?: string;
+  citations?: Array<{ title: string; source_file?: string; page_no?: number | null; document_id?: string }>;
+  mode?: string;
+  latencyMs?: number;
+}
+
+interface ChatInterfaceProps {
+  sessionId?: string;
+}
+
+export function ChatInterface({ sessionId }: ChatInterfaceProps) {
+  const ctxTheme = useCtxTheme();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = useCallback(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight ?? 0;
+    }
+  }, []);
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
+
+  const handleSend = useCallback(async (text: string) => {
+    const userMsg: Message = {
+      id: crypto.randomUUID?.() ?? Math.random().toString(36),
+      role: 'user',
+      content: text,
+      createdAt: new Date().toISOString(),
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputValue('');
+    setError(null);
+    setSending(true);
+
+    try {
+      const backendUrl = import.meta.env.VITE_NUSANTARA_BACKEND_URL || 'http://127.0.0.1:8021';
+      const response = await fetch(`${backendUrl}/v1/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: text, session_id: sessionId || 'default' }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Backend merespons ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      const assistantMsg: Message = {
+        id: crypto.randomUUID?.() ?? Math.random().toString(36),
+        role: 'assistant',
+        content: data.answer || data.response || 'Maaf, jawaban tidak tersedia.',
+        createdAt: new Date().toISOString(),
+        citations: (data.knowledge?.items ?? []).map((item: any) => ({
+          title: item.title || '-',
+          source_file: item.source_file || '-',
+          page_no: item.page_no ?? null,
+          document_id: item.document_id,
+        })),
+        mode: data.answer_mode,
+        latencyMs: data.latency_ms,
+      };
+
+      setMessages((prev) => [...prev, assistantMsg]);
+    } catch (err: any) {
+      setError(err.message ?? 'Terjadi kesalahan saat memproses pertanyaan.');
+    } finally {
+      setSending(false);
+    }
+  }, [sessionId]);
+
+  if (error) {
+    return (
+      <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', p: 4, minHeight: 'calc(100vh - 56px)' }}>
+        <Alert severity="error" sx={{ maxWidth: 400 }}>
+          {error}
+        </Alert>
+        <Box sx={{ mt: 2 }}>
+          <Button variant="outlined" onClick={() => setError(null)} color="primary">
+            Coba lagi
+          </Button>
+        </Box>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minHeight: 'calc(100vh - 56px)', bgColor: 'background.default' }}>
+      <Box component="main" sx={{ flexGrow: 1, overflowY: 'auto', p: 3 }} ref={scrollRef as React.Ref<HTMLDivElement>}>
+        {messages.length === 0 ? (
+          <Box sx={{ textAlign: 'center', mt: 6 }}>
+            <Typography variant="body2" color="text.secondary">
+              Mulai percakapan dengan mengetik pertanyaan di bawah.
+            </Typography>
+          </Box>
+        ) : (
+          messages.map((msg) => (
+            <MessageBubble
+              key={msg.id}
+              role={msg.role}
+              content={msg.content}
+              createdAt={msg.createdAt}
+              citations={msg.citations}
+              mode={msg.mode}
+              latencyMs={msg.latencyMs}
+            />
+          ))
+        )}
+        {sending && (
+          <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+            <CircularProgress size={20} />
+            <Typography variant="caption" color="text.secondary">
+              Nusantara sedang memproses…
+            </Typography>
+          </Box>
+        )}
+      </Box>
+      <Composer
+        value={inputValue}
+        onChange={setInputValue}
+        onSend={handleSend}
+        disabled={sending}
+        placeholder="Ketik pertanyaan Anda di sini…"
+      />
+    </Box>
+  );
+}

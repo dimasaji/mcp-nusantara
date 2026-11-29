@@ -1,0 +1,188 @@
+/* SMART-06 — Global Styles & CSS Variables */
+/* Design tokens exposed as CSS custom properties for use across components */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Color tokens */
+  --nusantara-deep-navy: #0F172A;
+  --nusantara-teal: #0D9488;
+  --nusantara-refined-gold: #D4AF37;
+  --nusantara-light-canvas: #F8FAFC;
+  --nusantara-white-surface: #FFFFFF;
+  --nusantara-slate-neutral: #64748B;
+  --nusantara-dark-canvas: #0B1120;
+
+  /* Light mode */
+  --nu-bg: #F8FAFC;
+  --nu-surface: #FFFFFF;
+  --nu-surface-secondary: #F1F5F9;
+  --nu-text-primary: #0F172A;
+  --nu-text-secondary: #64748B;
+  --nu-text-muted: #94A3B8;
+  --nu-border: #E2E8F0;
+  --nu-divider: #CBD5E1;
+  --nu-primary: #0D9488;
+  --nu-primary-hover: #0F766E;
+  --nu-accent: #D4AF37;
+  --nu-shadow: rgba(15, 23, 42, 0.08);
+
+  /* Motion tokens */
+  --nu-duration-instant: 80ms;
+  --nu-duration-micro: 120ms;
+  --nu-duration-component: 180ms;
+  --nu-duration-page: 250ms;
+  --nu-duration-welcome: 500ms;
+
+  /* Spacing */
+  --nu-space-1: 4px;
+  --nu-space-2: 8px;
+  --nu-space-3: 12px;
+  --nu-space-4: 16px;
+  --nu-space-5: 20px;
+  --nu-space-6: 24px;
+  --nu-space-8: 32px;
+  --nu-space-10: 40px;
+  --nu-space-12: 48px;
+
+  /* Border radius */
+  --nu-radius-sm: 4px;
+  --nu-radius-md: 8px;
+  --nu-radius-lg: 10px;
+  --nu-radius-xl: 12px;
+  --nu-radius-2xl: 16px;
+  --nu-radius-full: 9999px;
+
+  /* Focus ring (accessibility) */
+  --nu-focus-ring: 0 0 0 2px rgba(13, 148, 136, 0.2);
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--nu-text-primary);
+  background-color: var(--nu-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: var(--nu-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--nu-text-primary);
+}
+
+h1 { font-size: 3rem; line-height: 1.2; }
+h2 { font-size: 2.25rem; line-height: 1.25; }
+h3 { font-size: 1.875rem; line-height: 1.3; }
+h4 { font-size: 1.5rem; line-height: 1.35; }
+h5 { font-size: 1.25rem; line-height: 1.4; }
+h6 { font-size: 1rem; line-height: 1.5; }
+
+p {
+  margin: 0 0 1rem 0;
+}
+
+ul, ol {
+  margin: 0 0 1rem 1.5rem;
+  padding: 0;
+}
+
+blockquote {
+  margin: 0 0 1rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--nu-primary);
+  color: var(--nu-text-secondary);
+  font-style: italic;
+}
+
+code {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 0.875rem;
+  background: #F1F5F9;
+  padding: 0.125rem 0.25rem;
+  border-radius: 4px;
+  color: var(--nu-text-primary);
+}
+
+pre {
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 0.875rem;
+  background: #F1F5F9;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 1rem 0;
+  color: var(--nu-text-primary);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+th, td {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--nu-border);
+  text-align: left;
+}
+
+th {
+  background: #F1F5F9;
+  font-weight: 600;
+  color: var(--nu-text-secondary);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
