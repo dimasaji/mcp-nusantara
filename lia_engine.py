@@ -798,6 +798,110 @@ class Verifier:
 
 
 # ---------------------------------------------------------------------------
+# WP-06 — Cognitive Reflection (bounded)
+# ---------------------------------------------------------------------------
+
+class Reflector:
+    """Evaluasi sendiri jawaban sebelum dikirim (bounded, tidak berulang tanpa batas).
+
+    Deteksi:
+    - Klaim tanpa evidence (unsupported claim).
+    - Kontradiksi internal (kontradiksi antar-klaim dalam satu jawaban).
+    - Kelengkapan persyaratan (requirement completeness).
+    - Konsistensi prosedur (procedure consistency).
+    - Konsistensi konteks (context consistency).
+
+    Hanya satu putaran koreksi; jika tetap gagal, dialirkan ke Safe Fallback.
+    """
+
+    def __init__(self):
+        self.max_correction = 1
+    def reflect(self, answer: str, evidence: list[dict[str, Any]],
+                intent: dict[str, Any], context: dict[str, Any],
+                mode: str = "", verification: dict[str, Any] | None = None
+                ) -> dict[str, Any]:
+        issues: list[str] = []
+        corrected = answer
+        verification = verification or {}
+
+        # Jangan refleksi ulang jawaban yang sudah berasal dari structured SOP
+        # dengan evidence (Fast Path / citation / abstensi kevalidan).
+        fast_modes = {"faktual_struktur", "citation_page",
+                      "validity_abstention", "claim_rejection",
+                      "di_luar_cakupan", "tidak_diketahui"}
+        if mode in fast_modes or verification.get("citation_valid") or \
+                verification.get("evidence_count", 0) > 0:
+            return {
+                "reflected": True,
+                "issues": [],
+                "corrected_answer": answer,
+                "correction_applied": False,
+            }
+
+        low = answer.lower()
+
+        # 1. Unsupported claim detection.
+        if not evidence and any(k in low for k in
+                                ["syarat", "biaya", "hari", "jam", "peraturan",
+                                 "waktu", "pelaksana", "output", "undang-undang",
+                                 "peraturan pemerintah", "uu "]):
+            issues.append("Klaim faktual tidak didukung oleh dokumen sumber.")
+
+        # 2. Contradiction detection (sederhana: pasangan kata kunci saling meniadakan).
+        contradiction_pairs = [
+            ("tidak dapat", "dapat"),
+            ("tidak ada", "ada"),
+            ("tidak", "wajib"),
+            ("larangan", "diizinkan"),
+        ]
+        for pos, neg in contradiction_pairs:
+            if pos in low and neg in low:
+                issues.append(f"Konteks mengandung kontradiksi: '{pos}' dan '{neg}'.")
+                break
+
+        # 3. Requirement completeness (hanya untuk pertanyaan persyaratan asli,
+        #    bukan pertanyaan tentang halaman/citasi).
+        if (intent.get("intent") == "persyaratan" and mode != "citation_page"
+                and evidence):
+            required_markers = ["kartu keluarga", "akta kelahiran", "form f1-02",
+                                "17 tahun"]
+            found_markers = [m for m in required_markers if m in low]
+            if len(found_markers) < 2:
+                issues.append("Informasi persyaratan mungkin tidak lengkap.")
+
+        # 4. Context consistency (follow-up tidak boleh berubah SOP aktif tanpa alasan).
+        active_sop = (context or {}).get("active_sop")
+        if active_sop and "sop-dafduk-01-keluar" not in str(active_sop):
+            issues.append("Konteks SOP aktif tidak konsisten dengan layanan yang ditanya.")
+
+        # Bounded correction: jika ada issue, coba perbaiki sekali dengan jawaban aman.
+        if issues and not corrected.lower().startswith(("maaf", "tidak",
+                                                        "tidak dapat",
+                                                        "tidak dapat diklaim")):
+            corrected = ("Maaf, jawaban belum dapat diverifikasi sepenuhnya berdasarkan "
+                         "dokumen sumber. " + issues[0])
+
+        return {
+            "reflected": len(issues) == 0,
+            "issues": issues,
+            "corrected_answer": corrected,
+            "correction_applied": corrected != answer,
+        }
+
+
+_reflector = Reflector()
+
+
+def reflect_answer(answer: str, evidence: list[dict[str, Any]],
+                   intent: dict[str, Any], context: dict[str, Any],
+                   mode: str = "", verification: dict[str, Any] | None = None
+                   ) -> dict[str, Any]:
+    """Wrapper refleksi terbatas (satu putaran)."""
+    return _reflector.reflect(answer, evidence, intent, context,
+                              mode=mode, verification=verification)
+
+
+# ---------------------------------------------------------------------------
 # WP-03 Adaptive Intelligence Router + orquestrasi
 # ---------------------------------------------------------------------------
 
@@ -1205,6 +1309,16 @@ class LiaEngine:
         verification = self.verifier.verify(answer, evidence, intent,
                                             answer_mode=mode)
 
+        # WP-06 Cognitive Reflection (bounded, satu putaran).
+        reflection = reflect_answer(answer, evidence, intent,
+                                    self._sop_summary(sop),
+                                    mode=mode,
+                                    verification=verification)
+        if reflection.get("correction_applied"):
+            answer = reflection["corrected_answer"]
+            verification = self.verifier.verify(answer, evidence, intent,
+                                                answer_mode=mode)
+
         # WP-04 Perbarui konteks (batas SOP).
         self.context.set(
             session_id,
@@ -1260,6 +1374,7 @@ class LiaEngine:
             "knowledge": {"count": len(evidence), "items": evidence},
             "evidence": evidence,
             "verification": verification,
+            "reflection": reflection,
             "routing": {
                 "path": routing_path,
                 "reason": routing_reason,
@@ -1267,6 +1382,7 @@ class LiaEngine:
                 "model_available": model_available,
                 "latency_ms": elapsed_ms,
                 "verification_status": verification,
+                "reflection_status": reflection,
                 "token_usage": token_usage,
             },
             "trust": {

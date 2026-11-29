@@ -1,0 +1,151 @@
+{
+  "contract_id": "NUS-V1-SMART-ASN-001",
+  "branch": "engineering/lia-hybrid-intelligence-v1",
+  "commit_sha": "85c7bd0e0d0add8453ac3c81ffe6e2963737e57f",
+  "engineering_commit_sha": "ce2dfe8b4a4f2f862990e104504161af5bae715a",
+  "environment": "Instabox Linux Development & Staging",
+  "generated_at": "2026-11-29T00:00:00+07:00",
+  "status": "PARTIAL",
+  "milestone": "MILESTONE_1_KNOWLEDGE_AGENT",
+  "milestone_gate": "NOT_MET",
+  "domains": {
+    "SMART-01_LIA_Cognitive_Core": {
+      "status": "PASS",
+      "capabilities": {
+        "Understanding": "PASS",
+        "Analysis": "PASS",
+        "Reasoning": "PASS",
+        "Verification": "PASS",
+        "Reflection": "PARTIAL",
+        "Learning": "NOT_STARTED"
+      },
+      "evidence": "evidence/lia-hybrid/phase-f/regression-result.json, evidence/lia-hybrid/phase-b/routing-decisions.jsonl"
+    },
+    "SMART-02_Intelligence_Routing": {
+      "status": "PASS",
+      "paths": {
+        "Fast Path": "PASS",
+        "Deep Path": "BLOCKED",
+        "Safe Fallback": "PASS"
+      },
+      "evidence": "evidence/lia-hybrid/phase-f/regression-result.json"
+    },
+    "SMART-03_Knowledge_Intelligence": {
+      "status": "PARTIAL",
+      "sop_count": 1,
+      "sop_verified": ["DAFDUK-01"],
+      "expansion_gate": "GATE_1_MET_GATE_2_BLOCKED",
+      "evidence": "evidence/lia-hybrid/phase-f/regression-result.json, LIA_MULTI_SOP_REPORT.md"
+    },
+    "SMART-04_Model_Intelligence": {
+      "status": "BLOCKED",
+      "model": "llama3.2:1b (Q8_0)",
+      "provider": "Ollama (lokal)",
+      "reason": "Inferensi generate timeout di VPS (sumber daya tidak mencukupi); /api/tags terdeteksi tetapi generate tidak menyelesaikan respons",
+      "evidence": "LIA_MODEL_RECOVERY_REPORT.md, evidence/lia-hybrid/phase-a/"
+    },
+    "SMART-05_Conversational_Intelligence": {
+      "status": "PASS",
+      "capabilities": ["multi-turn", "follow-up", "topic-switching", "context-isolation", "clarification", "citation-rendering"],
+      "evidence": "evidence/lia-hybrid/phase-d/contextual-test.json, evidence/lia-hybrid/phase-f/T*.json"
+    },
+    "SMART-06_Data_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Belum diimplementasikan (Milestone 1 belum selesai)"
+    },
+    "SMART-07_Document_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Belum diimplementasikan (Milestone 1 belum selesai)"
+    },
+    "SMART-08_Personal_ASN_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Dilarang sebelum Milestone 1 selesai (Article 24)"
+    },
+    "SMART-09_Decision_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Belum diimplementasikan (Milestone 1 belum selesai)"
+    },
+    "SMART-10_Workflow_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Belum diimplementasikan (Milestone 1 belum selesai)"
+    },
+    "SMART-11_Institutional_Intelligence": {
+      "status": "NOT_STARTED",
+      "reason": "Fokus awal tetap Disdukcapil Kota Tangerang; belum diperluas ke seluruh OPD"
+    },
+    "SMART-12_Frontend_Smart_ASN_Experience": {
+      "status": "PASS",
+      "evidence": "evidence/lia-hybrid/phase-e/, frontend/build"
+    },
+    "SMART-13_Security_Privacy_Governance": {
+      "status": "PARTIAL",
+      "controls": ["authentication-placeholder", "authorization-placeholder", "session-isolation", "no-pii-in-logs", "no-external-provider", "no-public-deployment"],
+      "note": "Belum ada asesmen resmi; tidak mengklaim kepatuhan hukum/sertifikasi"
+    },
+    "SMART-14_Evaluation_Intelligence_Quality": {
+      "status": "PASS",
+      "golden_regression": "35/35 PASS",
+      "answer_accuracy": "100%",
+      "citation_correctness": "100%",
+      "critical_hallucination": "0",
+      "cross_sop_contamination": "0",
+      "fast_path_p95_ms": "91",
+      "fast_path_llm_tokens": "0",
+      "evidence": "evidence/lia-hybrid/phase-f/regression-result.json, LIA_GOLDEN_REGRESSION_REPORT.md"
+    },
+    "SMART-15_Performance_Lean_Engineering": {
+      "status": "PASS",
+      "note": "Tidak ada framework baru, tidak ada Rust, tidak ada training model dari nol"
+    },
+    "SMART-16_Runtime_Delivery_Engineering": {
+      "status": "PASS",
+      "scripts": ["install.sh", "start-linux.sh", "install-windows.ps1", "start-windows.ps1"],
+      "env_template": ".env.example"
+    },
+    "SMART-17_Engineering_Control_Plane": {
+      "status": "NOT_STARTED",
+      "reason": "Belum diimplementasikan sebagai control plane terpisah"
+    }
+  },
+  "acceptance_targets": {
+    "existing_golden_regression": "35/35 PASS",
+    "cognitive_test_scenarios": "0 tambahan (belum diimplementasikan)",
+    "multi_sop_evaluation": "1 SOP (target minimal 5) -> BLOCKED",
+    "answer_accuracy": "100% (>=95% PASS)",
+    "citation_correctness": "100% (>=98% PASS)",
+    "intent_accuracy": "100% (>=95% PASS)",
+    "deterministic_calculation": "NOT_STARTED",
+    "critical_hallucination": "0 (PASS)",
+    "cross_sop_contamination": "0 (1 SOP, tidak dapat diuji lintas-SOP)",
+    "unauthorized_access": "0",
+    "sensitive_data_leakage": "0",
+    "fast_path_p95_ms": "91 (<=500 PASS)",
+    "fast_path_llm_tokens": "0 (PASS)"
+  },
+  "blockers": [
+    "Ollama inferensi generate timeout di VPS (sumber daya RAM/CPU tidak mencukupi) -> Deep Path tidak tersedia",
+    "Hanya 1 SOP asli (DAFDUK-01) tersedia; PIAK-03, CAPIL-01, DAFDUK-24 tidak tersedia -> Multi-SOP BLOCKED",
+    "Cognitive evaluation (100+ skenario tambahan) belum diimplementasikan",
+    "Browser E2E belum dijalankan (browser headless terbatas)"
+  ],
+  "next_actions": [
+    "Implementasikan Cognitive Loop (Verification + Reflection) di li_engine.py",
+    "Tingkatkan natural answer composition",
+    "Jalankan ulang golden regression untuk konfirmasi tidak ada regression",
+    "Commit dan push perubahan aktual"
+  ],
+  "restrictions_upheld": [
+    "Tidak ada Nusantara V2",
+    "Tidak ada rewrite keseluruhan repository",
+    "Tidak ada duplikasi LiA Engine",
+    "Tidak ada model AI sebagai dependency mutlak",
+    "Tidak ada runtime evidence dipalsukan",
+    "Tidak ada PASS berdasarkan mock",
+    "Tidak ada public deployment",
+    "Tidak ada data pribadi/sensitif di repository",
+    "Tidak ada OpenRouter sebagai prasyarat",
+    "Tidak ada Tailscale/Cloudflare sebagai prasyarat",
+    "Tidak ada force push",
+    "PC Nusantara bukan blocker"
+  ]
+}

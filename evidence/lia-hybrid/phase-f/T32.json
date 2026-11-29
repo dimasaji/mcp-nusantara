@@ -57,12 +57,18 @@
     ],
     "verified": false
   },
+  "reflection": {
+    "reflected": true,
+    "issues": [],
+    "corrected_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia. Tidak ada klaim yang diajukan di luar dokumen.",
+    "correction_applied": false
+  },
   "routing": {
     "path": "safe_fallback",
     "reason": "pertanyaan di luar cakupan SOP yang tersedia",
     "model_used": null,
     "model_available": true,
-    "latency_ms": 9,
+    "latency_ms": 4,
     "verification_status": {
       "citation_valid": false,
       "evidence_count": 0,
@@ -70,6 +76,12 @@
         "Tidak ada evidence yang mendukung jawaban ini."
       ],
       "verified": false
+    },
+    "reflection_status": {
+      "reflected": true,
+      "issues": [],
+      "corrected_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia. Tidak ada klaim yang diajukan di luar dokumen.",
+      "correction_applied": false
     },
     "token_usage": 0
   },
@@ -87,6 +99,6 @@
     "reason": "no_evidence"
   },
   "processing_status": "completed",
-  "latency_ms": 9,
-  "timestamp": "2026-11-29T08:32:10.647782+00:00"
+  "latency_ms": 4,
+  "timestamp": "2026-11-29T08:50:29.947605+00:00"
 }
