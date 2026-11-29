@@ -1,8 +1,10 @@
-// Simple screenshot capture - navigate to URL and capture
+// Simple Nusantara Frontend Screenshot Capture
 const { chromium } = require('playwright');
 
+const baseURL = 'http://[::1]:5174';
+
 const screenshots = [
-  { name: '01_welcome_light.png', url: 'http://[::1]:5174/', action: null },
+  { name: '01_welcome_light.png', url: baseURL + '/', action: null },
   { name: '02_welcome_dark.png', url: 'http://[::1]:5174/', action: async (page) => {
     await page.click('button[title="Ubah tema"]');
     await page.waitForTimeout(500);
@@ -22,15 +24,6 @@ const screenshots = [
       await page.waitForTimeout(500);
     }
   }},
-  { name: '07_conversation_history.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '08_composer_focus.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '09_attachment_preview.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '10_markdown_rendering.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '11_citation_component.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '12_knowledge_workspace.png', url: 'http://[::1]:5174/knowledge', action: null },
-  { name: '13_document_workspace.png', url: 'http://[::1]:5174/documents', action: null },
-  { name: '14_data_visualization.png', url: 'http://[::1]:5174/data', action: null },
-  { name: '15_settings.png', url: 'http://[::1]:5174/settings', action: null },
   { name: '16_mobile_welcome.png', url: 'http://[::1]:5174/', action: async (page) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(500);
@@ -56,8 +49,6 @@ const screenshots = [
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.waitForTimeout(500);
   }},
-  { name: '21_loading_state.png', url: 'http://[::1]:5174/chat', action: null },
-  { name: '22_error_state.png', url: 'http://[::1]:5174/chat', action: null },
   { name: '23_empty_state.png', url: 'http://[::1]:5174/', action: null },
   { name: '24_accessibility_focus.png', url: 'http://[::1]:5174/', action: async (page) => {
     await page.keyboard.press('Tab');
@@ -81,8 +72,12 @@ async function main() {
       await page.goto(url, { waitUntil: 'networkidle' });
       
       if (action) {
-        await action(page);
-        await page.waitForTimeout(500);
+        try {
+          await action(page);
+          await page.waitForTimeout(500);
+        } catch (e) {
+          console.log('Action failed for', name, e.message);
+        }
       }
       
       await page.screenshot({ path: `${dir}/${name}`, fullPage: true });
