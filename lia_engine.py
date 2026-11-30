@@ -510,17 +510,57 @@ class IntentEngine:
         "di luar knowledge",
     ]
 
-    # Kunci kata per intent dengan bobot. Diturunkan dari domain layanan,
-    # bukan dari pertanyaan ujian.
+    # Kunci kata per intent dengan bobot dan prioritas.
+    # Bobot tertinggi untuk kata kunci yang sangat spesifik.
+    # Keywords yang cocok dengan banyak kategori diberikan bobot lebih rendah.
     KEYWORDS = {
-        "persyaratan": (["persyaratan", "syarat", "berkas", "dokumen", "ketentuan", "kebutuhan"], 0.85),
-        "prosedur": (["prosedur", "tata cara", "langkah", "caranya", "bagaimana", "proses"], 0.85),
-        "waktu_penyelesaian": (["waktu", "lama", "berapa hari", "hari", "jam", "tanggal", "cepat", "selesai"], 0.85),
-        "pelaksana": (["pelaksana", "petugas", "siapa", "penanggung jawab", "pihak", "kasi"], 0.85),
-        "output_layanan": (["output", "hasil", "diterima", "dokumen", "ktp", "kartu", "surat"], 0.85),
-        "dasar_hukum": (["dasar hukum", "peraturan", "uu", "undang", "perppu", "perda", "hukum"], 0.85),
-        "identitas_layanan": (["apa", "layanan", "adalah", "sebutan", "nama", "penerbitan"], 0.5),
-        "sintesis": (["ringkas", "kesimpulan", "sintesis", "ringkasan", "intinya"], 0.7),
+        # Spesifik untuk waktu_penyelesaian - sangat spesifik
+        "waktu_penyelesaian": (
+            ["berapa lama", "berapa waktu", "berapa hari", "berapa jam", "berapa menit",
+             "selama berapa", "selama berapa", "waktu penyelesaian", "lama proses",
+             "lama proses", "tanggal target", "tanggal selesai", "jadwal penyelesaian"],
+            0.95,
+        ),
+        # Spesifik untuk prosedur - sangat spesifik
+        "prosedur": (
+            ["prosedur", "tata cara", "langkah-langkah", "langkah langkah", "cara mengajukan",
+             "caranya mengajukan", "bagaimana mengajukan", "proses pengajuan",
+             "tata cara pengajuan", "tata cara pengajuan"],
+            0.90,
+        ),
+        # Spesifik untuk persyaratan - cukup spesifik
+        "persyaratan": (
+            ["persyaratan", "syarat", "berkas", "dokumen yang dibutuhkan",
+             "ketentuan persyaratan", "syarat pengajuan"],
+            0.85,
+        ),
+        # Spesifik untuk pelaksana - cukup spesifik
+        "pelaksana": (
+            ["pelaksana", "petugas", "siapa yang", "penanggung jawab", "siapa yang melaksanakan"],
+            0.85,
+        ),
+        # Spesifik untuk output_layanan - cukup spesifik
+        "output_layanan": (
+            ["output", "hasil", "diterima", "kartu tanda penduduk", "kartu tanda", "ktp el"],
+            0.85,
+        ),
+        # Spesifik untuk dasar_hukum - cukup spesifik
+        "dasar_hukum": (
+            ["dasar hukum", "peraturan", "uu ", "undang-undang", "perppu", "perda"],
+            0.85,
+        ),
+        # identitas_layanan - lebih rendah karena kata kunci umum
+        "identitas_layanan": (
+            ["apa", "apa itu", "apa nama", "adalah", "sebutan", "nama layanan", "penerbitan layanan"],
+            0.45,
+        ),
+        # "apa" tunggal memiliki bobot rendah untuk tidak menutupi intent lain
+        "identitas_layanan_lite": (["apa"], 0.30),
+        # Sintesis - cukup spesifik
+        "sintesis": (
+            ["ringkas", "kesimpulan", "sintesis", "ringkasan", "intinya"],
+            0.80,
+        ),
     }
 
     SERVICE_KEYWORDS = {
@@ -536,16 +576,29 @@ class IntentEngine:
         best_score = 0.0
         best_matched: list[str] = []
 
+        # Skor setiap intent berdasarkan kata kunci yang cocok
         for intent, (keywords, weight) in self.KEYWORDS.items():
             matched = [kw for kw in keywords if kw in q]
             if not matched:
                 continue
+
+            # Skor berdasarkan jumlah kata kunci yang cocok dan bobot
             score = min(len(matched) * weight, 1.0)
+
+            # Bonus tambahan jika ada banyak kata kunci yang cocok
+            if len(matched) >= 2:
+                score = min(score + 0.1, 1.0)
+
+            # Skor lebih tinggi untuk kata kunci yang lebih spesifik (lebih panjang)
+            avg_kw_len = sum(len(kw) for kw in matched) / len(matched) if matched else 0
+            score = min(score + (avg_kw_len * 0.02), 1.0)
+
             if score > best_score:
                 best_score = score
                 best_intent = intent
                 best_matched = matched
 
+        # Deteksi service
         service = None
         for svc, kws in self.SERVICE_KEYWORDS.items():
             if any(kw in q for kw in kws):
