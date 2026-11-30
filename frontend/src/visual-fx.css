@@ -1,0 +1,66 @@
+/* Nusantara Visual FX — lightweight, GPU-friendly, respects prefers-reduced-motion */
+
+/* Smooth message entrance */
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.turn, .message { animation: msgFadeIn 180ms ease-out; }
+
+/* Streaming cursor blink */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.stream-preview::after { content: '▌'; animation: cursorBlink 1s step-end infinite; margin-left: 2px; color: var(--primary, #1d4ed8); }
+
+/* Typing indicator dots */
+@keyframes typingDot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+.typing-indicator span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--muted, #6b7280); margin: 0 2px; animation: typingDot 1.2s infinite ease-in-out; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+/* Button hover transition */
+button, .btn { transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease; }
+button:hover:not(:disabled), .btn:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled), .btn:active:not(:disabled) { transform: translateY(0); }
+
+/* Composer focus transition */
+textarea:focus, .composer-box textarea:focus { border-color: var(--primary, #1d4ed8); box-shadow: 0 0 0 2px rgba(29,78,216,0.15); transition: border-color 150ms ease, box-shadow 150ms ease; }
+
+/* Sidebar transition */
+.chat-sidebar, .sidebar { transition: width 200ms ease, transform 200ms ease; }
+
+/* Error notification transition */
+.alert, .chat-notice { animation: msgFadeIn 200ms ease-out; }
+
+/* Smooth scrolling */
+.conversation, .messages, .chat-thread { scroll-behavior: smooth; }
+
+/* Success feedback */
+@keyframes successPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+.upload-feedback:empty { display: none; }
+
+/* Skeleton loading */
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: skeletonShimmer 1.5s infinite; border-radius: 4px; }
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
