@@ -1,4 +1,4 @@
-import type { Citation } from '@/types';
+import type { Citation } from '../types';
 
 interface CitationProps {
   citations: Citation[];

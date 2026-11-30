@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import type { Session, ChatMessage } from '@/types';
+import type { Session, ChatMessage } from './types';
 import {
   listSessions,
   loadMessages,
@@ -7,7 +7,7 @@ import {
   newConversation,
   getActiveSessionId,
   updateSessionTouch,
-} from '@/store';
+} from './store';
 import { SessionList } from './components/SessionList';
 import { Chat } from './components/Chat';
 

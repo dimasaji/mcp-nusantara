@@ -1,5 +1,5 @@
-import type { Session } from '@/types';
-import { deleteSession } from '@/store';
+import type { Session } from '../types';
+import { deleteSession } from '../store';
 
 interface SessionListProps {
   sessions: Session[];
