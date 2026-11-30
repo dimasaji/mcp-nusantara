@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import type { ChatMessage, ChatResponse } from '@/types';
-import { sendChat, citationItems } from '@/api';
+import type { ChatMessage, ChatResponse } from '../types';
+import { sendChat, citationItems } from '../api';
 import { MessageBubble } from './MessageBubble';
 import { InputArea } from './InputArea';
 

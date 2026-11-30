@@ -1,4 +1,4 @@
-import type { Session, ChatMessage } from '@/types';
+import type { Session, ChatMessage } from './types';
 
 const SESSIONS_KEY = 'nusantara_sessions';
 const MESSAGES_PREFIX = 'nusantara_msgs_';
