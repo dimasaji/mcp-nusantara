@@ -50,27 +50,19 @@ export function LiaChatPage() {
   if (!ready) return null;
 
   return (
-    <div className="app">
-      <header className="header">
-        <div className="brand">
-          <span className="brand-mark">N</span>
-          <span className="brand-name">Nusantara V1</span>
-          <span className="badge">LIA Chat</span>
+    <div className="lia-chat-page">
+      {!token && (
+        <div className="alert error" style={{ margin: '12px 16px' }}>
+          Verifikasi akses operator di Pengaturan untuk membaca SOP.
         </div>
-        <div className="header-actions">
-          <button className="btn ghost" title="Percakapan baru" onClick={handleNew}>
-            + Baru
-          </button>
-        </div>
-      </header>
-
-      <div className="body">
-        <aside className="sidebar">
+      )}
+      <div className="lia-chat-body">
+        <aside className="lia-sidebar">
           <div className="panel-title">Sesi Chat</div>
           <SessionList sessions={sessions} activeId={activeId} onSelect={handleSelect} onNew={handleNew} />
         </aside>
 
-        <main className="main">
+        <main className="lia-main">
           {!activeId ? (
             <div className="empty">
               <h1>Selamat datang di Nusantara V1 — LIA Chat</h1>
