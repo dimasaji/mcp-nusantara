@@ -1,0 +1,179 @@
+{
+  "profile": {
+    "rows": 100,
+    "columns": 5,
+    "column_names": [
+      "tanggal",
+      "layanan",
+      "durasi_menit",
+      "biaya",
+      "status"
+    ],
+    "dtypes": {
+      "tanggal": "datetime64[us]",
+      "layanan": "str",
+      "durasi_menit": "int64",
+      "biaya": "int64",
+      "status": "str"
+    },
+    "missing_values": {},
+    "missing_total": 0,
+    "duplicate_rows": 0,
+    "unique_counts": {
+      "tanggal": 100,
+      "layanan": 4,
+      "durasi_menit": 47,
+      "biaya": 100,
+      "status": 3
+    },
+    "numeric_columns": [
+      "durasi_menit",
+      "biaya"
+    ],
+    "descriptive_statistics": {
+      "durasi_menit": {
+        "count": 100.0,
+        "mean": 31.36,
+        "std": 14.974402401188746,
+        "min": 5.0,
+        "25%": 18.75,
+        "50%": 31.0,
+        "75%": 43.25,
+        "max": 59.0
+      },
+      "biaya": {
+        "count": 100.0,
+        "mean": 53779.59,
+        "std": 28682.709802211488,
+        "min": 854.0,
+        "25%": 26629.25,
+        "50%": 53558.5,
+        "75%": 76980.25,
+        "max": 98506.0
+      }
+    },
+    "generated_at": "2026-11-29T08:59:19.123928"
+  },
+  "trend": {
+    "periods": {
+      "sum": {
+        "2024-01": 968,
+        "2024-02": 861,
+        "2024-03": 1006,
+        "2024-04": 301
+      },
+      "mean": {
+        "2024-01": 31.225806451612904,
+        "2024-02": 29.689655172413794,
+        "2024-03": 32.45161290322581,
+        "2024-04": 33.44444444444444
+      },
+      "count": {
+        "2024-01": 31,
+        "2024-02": 29,
+        "2024-03": 31,
+        "2024-04": 9
+      }
+    },
+    "first_period": "2024-01",
+    "last_period": "2024-04",
+    "first_total": 968.0,
+    "last_total": 301.0,
+    "percent_change": -68.9,
+    "trend_direction": "turun"
+  },
+  "comparative": {
+    "group_column": "layanan",
+    "value_column": "durasi_menit",
+    "total": 3136.0,
+    "groups": [
+      {
+        "group": "Pindah",
+        "sum": 986.0,
+        "mean": 32.86666666666667,
+        "count": 30,
+        "min": 5.0,
+        "max": 59.0,
+        "percent_of_total": 31.44
+      },
+      {
+        "group": "KK",
+        "sum": 840.0,
+        "mean": 32.30769230769231,
+        "count": 26,
+        "min": 5.0,
+        "max": 59.0,
+        "percent_of_total": 26.79
+      },
+      {
+        "group": "AKLA",
+        "sum": 735.0,
+        "mean": 30.625,
+        "count": 24,
+        "min": 12.0,
+        "max": 57.0,
+        "percent_of_total": 23.44
+      },
+      {
+        "group": "KTP-el",
+        "sum": 575.0,
+        "mean": 28.75,
+        "count": 20,
+        "min": 5.0,
+        "max": 55.0,
+        "percent_of_total": 18.34
+      }
+    ],
+    "top_group": "Pindah"
+  },
+  "anomaly": {
+    "method": "zscore",
+    "threshold": 3.0,
+    "mean": 31.36,
+    "std": 14.974402401188746,
+    "anomaly_count": 0,
+    "anomalies": []
+  },
+  "service_performance": {
+    "service_column": "layanan",
+    "date_column": "tanggal",
+    "duration_column": "durasi_menit",
+    "period_start": "2024-01-01",
+    "period_end": "2024-04-09",
+    "total_transactions": 100,
+    "services": [
+      {
+        "service": "Pindah",
+        "total_transactions": 30,
+        "avg_duration_minutes": 32.87,
+        "min_duration_minutes": 5.0,
+        "max_duration_minutes": 59.0,
+        "total_duration_minutes": 986.0
+      },
+      {
+        "service": "KK",
+        "total_transactions": 26,
+        "avg_duration_minutes": 32.31,
+        "min_duration_minutes": 5.0,
+        "max_duration_minutes": 59.0,
+        "total_duration_minutes": 840.0
+      },
+      {
+        "service": "AKLA",
+        "total_transactions": 24,
+        "avg_duration_minutes": 30.62,
+        "min_duration_minutes": 12.0,
+        "max_duration_minutes": 57.0,
+        "total_duration_minutes": 735.0
+      },
+      {
+        "service": "KTP-el",
+        "total_transactions": 20,
+        "avg_duration_minutes": 28.75,
+        "min_duration_minutes": 5.0,
+        "max_duration_minutes": 55.0,
+        "total_duration_minutes": 575.0
+      }
+    ]
+  }
+}

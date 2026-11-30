@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { Box, Typography, Avatar, useTheme } from '@mui/material';
-import { CitationList } from '../../components/citations/Citation';
+import { CitationList } from '@/components/citations/Citation';
 
 interface MessageProps {
   role: 'user' | 'assistant';
@@ -32,7 +32,7 @@ export function MessageBubble({ role, content, createdAt, citations, mode, laten
       }}
     >
       {!isUser && (
-        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'primary.main', color: 'common.white' }} size={32}>
+        <Avatar sx={{ width: 32, height: 32, fontSize: 16, bgcolor: 'primary.main', color: 'common.white' }}>
           N
         </Avatar>
       )}
@@ -67,13 +67,13 @@ export function MessageBubble({ role, content, createdAt, citations, mode, laten
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <button
                   type="button"
-                  sx={{ p: 0.5, color: 'text.secondary', '&:hover': { color: 'primary.main' }, borderRadius: '6px', '&:hover': { bgcolor: 'action.hover' } }}
+                  sx={{ p: 0.5, color: 'text.secondary', borderRadius: '6px', '&:hover': { color: 'primary.main', bgcolor: 'action.hover' } }}
                   title="Salin balasan"
                 >
                   <Typography variant="caption">Salin</Typography>
                 </button>
               </Box>
-            </Box>
+            </div>
           </>
         )}
       </Box>

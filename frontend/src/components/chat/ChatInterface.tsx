@@ -23,7 +23,7 @@ interface ChatAttachment {
   type: string;
   size: number;
   typeCategory: string;
-  file: File; // IMPORTANT: Simpan File asli
+  file: File;
 }
 
 interface ChatInterfaceProps {
@@ -76,7 +76,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       formData.append('session_id', sessionId || 'default');
       // IMPORTANT: Kirim File asli, bukan empty Blob
       currentAttachments.forEach((file) => {
-        formData.append('files', file.file, file.name);
+        formData.append('file', file.file, file.name);
       });
 
       const response = await fetch(`${backendUrl}/v1/chat`, {
