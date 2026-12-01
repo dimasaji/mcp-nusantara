@@ -1,11 +1,10 @@
-// WP-07: Intelligent Conversational Interface
+// SMART-09 — Intelligent Conversational Interface
 // Smart ASN - Single Conversational Interface
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Box, Typography, CircularProgress, Alert, Button, useTheme } from '@mui/material';
-import { Composer } from '@/components/chat/Composer';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { Box, Typography, CircularProgress, Alert, Button } from '@mui/material';
+import { Composer, ChatAttachment } from '@/components/chat/Composer';
 import { MessageBubble } from '@/components/chat/MessageBubble';
-import { CitationList } from '@/components/citations/Citation';
 
 interface Message {
   id: string;
@@ -22,13 +21,12 @@ interface ChatInterfaceProps {
 }
 
 export function ChatInterface({ sessionId }: ChatInterfaceProps) {
-  const theme = useTheme();
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const scrollToBottom = useCallback(() => {
     if (scrollRef.current) {
@@ -63,6 +61,10 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       const formData = new FormData();
       formData.append('input', trimmed);
       formData.append('session_id', sessionId || 'default');
+
+      currentAttachments.forEach((file) => {
+        formData.append('file', file.file, file.name);
+      });
 
       const response = await fetch(`${backendUrl}/v1/chat`, {
         method: 'POST',
@@ -103,8 +105,8 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
     input.type = 'file';
     input.multiple = true;
     input.accept = '.pdf,.docx,.txt,.md,.csv,.xlsx,.xls,.jpg,.jpeg,.png,.webp';
-    input.onchange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = e.target.files;
+    input.onchange = (e: Event) => {
+      const files = (e.target as HTMLInputElement).files;
       if (files && files.length > 0) {
         const newAttachments: ChatAttachment[] = Array.from(files).map((file) => {
           const type = file.name.split('.').pop()?.toLowerCase() || '';
@@ -117,6 +119,8 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
             id: crypto.randomUUID?.() ?? Math.random().toString(36),
             name: file.name,
             type: file.type,
+            size: file.size,
+            typeCategory,
             service: typeCategory,
             service_field: typeCategory,
             service_output: 'document',
@@ -171,7 +175,6 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
               createdAt={msg.createdAt}
               citations={msg.citations}
               mode={msg.mode}
-              latencyMs={msg.latencyMs}
             />
           ))
         )}

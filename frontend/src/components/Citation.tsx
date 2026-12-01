@@ -1,7 +1,6 @@
 // WP-06 — Evidence and Answer Verifier
 // Citation rendering component
 
-import React from 'react';
 import { Box, Typography } from '@mui/material';
 
 interface CitationProps {

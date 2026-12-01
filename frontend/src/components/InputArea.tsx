@@ -2,8 +2,7 @@
 // Input area component
 
 import React from 'react';
-import { Box, TextField, IconButton, CircularProgress, Typography } from '@mui/material';
-import { Send, Paperclip } from 'lucide-react';
+import { Box, TextField, IconButton } from '@mui/material';
 
 interface InputAreaProps {
   value: string;
@@ -19,11 +18,10 @@ export function InputArea({ value, onChange, onSend, disabled, onRetry, onStop }
     <Box sx={{ padding: 12, paddingRight: 16, background: '#ffffff', borderTop: '1px solid', borderColor: '#e5e7eb' }}>
       <Box sx={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <TextField
-          flex="1"
           minRows={1}
           maxRows={4}
           value={value}
-          onChange={(e) => onChange(e)}
+          onChange={(e) => onChange(e as React.ChangeEvent<HTMLTextAreaElement>)}
           disabled={disabled}
           rows={1}
           sx={{
@@ -50,7 +48,7 @@ export function InputArea({ value, onChange, onSend, disabled, onRetry, onStop }
               sx={{ background: '#dc2626', color: '#fff', '&:hover': { background: '#b91c1c' } }}
             >
               Hentikan
-            </button>
+            </IconButton>
           ) : disabled && onRetry ? (
             <button className="btn retry" title="Coba lagi" onClick={onRetry}>
               Coba lagi
@@ -60,8 +58,8 @@ export function InputArea({ value, onChange, onSend, disabled, onRetry, onStop }
               Kirim
             </button>
           )}
-        </div>
-      </div>
-    </div>
+        </Box>
+      </Box>
+    </Box>
   );
 }
