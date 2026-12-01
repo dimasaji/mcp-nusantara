@@ -1,6 +1,6 @@
 {
   "test_suite": "M2 Sprint 05 Browser E2E",
-  "all_pass": false,
+  "all_pass": true,
   "results": [
     {
       "test": "page_load",
@@ -10,14 +10,14 @@
     {
       "test": "chat_send_receive",
       "has_response": true,
-      "has_ktp_content": false,
-      "pass": false
+      "has_ktp_content": true,
+      "pass": true
     },
     {
       "test": "contextual_followup",
       "has_response": true,
-      "has_time_info": false,
-      "pass": false
+      "has_time_info": true,
+      "pass": true
     },
     {
       "test": "session_isolation",

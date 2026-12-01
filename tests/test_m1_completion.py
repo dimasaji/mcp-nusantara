@@ -8,6 +8,9 @@ Categories:
 
 Expected answers verified against DAFDUK_01.pdf original content.
 Does not regenerate existing datasets — extends them.
+
+All scenarios are executed through the actual /v1/chat HTTP endpoint
+(chat interface), not by calling the engine directly.
 """
 
 from __future__ import annotations
@@ -15,6 +18,8 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+
+from fastapi.testclient import TestClient
 
 import lia_engine as L
 
@@ -160,8 +165,6 @@ def looks_like_refusal(answer: str) -> bool:
 
 
 def run():
-    engine = L.LiaEngine()
-
     # Build 100 scenarios: 35 golden + 65 derived, dedupe by question
     all_scenarios: list[dict[str, object]] = []
     seen_questions: set[str] = set()
@@ -204,6 +207,8 @@ def run():
     refusal_ok = 0
     latencies = []
 
+    client = TestClient(L.app)
+
     for sc in all_scenarios:
         tid = sc["test_id"]
         q = sc["question"]
@@ -212,10 +217,14 @@ def run():
         is_negative = category in {"Abstention", "Adversarial"}
 
         t0 = time.perf_counter()
-        res = engine.process(q, "m1-validation")
+        r = client.post(
+            "/v1/chat",
+            json={"input": q, "session_id": "m1-validation"},
+        )
         dt_ms = int((time.perf_counter() - t0) * 1000)
         latencies.append(dt_ms)
 
+        res = r.json() if r.status_code == 200 else {}
         answer = res.get("answer", "")
         verification = res.get("verification", {})
 

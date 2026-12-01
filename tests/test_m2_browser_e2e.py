@@ -68,10 +68,14 @@ def wait_for_frontend(timeout: int = 15) -> bool:
 def run_browser_e2e() -> dict:
     results = []
 
-    # Start backend in background thread
-    backend_thread = threading.Thread(target=_start_backend_thread, daemon=True)
-    backend_thread.start()
+    # Check if backend is already running; if not, start it
+    backend_proc = None
     backend_ready = wait_for_backend()
+    if not backend_ready:
+        # Start backend in background thread
+        backend_thread = threading.Thread(target=_start_backend_thread, daemon=True)
+        backend_thread.start()
+        backend_ready = wait_for_backend()
 
     if not backend_ready:
         return {
