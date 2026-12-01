@@ -1,0 +1,481 @@
+/* Nusantara V1 — visual refinement layer.
+   Presentation-only overrides. Existing routes, components, API contracts and state remain unchanged. */
+
+:root {
+  --ui-ink: #1d3329;
+  --ui-muted: #63766a;
+  --ui-green: #245d43;
+  --ui-green-strong: #174b35;
+  --ui-green-soft: #edf4ec;
+  --ui-border: #dfe8df;
+  --ui-surface: #ffffff;
+  --ui-canvas: #f6f8f5;
+}
+
+/* Operator and settings workspace */
+.operator-shell.settings-shell {
+  grid-template-columns: 256px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.operator-shell.settings-shell > .app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-height: 0;
+  padding: 28px 18px 18px;
+  gap: 18px;
+  background: #173d34;
+  border: 0;
+  box-shadow: 8px 0 28px rgba(20, 55, 39, .06);
+}
+
+.operator-shell.settings-shell .app-brand {
+  display: block;
+  padding: 8px 10px 18px;
+  color: #f4f8f2;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+
+.operator-shell.settings-shell .app-brand span {
+  margin-top: 5px;
+  color: #bdd2c5;
+  font-size: 11px;
+  font-weight: 450;
+  letter-spacing: .025em;
+}
+
+.operator-shell.settings-shell .app-sidebar nav {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.operator-shell.settings-shell .app-sidebar nav a,
+.operator-shell.settings-shell .app-sidebar button,
+.operator-shell.settings-shell .app-sidebar .settings-entry {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #d9e8de;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+}
+
+.operator-shell.settings-shell .app-sidebar nav a:hover,
+.operator-shell.settings-shell .app-sidebar button:hover:not(:disabled),
+.operator-shell.settings-shell .app-sidebar .settings-entry:hover,
+.operator-shell.settings-shell .app-sidebar .settings-entry.active {
+  background: #285446;
+  border-color: rgba(222, 241, 226, .12);
+  color: #ffffff;
+}
+
+.operator-shell.settings-shell .app-sidebar .settings-entry {
+  margin-top: auto;
+}
+
+.operator-shell.settings-shell > main {
+  width: 100%;
+  max-width: 1720px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 26px clamp(24px, 4vw, 64px) 42px;
+  background: var(--ui-canvas);
+}
+
+.operator-shell.settings-shell .settings-breadcrumb {
+  margin: 0 0 14px;
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.operator-shell.settings-shell .settings-breadcrumb a {
+  color: var(--ui-green);
+  font-weight: 600;
+}
+
+.operator-shell.settings-shell .settings-navigation {
+  margin-bottom: 8px;
+}
+
+.operator-shell.settings-shell .settings-navigation > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0 14px;
+}
+
+.operator-shell.settings-shell .settings-navigation > nav a {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #53685b;
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.operator-shell.settings-shell .settings-navigation > nav a:hover,
+.operator-shell.settings-shell .settings-navigation > nav a.active {
+  border-color: #d7e5d8;
+  background: #eaf2e9;
+  color: var(--ui-green-strong);
+}
+
+.operator-shell.settings-shell .settings-navigation > button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ui-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.operator-shell.settings-shell .operator-topbar {
+  min-height: 54px;
+  margin: 0 0 28px;
+  padding: 10px 0 14px;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-muted);
+  font-size: 12px;
+}
+
+.operator-shell.settings-shell main > header {
+  align-items: flex-start;
+  margin: 0 0 22px;
+}
+
+.operator-shell.settings-shell main > header h1 {
+  margin: 0 0 7px;
+  color: var(--ui-ink);
+  font-size: clamp(25px, 2.4vw, 32px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.2;
+}
+
+.operator-shell.settings-shell main > header p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+.operator-shell.settings-shell .settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0 26px;
+}
+
+.operator-shell.settings-shell .settings-grid a {
+  min-height: 150px;
+  padding: 22px 23px;
+  gap: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 13px;
+  background: var(--ui-surface);
+  box-shadow: 0 2px 8px rgba(24, 58, 39, .035);
+  color: var(--ui-ink);
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+
+.operator-shell.settings-shell .settings-grid a:hover {
+  transform: translateY(-2px);
+  border-color: #b8d0bd;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(24, 58, 39, .08);
+}
+
+.operator-shell.settings-shell .settings-grid a strong {
+  color: var(--ui-ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.operator-shell.settings-shell .settings-grid a span {
+  color: var(--ui-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.operator-shell.settings-shell .settings-grid a span:last-child {
+  margin-top: auto;
+  color: var(--ui-green);
+  font-weight: 650;
+}
+
+.operator-shell.settings-shell .panel {
+  padding: 22px 24px;
+  border: 1px solid var(--ui-border);
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(24, 58, 39, .035);
+}
+
+.operator-shell.settings-shell .panel h2 {
+  color: var(--ui-ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.operator-shell.settings-shell .panel p {
+  color: #52665a;
+  font-size: 13px;
+}
+
+.operator-shell.settings-shell .settings-build {
+  margin-top: 28px;
+  color: var(--ui-muted);
+  font-size: 11px;
+}
+
+/* Conversation workspace */
+.chat-workspace {
+  grid-template-columns: 272px minmax(0, 1fr);
+  background: #fbfcfa;
+}
+
+.chat-workspace.sidebar-collapsed {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
+.chat-workspace .chat-sidebar {
+  background: #173d34;
+  border-right: 0;
+  color: #eef6ef;
+  box-shadow: 8px 0 26px rgba(20, 55, 39, .06);
+}
+
+.chat-workspace .chat-brand {
+  color: #f5faf4;
+}
+
+.chat-workspace .chat-brand .mark {
+  background: #c8dfb7;
+  color: #173d34;
+}
+
+.chat-workspace .chat-brand small {
+  color: #c1d7c8;
+}
+
+.chat-workspace .chat-sidebar .chat-new {
+  min-height: 44px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 10px;
+  background: #dcebd4;
+  color: #173d34;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chat-workspace .chat-history .nav-caption {
+  color: #b7cfc0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.chat-workspace .chat-history nav button {
+  min-height: 40px;
+  border-radius: 8px;
+  color: #e4eee6;
+  font-size: 12px;
+}
+
+.chat-workspace .chat-history nav button[aria-current=page],
+.chat-workspace .chat-history nav button:hover {
+  background: #285446;
+  color: #fff;
+}
+
+.chat-workspace .chat-control-link {
+  min-height: 43px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 9px;
+  background: #285446;
+  color: #f4faf3;
+  font-size: 13px;
+}
+
+.chat-workspace .chat-main.assistant {
+  width: 100%;
+  max-width: none;
+  padding: 22px clamp(22px, 5vw, 76px) 18px;
+}
+
+.chat-workspace .chat-main .chat-header {
+  min-height: 48px;
+  border-bottom-color: #e7ece6;
+}
+
+.chat-workspace .chat-header .chat-header-brand {
+  color: var(--ui-green-strong);
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+
+.chat-workspace .chat-main .welcome h2 {
+  color: var(--ui-ink);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+
+.chat-workspace .chat-main .welcome p {
+  max-width: 620px;
+  color: var(--ui-muted);
+  font-size: 14px;
+}
+
+.chat-workspace .chat-main .question {
+  max-width: min(78%, 760px);
+  padding: 12px 16px;
+  border-radius: 17px 17px 5px 17px;
+  background: #eaf2e9;
+  color: #20392c;
+}
+
+.chat-workspace .chat-main .answer {
+  max-width: 900px;
+  padding: 4px 10px;
+}
+
+.chat-workspace .chat-main .answer p {
+  color: #2f4035;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.chat-workspace .chat-main .message-composer {
+  border-color: #dce6dc;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px rgba(22, 56, 38, .07);
+}
+
+.chat-workspace .chat-main .composer-field textarea {
+  border-color: #dce6dc;
+  border-radius: 11px;
+}
+
+.chat-workspace .chat-main .composer-field textarea:focus {
+  border-color: #6b9a78;
+  outline: 3px solid rgba(65, 125, 82, .14);
+}
+
+.chat-workspace .chat-main .composer-actions .composer-send {
+  min-width: 46px;
+  border-radius: 10px;
+  background: var(--ui-green);
+}
+
+.chat-workspace .chat-main .composer-actions .composer-send:hover:not(:disabled) {
+  background: var(--ui-green-strong);
+}
+
+.chat-workspace .chat-main .chat-sources {
+  border: 1px solid #e1e9e0;
+  border-radius: 10px;
+  background: #f5f8f3;
+}
+
+@media (max-width: 900px) {
+  .operator-shell.settings-shell {
+    grid-template-columns: 216px minmax(0, 1fr);
+  }
+  .operator-shell.settings-shell > main {
+    padding: 22px 22px 34px;
+  }
+}
+
+@media (max-width: 760px) {
+  .operator-shell.settings-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .operator-shell.settings-shell > .app-sidebar {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .operator-shell.settings-shell .app-brand {
+    padding: 4px 6px;
+  }
+  .operator-shell.settings-shell .app-sidebar nav[aria-label="Navigasi utama"] {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+  .operator-shell.settings-shell .app-sidebar nav[aria-label="Navigasi operator"] {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+  }
+  .operator-shell.settings-shell .app-sidebar nav[aria-label="Navigasi operator"] a {
+    flex: 1 1 130px;
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .operator-shell.settings-shell .app-sidebar .settings-entry {
+    grid-column: 1 / -1;
+    margin: 0;
+    min-height: 38px;
+  }
+  .operator-shell.settings-shell > main {
+    padding: 20px 16px 30px;
+  }
+  .operator-shell.settings-shell .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .operator-shell.settings-shell .operator-topbar {
+    margin-bottom: 22px;
+  }
+  .chat-workspace,
+  .chat-workspace.sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat-workspace .chat-sidebar {
+    background: #173d34;
+  }
+  .chat-workspace .chat-main.assistant {
+    padding: 10px 14px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operator-shell.settings-shell *,
+  .chat-workspace * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
