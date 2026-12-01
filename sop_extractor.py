@@ -295,32 +295,39 @@ class StructuredSOPExtractor:
         return SOPField("UNKNOWN", self.source_file, None, 0.0, "UNKNOWN")
 
     def _extract_requirements(self) -> SOPField:
-        # Kunci spesifik yang diharapkan ada dalam persyaratan (dari isi dokumen).
+        # Persyaratan ada di tabel page 2 (bukan page 1 kualifikasi).
+        page2_text = self._page_text(2) if 2 in self.pages else self.text
+        search_text = page2_text or self.text
+
+        # Kunci persyaratan yang muncul dalam tabel page 2.
         spec_keywords = [
             "Form F1-02", "Kartu Keluarga", "Akta Kelahiran", "Ijazah",
             "17 Tahun", "buku nikah", "akte perkawinan", "sudah menikah",
-            "pendaftar", "Website Sobat Dukcapil",
+            "Website Sobat Dukcapil", "pendaftar",
         ]
-        found = [k for k in spec_keywords if k.lower() in self.text.lower()]
+        found = [k for k in spec_keywords if k.lower() in search_text.lower()]
         if found:
             ctx_parts: list[str] = []
             for k in found:
-                m = _search(re.escape(k), self.text)
+                m = _search(re.escape(k), search_text)
                 if m:
-                    ctx_parts.append(_window(self.text, m, 1500))
+                    # Window pendek (200 karakter) agar tidak mencakup header tabel.
+                    ctx_parts.append(self._window_on_page(search_text, m, 200))
             # Sertakan juga domain situs resmi yang disebut dalam dokumen.
-            for dom in ["sobatdukcapil", "go.id", "www."]:
-                m2 = _search(re.escape(dom), self.text)
+            for dom in ["sobatdukcapil", "go.id"]:
+                m2 = _search(re.escape(dom), search_text)
                 if m2:
-                    ctx_parts.append(_window(self.text, m2, 250))
+                    ctx_parts.append(self._window_on_page(search_text, m2, 200))
             val = " | ".join(dict.fromkeys(ctx_parts))
-            page = self._page_of(self.text.lower().find(found[0].lower()))
+            page = 2 if 2 in self.pages else self._page_of(
+                search_text.lower().find(found[0].lower())
+            )
             return SOPField(val, self.source_file, page, 0.85, "FOUND")
-        m = _search(r"persyaratan", self.text)
+        m = _search(r"persyaratan", search_text)
         if m:
             return SOPField(
-                _window(self.text, m, 2000), self.source_file,
-                self._page_of(m.start()), 0.5, "FOUND",
+                self._window_on_page(search_text, m, 500), self.source_file,
+                2 if 2 in self.pages else self._page_of(m.start()), 0.5, "FOUND",
             )
         return SOPField("UNKNOWN", self.source_file, None, 0.0, "UNKNOWN")
 
@@ -418,6 +425,16 @@ class StructuredSOPExtractor:
             if char_index < cum:
                 return p
         return self.pages[-1] if self.pages else None
+
+    def _page_text(self, page_no: int) -> str:
+        """Ambil teks mentah dari satu halaman (Dibersihkan spasi berlebih)."""
+        return re.sub(r"\s+", " ", self.reader.page_text(page_no) or "").strip()
+
+    def _window_on_page(self, text: str, match: re.Match[str], radius: int = 800) -> str:
+        """Ekstraksi window teks di sekitar match, dibatasi dalam satu halaman."""
+        start = max(0, match.start() - radius)
+        end = min(len(text), match.end() + radius)
+        return re.sub(r"\s+", " ", text[start:end]).strip()
 
 
 def extract_sop_from_document(

@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from sop_extractor import (
@@ -62,6 +63,14 @@ def _env_bool(name: str, default: bool) -> bool:
 HOST = _env("NUSANTARA_HOST", "127.0.0.1")
 # Port default 8020 (port backend Nusantara V1 existing). Dapat di-override.
 PORT = _env_int("NUSANTARA_PORT", 8020)
+
+# Rollback flag: saat di-set "1", /v1/chat mengembalikan respons legacy
+# kompatibel tanpa memproses melalui engine baru. Digunakan untuk rollback
+# aman saat P0-04/P0-05 mengalami regresi.
+ROLLBACK_LEGACY = _env_bool("ROLLBACK_LEGACY", False)
+
+# Pola session ID valid: web-<uuid4>. Digunakan untuk isolasi sesi.
+SESSION_ID_PATTERN = r"^web-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
 KNOWLEDGE_DB = Path(
     _env("NUSANTARA_KNOWLEDGE_DB", "./data/knowledge/production_knowledge.db")
 ).resolve()
@@ -911,6 +920,89 @@ def _field_text(f: Any) -> str:
     return getattr(f, "value", "") or ""
 
 
+def _clean_field_segments(text: str) -> list[str]:
+    """Bersihkan teks field mentah (hasil OCR/tabel) menjadi segmen bermakna.
+
+    Memisahkan pada baris baru, lalu memotong segmen panjang menjadi
+    kalimat-kalimat pendek agar output terbaca. Buang artefak pendek,
+    simbol, dan duplikasi. Tidak menambahkan fakta baru — hanya menyaring
+    isi yang sudah ada dalam dokumen.
+    """
+    if not text:
+        return []
+    raw = re.split(r"\n|\r", text)
+    segs: list[str] = []
+    for s in raw:
+        s = re.sub(r"\s+", " ", s).strip()
+        if not s:
+            continue
+        # Potong segmen panjang (>200) menjadi kalimat-kalimat pendek.
+        if len(s) > 200:
+            s = _split_sentences(s, 200)
+            for part in s:
+                if part and part not in segs:
+                    segs.append(part)
+            continue
+        # Buang baris terlalu pendek atau hanya simbol.
+        if len(s) < 4:
+            continue
+        if re.fullmatch(r"[^\w\sÀ-ÿ0-9|]+", s):
+            continue
+        if re.search(r"[\u4e00-\u9fff\u5de5]+", s):
+            continue
+        if re.search(r"\b[Takde]\s+\d\s+[a-z]\b", s):
+            continue
+        if s not in segs:
+            segs.append(s)
+    return segs[:15]
+
+
+def _split_sentences(text: str, max_len: int) -> list[str]:
+    """Potong teks panjang menjadi bagian-bagian pada batas kalimat/frasa.
+
+    Memisahkan pada ". ", "; ", " | ", " dan ", " atau ", dan " lalu ",
+    lalu gabungkan kembali sehingga setiap bagian <= max_len karakter.
+    """
+    # Titik potong yang aman.
+    parts = re.split(r"(\. |; | \| | dan | atau |, )", text)
+    # Gabungkan pemisah dengan bagian sebelumnya.
+    merged: list[str] = []
+    buf = ""
+    for i, p in enumerate(parts):
+        if buf and re.match(r"^(\. |; | \| | dan | atau |, )", p):
+            buf += p
+        else:
+            if buf:
+                merged.append(buf)
+            buf = p
+    if buf:
+        merged.append(buf)
+
+    out: list[str] = []
+    cur = ""
+    for part in merged:
+        candidate = (cur + part).strip() if cur else part.strip()
+        if len(candidate) <= max_len:
+            cur = candidate
+        else:
+            if cur:
+                out.append(cur)
+            cur = part.strip() if len(part.strip()) <= max_len else part.strip()[:max_len]
+    if cur:
+        out.append(cur)
+    return _dedup_substrings([o for o in out if len(o) >= 4])[:15]
+
+
+def _dedup_substrings(segs: list[str]) -> list[str]:
+    """Buang segmen yang adalah substring dari segmen lain (hindari duplikasi bertumpuk)."""
+    result: list[str] = []
+    for s in segs:
+        is_sub = any(s != t and s in t for t in segs)
+        if not is_sub and s not in result:
+            result.append(s)
+    return result
+
+
 class LiaEngine:
     def __init__(self):
         self.knowledge = KnowledgeStore()
@@ -1420,9 +1512,45 @@ app = FastAPI(title="Nusantara V1 Lean Intelligence Engine", version="1.0.0")
 engine = LiaEngine()
 
 
+def normalize_session_id(session_id: Optional[str]) -> str:
+    """Hasilkan session ID unik (web-<uuid4>) jika tidak diberikan atau 'default'.
+
+    Tidak menerima 'default' sebagai session ID aktif untuk mencegah
+    pencampuran sesi antar pengguna (P0-02 isolasi sesi).
+    """
+    if not session_id or session_id == "default":
+        return f"web-{uuid.uuid4()}"
+    return session_id
+
+
+def is_valid_session_id(session_id: str) -> bool:
+    return bool(re.fullmatch(SESSION_ID_PATTERN, session_id or ""))
+
+
 class ChatRequest(BaseModel):
     input: str
     session_id: str = "default"
+
+
+class ChatResponse(BaseModel):
+    status: str
+    answer: str
+    response: str
+    answer_mode: str
+    session_id: str
+    intent: dict[str, Any]
+    understanding: dict[str, Any]
+    context: dict[str, Any]
+    knowledge: dict[str, Any]
+    evidence: list[dict[str, Any]]
+    verification: dict[str, Any]
+    reflection: dict[str, Any]
+    routing: dict[str, Any]
+    trust: dict[str, Any]
+    grounding: dict[str, Any]
+    processing_status: str
+    latency_ms: int
+    timestamp: str
 
 
 @app.get("/v1/health")
@@ -1437,9 +1565,130 @@ def knowledge_status():
 
 @app.post("/v1/chat")
 def chat(request: ChatRequest):
+    """Endpoint chat tunggal dengan typed adapter, rollback flag, dan isolasi sesi.
+
+    - ROLLBACK_LEGACY=1: balik ke respons legacy tanpa memproses engine baru.
+    - session_id 'default' atau kosong diganti dengan web-<uuid4> untuk isolasi.
+    - Respons dikembalikan sebagai ChatResponse (typed adapter).
+    """
+    if ROLLBACK_LEGACY:
+        return {
+            "status": "ok",
+            "answer": ("Sistem dalam mode rollback legacy. Silakan coba lagi nanti "
+                       "atau hubungi administrator."),
+            "response": ("Sistem dalam mode rollback legacy. Silakan coba lagi nanti "
+                         "atau hubungi administrator."),
+            "answer_mode": "rollback_legacy",
+            "session_id": normalize_session_id(request.session_id),
+            "intent": {"intent": "rollback", "confidence": 1.0, "service": None,
+                       "matched_keywords": []},
+            "understanding": {"intent": "rollback"},
+            "context": {"active_sop": None, "active_service": None, "sop": None},
+            "knowledge": {"count": 0, "items": []},
+            "evidence": [],
+            "verification": {"citation_valid": False, "evidence_count": 0,
+                             "issues": ["rollback_mode"], "verified": False},
+            "reflection": {"reflected": False, "issues": [],
+                           "corrected_answer": "", "correction_applied": False},
+            "routing": {"path": "rollback", "reason": "rollback_legacy_flag",
+                        "model_used": None, "model_available": False,
+                        "latency_ms": 0, "verification_status": {},
+                        "reflection_status": {}, "token_usage": 0},
+            "trust": {"supports_claim": False, "confidence": False,
+                      "risk_level": "high", "requires_human": True,
+                      "evidence_count": 0, "evidence_available": False},
+            "grounding": {"enabled": True, "grounded": False,
+                          "reason": "rollback_mode"},
+            "processing_status": "completed",
+            "latency_ms": 0,
+            "timestamp": now_iso(),
+        }
+
     if not request.input or not request.input.strip():
-        raise HTTPException(status_code=400, detail="Input tidak boleh kosong.")
-    return engine.process(request.input, request.session_id)
+        raise HTTPException(
+            status_code=400,
+            detail="Input tidak boleh kosong.",
+            headers={"X-Chat-Retry-Safe": "pre-provider"},
+        )
+
+    session_id = normalize_session_id(request.session_id)
+    result = engine.process(request.input, session_id)
+    result["session_id"] = session_id
+    return ChatResponse(**result)
+
+
+@app.post("/v1/chat/stream")
+def chat_stream(request: ChatRequest):
+    """Streaming chat dengan Server-Sent Events (SSE).
+
+    Mendukung cancel melalui penutupan koneksi klien. Setiap event berupa
+    baris JSON (NDJSON) dengan tipe: status, chunk, final, error.
+    """
+    if ROLLBACK_LEGACY:
+        def legacy_events():
+            yield json.dumps({
+                "type": "status",
+                "message": "Sistem dalam mode rollback legacy.",
+                "session_id": normalize_session_id(request.session_id),
+            }) + "\n"
+            yield json.dumps({
+                "type": "final",
+                "answer": ("Sistem dalam mode rollback legacy. Silakan coba lagi nanti "
+                           "atau hubungi administrator."),
+                "session_id": normalize_session_id(request.session_id),
+            }) + "\n"
+        return StreamingResponse(
+            legacy_events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        )
+
+    if not request.input or not request.input.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Input tidak boleh kosong.",
+            headers={"X-Chat-Retry-Safe": "pre-provider"},
+        )
+
+    session_id = normalize_session_id(request.session_id)
+
+    def events():
+        yield json.dumps({
+            "type": "status",
+            "message": "Memproses pertanyaan",
+            "session_id": session_id,
+        }) + "\n"
+        try:
+            result = engine.process(request.input, session_id)
+            result["session_id"] = session_id
+            # Kirim hasil dalam satu chunk (non-streaming LLM di Fast Path).
+            yield json.dumps({
+                "type": "chunk",
+                "answer": result.get("answer", ""),
+                "answer_mode": result.get("answer_mode"),
+                "session_id": session_id,
+            }) + "\n"
+            yield json.dumps({
+                "type": "final",
+                "answer": result.get("answer", ""),
+                "verification": result.get("verification"),
+                "routing": result.get("routing"),
+                "session_id": session_id,
+            }) + "\n"
+        except Exception as exc:  # noqa: BLE001
+            yield json.dumps({
+                "type": "error",
+                "status": 500,
+                "retry_safe": True,
+                "message": str(exc),
+                "session_id": session_id,
+            }) + "\n"
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/v1/context/{session_id}")
