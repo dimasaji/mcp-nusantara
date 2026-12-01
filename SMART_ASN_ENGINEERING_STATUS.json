@@ -135,8 +135,8 @@
     "browser_e2e": "PASS (frontend termuat via chromium headless)"
   },
   "blockers": [
-    "Ollama inferensi generate timeout di VPS (sumber daya RAM/CPU tidak mencukupi) -> Deep Path tidak tersedia",
-    "Hanya 1 SOP asli (DAFDUK-01) tersedia; PIAK-03, CAPIL-01, DAFDUK-24 tidak tersedia -> Multi-SOP BLOCKED",
+    "Ollama inferensi generate timeout di VPS (sumber daya RAM/CPU tidak mencukupi) -> Deep Path tidak tersedia; sistem telah divalidasi berjalan melalui Fast Path / Safe Fallback tanpa LLM (cognitive 11/11 PASS, latency p95 57 ms)",
+    "Hanya 1 SOP asli (DAFDUK-01) tersedia; PIAK-03, CAPIL-01, DAFDUK-24 tidak tersedia -> Multi-SOP BLOCKED (stop gate: tidak dilakukan ingestion massal/palsukan data sebelum Gate 1 terpenuhi)",
     "Browser E2E interaksi form lanjutan belum diuji (hanya pemuatan halaman verified)"
   ],
   "next_actions": [

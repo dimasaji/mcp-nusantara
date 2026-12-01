@@ -69,6 +69,7 @@ class StructuredSOP:
             "pelaksana": self.responsible_actors,
             "waktu_penyelesaian": self.processing_duration,
             "output_layanan": self.service_output,
+            "service_output": self.service_output,
             "dasar_hukum": self.legal_basis,
             "equipment": self.equipment,
             "warnings": self.warnings,
