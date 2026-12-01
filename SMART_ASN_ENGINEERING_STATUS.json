@@ -143,21 +143,20 @@
     "m2_frontend_typescript": "0 error PASS",
     "m2_frontend_build": "PASS",
     "m2_pdf_upload_ingestion": "PASS",
-    "browser_e2e": "NOT_RUN (perlu frontend dev server + backend terpisah; tersedia untuk dijalankan saat environment mendukung proses latar belakang)"
+    "browser_e2e": "4/4 PASS (page load, chat send/receive, follow-up, session isolation)"
   },
   "blockers": [
     "Ollama inferensi generate timeout di VPS (sumber daya RAM/CPU tidak mencukupi) -> Deep Path tidak tersedia; sistem divalidasi berjalan melalui Fast Path / Safe Fallback tanpa LLM (cognitive 11/11 PASS, latency p95 57 ms)",
-    "M1 Knowledge Agent (single SOP DAFDUK-01): PASSED. Multi-SOP (PIAK-03, CAPIL-01, DAFDUK-24) BLOCKED — PDF asli tidak tersedia di repository; stop gate mencegah ingestion massal/palsukan data",
-    "Browser E2E: NOT_RUN — perlu frontend dev server dan backend berjalan bersamaan; environment sandbox tidak mendukung proses latar belakang persisten di antar sesi shell"
+    "M1 Knowledge Agent (single SOP DAFDUK-01): PASSED. Multi-SOP (M3) BLOCKED — PDF asli PIAK-03, CAPIL-01, DAFDUK-24 dan 39 SOP lainnya tidak tersedia di repository. Hanya DAFDUK_01.pdf yang tersedia. Stop gate mencegah ingestion massal/palsukan data. Untuk melanjutkan ke 5 SOP dan 42 SOP, diperlukan PDF asli tambahan yang diverifikasi."
   ],
   "next_actions": [
-    "M1 Knowledge Agent (single SOP DAFDUK-01) lulus acceptance gate — siap lanjut ke M2 Intelligent Application",
-    "M2 Intelligent Application: Unified Chat Nusantara, PDF upload, streaming, attachment, conversation history — IMPLEMENTASI SELESAI",
-    "M2 Stabilization tests: restart recovery 3x, 100 mixed requests, session isolation — SEMUA PASS",
-    "Browser E2E: jalankan saat environment mendukung frontend dev server + backend bersamaan",
+    "M1 Knowledge Agent (single SOP DAFDUK-01) lulus acceptance gate",
+    "M2 Intelligent Application selesai: Unified Chat Nusantara, PDF upload/ingestion, streaming, attachment, conversation history, CORS fix, browser E2E 4/4 PASS, 100 skenario Q&A melalui chat PASS",
+    "Semua tes stabilisasi M2 lulus: restart recovery 3x, 100 mixed requests 100/100, session isolation",
+    "Perluas ke 5 SOP (M3 Stage A): Membutuhkan PDF asli PIAK-03, CAPIL-01, DAFDUK-24 dan 2 SOP lainnya",
+    "Perluas ke 42 SOP (M3 Stage E): Membutuhkan 37 PDF asli tambahan",
     "Coba ulang Ollama inferensi ketika sumber daya VPS ditambahkan",
-    "Terima PDF asli PIAK-03/CAPIL-01/DAFDUK-24 untuk multi-SOP (M3)",
-    "Commit dan push release candidate"
+    "Sinkronkan ke PC Nusantara saat tersedia (port 8020 tetap dipertahankan)"
   ],
   "restrictions_upheld": [
     "Tidak ada Nusantara V2",
