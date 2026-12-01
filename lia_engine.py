@@ -118,8 +118,44 @@ def normalize_text(text: str) -> str:
     return text.strip()
 
 
+# Awalan dan akhiran bahasa Indonesia umum untuk stemming ringan.
+_INDONESIAN_PREFIXES = (
+    "meng", "mem", "men", "per", "pem", "ber", "ter",
+    "me", "pe", "be", "di", "ke", "se",
+)
+_INDONESIAN_SUFFIXES = (
+    "kan", "nya", "lah", "kah", "tah", "pun",
+    "an", "ku", "mu", "i",
+)
+
+
+def _stem_indonesian(word: str) -> str:
+    """Hapus awalan dan akhiran bahasa Indonesia umum (stemming ringan).
+
+    Hanya mengembalikan akar kata jika hasilnya masih cukup panjang
+    (>= 4 karakter) agar tidak over-stem kata pendek.
+    """
+    w = word
+    for suf in _INDONESIAN_SUFFIXES:
+        if w.endswith(suf) and len(w) > len(suf) + 3:
+            w = w[: -len(suf)]
+            break
+    for pre in _INDONESIAN_PREFIXES:
+        if w.startswith(pre) and len(w) > len(pre) + 3:
+            w = w[len(pre):]
+            break
+    return w
+
+
 def tokenize(text: str) -> set[str]:
-    return set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", normalize_text(text)))
+    base = set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", normalize_text(text)))
+    stemmed: set[str] = set()
+    for t in base:
+        stemmed.add(t)
+        s = _stem_indonesian(t)
+        if s and s != t and len(s) >= 4:
+            stemmed.add(s)
+    return stemmed
 
 
 def sha256_file(path: Path) -> str:

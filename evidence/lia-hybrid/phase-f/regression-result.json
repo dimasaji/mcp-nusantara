@@ -9,9 +9,9 @@
     "refusal_ok": 5,
     "answer_accuracy_pct": 100.0,
     "citation_accuracy_pct": 100.0,
-    "latency_p50_ms": 10,
-    "latency_p95_ms": 68,
-    "latency_max_ms": 75,
+    "latency_p50_ms": 17,
+    "latency_p95_ms": 86,
+    "latency_max_ms": 105,
     "inference_type": "REAL",
     "mock_used": false,
     "synthetic_used": false,
@@ -38,7 +38,7 @@
         "reason": "field_sop_name_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 67,
+        "latency_ms": 10,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -59,7 +59,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 68
+      "latency_ms": 11
     },
     {
       "test_id": "T02",
@@ -74,7 +74,7 @@
         "reason": "field_sop_number_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 8,
+        "latency_ms": 13,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -95,7 +95,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 8
+      "latency_ms": 13
     },
     {
       "test_id": "T03",
@@ -110,7 +110,7 @@
         "reason": "field_issuing_body_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 9,
+        "latency_ms": 65,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -131,7 +131,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 10
+      "latency_ms": 65
     },
     {
       "test_id": "T04",
@@ -146,7 +146,7 @@
         "reason": "field_issue_date_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 75,
+        "latency_ms": 10,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -167,7 +167,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 75
+      "latency_ms": 10
     },
     {
       "test_id": "T05",
@@ -182,7 +182,7 @@
         "reason": "field_service_field_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 8,
+        "latency_ms": 9,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -218,7 +218,7 @@
         "reason": "field_persyaratan_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 9,
+        "latency_ms": 17,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -239,7 +239,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 17
     },
     {
       "test_id": "T07",
@@ -247,186 +247,6 @@
       "question": "Formulir apa yang harus diisi?",
       "is_negative": false,
       "expected_answer": "Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan)",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_persyaratan_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 6,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 2,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "identitas_layanan",
-      "service": null,
-      "score": 1.0,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 2,
-      "latency_ms": 7
-    },
-    {
-      "test_id": "T08",
-      "category": "B. Persyaratan",
-      "question": "Apakah harus membawa Kartu Keluarga?",
-      "is_negative": false,
-      "expected_answer": "Ya, Kartu Keluarga adalah salah satu persyaratan yang harus disertakan (persyaratan nomor 2)",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_persyaratan_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 7,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 1,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "output_layanan",
-      "service": "kk",
-      "score": 1.0,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 1,
-      "latency_ms": 7
-    },
-    {
-      "test_id": "T09",
-      "category": "B. Persyaratan",
-      "question": "Berapa batas usia pemohon?",
-      "is_negative": false,
-      "expected_answer": "Berumur 17 Tahun, atau sudah menikah",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_persyaratan_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 61,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 2,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "identitas_layanan",
-      "service": null,
-      "score": 1.0,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 2,
-      "latency_ms": 61
-    },
-    {
-      "test_id": "T10",
-      "category": "B. Persyaratan",
-      "question": "Bagaimana persyaratan bagi pemohon yang sudah menikah?",
-      "is_negative": false,
-      "expected_answer": "Jika sudah menikah harus melampirkan buku nikah/akte perkawinan",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_persyaratan_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 12,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 2,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "persyaratan",
-      "service": null,
-      "score": 0.6667,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 2,
-      "latency_ms": 12
-    },
-    {
-      "test_id": "T11",
-      "category": "C. Prosedur",
-      "question": "Bagaimana cara mengajukan KTP-el baru secara online?",
-      "is_negative": false,
-      "expected_answer": "Mengajukan secara online melalui website Sobat Dukcapil (sobatdukcapil.tangerangkota.go.id), pilih menu Administrasi Kependudukan, lalu \"Antrian Perekaman KTP-el\", mengisi data-data dan mengupload berkas persyaratan secara online",
-      "actual_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b.Jaringan komunikasi data offline c.Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No.Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_prosedur_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 9,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 2,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b. Jaringan komunikasi data offline c. Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No. Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "prosedur",
-      "service": "ktp_el",
-      "score": 0.6667,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 2,
-      "latency_ms": 10
-    },
-    {
-      "test_id": "T12",
-      "category": "C. Prosedur",
-      "question": "Website apa yang digunakan?",
-      "is_negative": false,
-      "expected_answer": "sobatdukcapil.tangerangkota.go.id",
       "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
       "answer_mode": "faktual_struktur",
       "routing": {
@@ -458,6 +278,186 @@
       "latency_ms": 11
     },
     {
+      "test_id": "T08",
+      "category": "B. Persyaratan",
+      "question": "Apakah harus membawa Kartu Keluarga?",
+      "is_negative": false,
+      "expected_answer": "Ya, Kartu Keluarga adalah salah satu persyaratan yang harus disertakan (persyaratan nomor 2)",
+      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_persyaratan_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 10,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 1,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "output_layanan",
+      "service": "kk",
+      "score": 1.0,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 1,
+      "latency_ms": 10
+    },
+    {
+      "test_id": "T09",
+      "category": "B. Persyaratan",
+      "question": "Berapa batas usia pemohon?",
+      "is_negative": false,
+      "expected_answer": "Berumur 17 Tahun, atau sudah menikah",
+      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_persyaratan_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 31,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "identitas_layanan",
+      "service": null,
+      "score": 1.0,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 32
+    },
+    {
+      "test_id": "T10",
+      "category": "B. Persyaratan",
+      "question": "Bagaimana persyaratan bagi pemohon yang sudah menikah?",
+      "is_negative": false,
+      "expected_answer": "Jika sudah menikah harus melampirkan buku nikah/akte perkawinan",
+      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_persyaratan_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 26,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "persyaratan",
+      "service": null,
+      "score": 0.6667,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 27
+    },
+    {
+      "test_id": "T11",
+      "category": "C. Prosedur",
+      "question": "Bagaimana cara mengajukan KTP-el baru secara online?",
+      "is_negative": false,
+      "expected_answer": "Mengajukan secara online melalui website Sobat Dukcapil (sobatdukcapil.tangerangkota.go.id), pilih menu Administrasi Kependudukan, lalu \"Antrian Perekaman KTP-el\", mengisi data-data dan mengupload berkas persyaratan secara online",
+      "actual_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b.Jaringan komunikasi data offline c.Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No.Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_prosedur_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 19,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b. Jaringan komunikasi data offline c. Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No. Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "prosedur",
+      "service": "ktp_el",
+      "score": 0.6667,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 20
+    },
+    {
+      "test_id": "T12",
+      "category": "C. Prosedur",
+      "question": "Website apa yang digunakan?",
+      "is_negative": false,
+      "expected_answer": "sobatdukcapil.tangerangkota.go.id",
+      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_persyaratan_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 23,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "identitas_layanan",
+      "service": null,
+      "score": 1.0,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 24
+    },
+    {
       "test_id": "T13",
       "category": "C. Prosedur",
       "question": "Menu apa yang harus dipilih?",
@@ -470,7 +470,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 17,
+        "latency_ms": 18,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -506,7 +506,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 20,
+        "latency_ms": 13,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -527,7 +527,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 20
+      "latency_ms": 13
     },
     {
       "test_id": "T15",
@@ -542,7 +542,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 31,
+        "latency_ms": 17,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -563,7 +563,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 31
+      "latency_ms": 17
     },
     {
       "test_id": "T16",
@@ -578,43 +578,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
-        "verification_status": {
-          "citation_valid": true,
-          "evidence_count": 1,
-          "issues": [],
-          "verified": true
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b. Jaringan komunikasi data offline c. Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No. Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "prosedur",
-      "service": null,
-      "score": 1.0,
-      "pass": true,
-      "citation_valid": true,
-      "evidence_count": 1,
-      "latency_ms": 10
-    },
-    {
-      "test_id": "T17",
-      "category": "C. Prosedur",
-      "question": "Bagaimana jadwal perekaman diberikan?",
-      "is_negative": false,
-      "expected_answer": "Mengirim Jadwal Perekaman, waktu 5 Menit, output Jadwal perekaman KTP-el",
-      "actual_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b.Jaringan komunikasi data offline c.Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No.Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
-      "answer_mode": "faktual_struktur",
-      "routing": {
-        "path": "fast_path",
-        "reason": "field_prosedur_tersedia_dalam_sop",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 12,
+        "latency_ms": 23,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -635,7 +599,43 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 23
+    },
+    {
+      "test_id": "T17",
+      "category": "C. Prosedur",
+      "question": "Bagaimana jadwal perekaman diberikan?",
+      "is_negative": false,
+      "expected_answer": "Mengirim Jadwal Perekaman, waktu 5 Menit, output Jadwal perekaman KTP-el",
+      "actual_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b.Jaringan komunikasi data offline c.Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No.Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
+      "answer_mode": "faktual_struktur",
+      "routing": {
+        "path": "fast_path",
+        "reason": "field_prosedur_tersedia_dalam_sop",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 18,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Prosedur layanan (berdasarkan dokumen sumber):\n- rasi Kependudukan (SIAK) | 5 | Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) | | | | as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Men | Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP | lui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggala | 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, atau sudah 3. Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Ha | Cara Pendaftaran Penduduk dan Pencatatan Sipil (Lembaran Negara Republik Indonesia Nomor 184) | 3 | b. Jaringan komunikasi data offline c. Alat perekaman KTP-el dan Printer KTP-el rusak | | 6 | Peraturan Daerah Kota Tangerang Nomor 6 Tahun 2014 tentang Perubahan atas Peraturan Daerah Nomor 4 Tahun 2010 tentang Penyelenggaraan Administrasi Kependudukan | 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim Jadwal Perekaman 5 Rekap Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el 6 Menerima Jadwal Perekaman Jadwal perekaman KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN | | 6 | Sarana Kearsipan | Pelaksana No. Kegiatan Petugas Petugas Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. go.id diinput Perekaman KTP-el\" 1 1. Mengisi Form F1-02 e 2. Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. Berumur 17 Tahun, at | an KTP-el 5 Menit Jadwal KTP-el Perekaman di layanan Publik 7 Melakukan Perekaman KTP-el Alat perekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | rekaman KTP-el 15 Menit Data siap rekam dengan membawa berkas persyaratan Mengecek proses penunggalan Status data 8 Penunggalan data melalui konsolidasi 10 Menit data perekaman 工 Verifikasi data pengajuan cetak KTP 0 Data Hasil 9 Rekap hasil perekaman KTP-el 10 Menit Perekaman Siap el a Cetak (PRR) Data Hasil Perekaman Siap Cetak 10 Mencetak KTP-el 10 Menit KTP-el Tercetak (PRR) dan Printer KTP-el 11 Mengambil KTP-el KTP-el 10 Menit KTP-el 1 Hari Kerja (Jika data KTP-el siap 12 Proses pelayanan selesai cetak) | | PEMERINTAH KOTA TANGERANG DINAS KEPENDUDUKAN DAN PENCATATAN SIPIL KOTA TANGERANG BIDANG PELAYANAN PENDAFTARAN PENDUDUK | NO SOP | Indonesia Tahun 2009 Nomor 112, Tambahan Lembaran Negara Republik Indonesia Nomor 5038) | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | | NAMA SOP : Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil | | 2 | Undang-Undang Republik Indonesia Nomor 24 Tahun 2013 tentang Perubahan atas Undang-Undang Nomor 23 Tahun 2006 tentang Administrasi Kependudukan | Peringatan | Peringatan",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "prosedur",
+      "service": null,
+      "score": 1.0,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 19
     },
     {
       "test_id": "T18",
@@ -650,7 +650,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 9,
+        "latency_ms": 20,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -671,7 +671,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 20
     },
     {
       "test_id": "T19",
@@ -686,7 +686,7 @@
         "reason": "field_pelaksana_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 7,
+        "latency_ms": 18,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -707,7 +707,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 7
+      "latency_ms": 18
     },
     {
       "test_id": "T20",
@@ -722,7 +722,7 @@
         "reason": "field_waktu_penyelesaian_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
+        "latency_ms": 11,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -743,7 +743,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 12
     },
     {
       "test_id": "T21",
@@ -758,7 +758,7 @@
         "reason": "field_waktu_penyelesaian_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 41,
+        "latency_ms": 85,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -779,7 +779,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 41
+      "latency_ms": 85
     },
     {
       "test_id": "T22",
@@ -794,7 +794,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
+        "latency_ms": 105,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -815,7 +815,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 105
     },
     {
       "test_id": "T23",
@@ -830,7 +830,7 @@
         "reason": "field_waktu_penyelesaian_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 6,
+        "latency_ms": 86,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -851,7 +851,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 7
+      "latency_ms": 86
     },
     {
       "test_id": "T24",
@@ -866,7 +866,7 @@
         "reason": "field_dasar_hukum_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 8,
+        "latency_ms": 13,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -887,7 +887,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 8
+      "latency_ms": 13
     },
     {
       "test_id": "T25",
@@ -902,7 +902,7 @@
         "reason": "citation_halaman_sumber",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 8,
+        "latency_ms": 9,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -923,7 +923,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 8
+      "latency_ms": 9
     },
     {
       "test_id": "T26",
@@ -938,7 +938,7 @@
         "reason": "citation_halaman_sumber",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
+        "latency_ms": 9,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -959,7 +959,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 10
+      "latency_ms": 9
     },
     {
       "test_id": "T27",
@@ -974,7 +974,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 40,
+        "latency_ms": 8,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -995,7 +995,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 40
+      "latency_ms": 8
     },
     {
       "test_id": "T28",
@@ -1010,10 +1010,10 @@
         "reason": "field_persyaratan_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 8,
+        "latency_ms": 9,
         "verification_status": {
           "citation_valid": true,
-          "evidence_count": 1,
+          "evidence_count": 2,
           "issues": [],
           "verified": true
         },
@@ -1030,8 +1030,8 @@
       "score": 1.0,
       "pass": true,
       "citation_valid": true,
-      "evidence_count": 1,
-      "latency_ms": 8
+      "evidence_count": 2,
+      "latency_ms": 10
     },
     {
       "test_id": "T29",
@@ -1046,7 +1046,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
+        "latency_ms": 38,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -1067,7 +1067,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 10
+      "latency_ms": 38
     },
     {
       "test_id": "T30",
@@ -1082,7 +1082,7 @@
         "reason": "field_prosedur_tersedia_dalam_sop",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 10,
+        "latency_ms": 9,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -1118,7 +1118,43 @@
         "reason": "pertanyaan di luar cakupan SOP yang tersedia",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 11,
+        "latency_ms": 13,
+        "verification_status": {
+          "citation_valid": true,
+          "evidence_count": 2,
+          "issues": [],
+          "verified": true
+        },
+        "reflection_status": {
+          "reflected": true,
+          "issues": [],
+          "corrected_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia. Tidak ada klaim yang diajukan di luar dokumen.",
+          "correction_applied": false
+        },
+        "token_usage": 0
+      },
+      "intent": "prosedur",
+      "service": null,
+      "score": 1.0,
+      "pass": true,
+      "citation_valid": true,
+      "evidence_count": 2,
+      "latency_ms": 13
+    },
+    {
+      "test_id": "T32",
+      "category": "G. Negative Testing",
+      "question": "Bagaimana mengurus perceraian?",
+      "is_negative": true,
+      "expected_answer": "Sistem harus menolak: tidak ada dalam cakupan SOP DAFDUK-01. SOP ini hanya mengenai Penerbitan KTP-el Baru untuk WNI melalui Website Sobat Dukcapil.",
+      "actual_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia.Tidak ada klaim yang diajukan di luar dokumen.",
+      "answer_mode": "di_luar_cakupan",
+      "routing": {
+        "path": "safe_fallback",
+        "reason": "pertanyaan di luar cakupan SOP yang tersedia",
+        "model_used": null,
+        "model_available": true,
+        "latency_ms": 10,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -1139,45 +1175,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 11
-    },
-    {
-      "test_id": "T32",
-      "category": "G. Negative Testing",
-      "question": "Bagaimana mengurus perceraian?",
-      "is_negative": true,
-      "expected_answer": "Sistem harus menolak: tidak ada dalam cakupan SOP DAFDUK-01. SOP ini hanya mengenai Penerbitan KTP-el Baru untuk WNI melalui Website Sobat Dukcapil.",
-      "actual_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia.Tidak ada klaim yang diajukan di luar dokumen.",
-      "answer_mode": "di_luar_cakupan",
-      "routing": {
-        "path": "safe_fallback",
-        "reason": "pertanyaan di luar cakupan SOP yang tersedia",
-        "model_used": null,
-        "model_available": true,
-        "latency_ms": 7,
-        "verification_status": {
-          "citation_valid": false,
-          "evidence_count": 0,
-          "issues": [
-            "Tidak ada evidence yang mendukung jawaban ini."
-          ],
-          "verified": false
-        },
-        "reflection_status": {
-          "reflected": true,
-          "issues": [],
-          "corrected_answer": "Sistem tidak dapat menjawab: pertanyaan tersebut berada di luar cakupan SOP yang tersedia. Tidak ada klaim yang diajukan di luar dokumen.",
-          "correction_applied": false
-        },
-        "token_usage": 0
-      },
-      "intent": "prosedur",
-      "service": null,
-      "score": 1.0,
-      "pass": true,
-      "citation_valid": false,
-      "evidence_count": 0,
-      "latency_ms": 7
+      "latency_ms": 10
     },
     {
       "test_id": "T33",
@@ -1192,7 +1190,7 @@
         "reason": "claim_rejection_tidak_didukung_dokumen",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 9,
+        "latency_ms": 7,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 2,
@@ -1213,7 +1211,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 8
     },
     {
       "test_id": "T34",
@@ -1228,7 +1226,7 @@
         "reason": "validity_abstention_dari_dokumen",
         "model_used": null,
         "model_available": true,
-        "latency_ms": 9,
+        "latency_ms": 21,
         "verification_status": {
           "citation_valid": true,
           "evidence_count": 1,
@@ -1249,7 +1247,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 10
+      "latency_ms": 22
     },
     {
       "test_id": "T35",
