@@ -23,7 +23,8 @@ export function MessageBubble({ message }: MessageBubbleProps) {
           <>
             {message.mode && (
               <span className="meta">
-                Mode: {message.mode}&nbsp;•&nbsp;{message.latencyMs} ms
+                Mode: {message.mode}
+                {message.latencyMs != null ? ` • ${message.latencyMs} ms` : ''}
               </span>
             )}
             <CitationList citations={message.citations ?? []} />
@@ -35,6 +36,15 @@ export function MessageBubble({ message }: MessageBubbleProps) {
               >
                 Salin
               </button>
+              {!message.error && (
+                <button
+                  className="icon-btn"
+                  title="Buat ulang balasan"
+                  onClick={() => {}}
+                >
+                  Buat ulang
+                </button>
+              )}
             </div>
           </>
         )}
@@ -43,6 +53,11 @@ export function MessageBubble({ message }: MessageBubbleProps) {
         <span className="role">{isUser ? 'Anda' : 'Nusantara'}</span>
         <span className="time">{time}</span>
       </div>
+      {message.error && (
+        <div className="alert error" style={{ marginTop: 4, maxWidth: '760px', alignSelf: 'flex-start' }}>
+          {message.content}
+        </div>
+      )}
     </div>
   );
 }

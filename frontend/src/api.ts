@@ -10,10 +10,36 @@ export function backendChatUrl(): string {
   return BACKEND_URL.replace(/\/$/, '') + '/v1/chat';
 }
 
+export function backendDocumentsUrl(): string {
+  return BACKEND_URL.replace(/\/$/, '') + '/v1/documents';
+}
+
 export interface ChatOptions {
   onDelta?: (text: string) => void;
   signal?: AbortSignal;
   timeoutMs?: number;
+}
+
+export interface DocumentUploadResult {
+  document_id: string;
+  title: string;
+  source_file: string;
+  chunk_count: number;
+  status: string;
+}
+
+export interface DocumentInfo {
+  document_id: string;
+  title: string;
+  source_file: string;
+  service: string;
+  source_status: string;
+  authority: string;
+  verified: boolean;
+  chunk_count: number;
+  ingested_at: string;
+  active: boolean;
+  content_type: string;
 }
 
 export async function sendChat(
@@ -59,6 +85,41 @@ export async function sendChat(
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+export async function uploadDocument(
+  file: File,
+): Promise<DocumentUploadResult> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const response = await fetch(backendDocumentsUrl(), {
+    method: 'POST',
+    credentials: 'omit',
+    cache: 'no-store',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    throw new Error(`Gagal mengunggah dokumen (${response.status}): ${text}`);
+  }
+
+  return (await response.json()) as DocumentUploadResult;
+}
+
+export async function listDocuments(): Promise<DocumentInfo[]> {
+  const response = await fetch(backendDocumentsUrl(), {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Gagal memuat daftar dokumen (${response.status}).`);
+  }
+
+  return (await response.json()) as DocumentInfo[];
 }
 
 async function readNdjson(

@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
@@ -100,8 +100,10 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data" / "nusantara"
 MEMORY_DB = DATA_DIR / "memory.db"
 LOG_DIR = DATA_DIR / "logs"
+UPLOAD_DIR = DATA_DIR / "uploads"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOG_DIR.mkdir(parents=True, exist_ok=True)
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # Utilitas
@@ -435,18 +437,20 @@ _FIELD_RULES = [
     # Spesifik dulu agar tidak tertangkap oleh kategori umum.
     ("sop_number", ["nomor sop", "kode sop", "no sop", "nomor SOP"]),
     ("sop_name", ["nama sop", "nama layanan", "adalah", "sebutan"]),
-    ("issue_date", ["kapan", "diterbitkan", "tanggal terbit", "tahun terbit",
+    ("issue_date", ["diterbitkan", "tanggal terbit", "tahun terbit",
                     "terbit pada", "berlaku"]),
     ("service_field", ["bidang", "unit", "subbagian"]),
     ("citation_page", ["halaman", "page"]),
-    ("persyaratan", ["syarat", "persyaratan", "berkas", "dokumen yang dibutuhkan",
-                      "ketentuan", "formulir", "website", "form", "kartu keluarga",
+    ("persyaratan", ["syarat", "persyaratan", "berkas", "dokumen",
+                      "dokumen yang dibutuhkan", "ketentuan", "formulir",
+                      "form", "kartu keluarga",
                       "akta kelahiran", "form f1-02", "17 tahun", "ijazah",
-                      "buku nikah", "akte perkawinan", "usia", "umur"]),
+                      "buku nikah", "akte perkawinan", "sudah menikah",
+                      "usia", "umur"]),
     ("prosedur", ["prosedur", "tata cara", "langkah", "bagaimana cara", "caranya",
                    "mengajukan", "proses", "menu", "tahapan", "berurutan",
-                   "tahap"]),
-    ("issuing_body", ["instansi", "penerbit", "pemerintah", "dinas", "siapa yang",
+                   "tahap", "penunggalan", "cara", "jadwal", "rekap", "website"]),
+    ("issuing_body", ["instansi", "penerbit", "pemerintah", "dinas",
                       "biting"]),
     ("pelaksana", ["pelaksana", "siapa", "siapa yang", "petugas", "kasi",
                    "penanggung jawab"]),
@@ -457,7 +461,7 @@ _FIELD_RULES = [
     ("dasar_hukum", ["dasar hukum", "peraturan", "undang-undang", "perppu", "perda",
                      "perpres", "hukum", "peraturan pemerintah"]),
     ("equipment", ["peralatan", "alat", "printer", "komputer"]),
-    ("warnings", ["peringatan", "sanksi", "bahaya", "dampak"]),
+    ("warnings", ["peringatan", "sanksi", "bahaya", "dampak", "masalah", "blanko"]),
 ]
 
 
@@ -1587,6 +1591,210 @@ class ChatResponse(BaseModel):
     processing_status: str
     latency_ms: int
     timestamp: str
+
+
+# ---------------------------------------------------------------------------
+# Model dokumen & unggah PDF
+# ---------------------------------------------------------------------------
+
+class DocumentInfo(BaseModel):
+    document_id: str
+    title: str
+    source_file: str
+    service: str
+    source_status: str
+    authority: str
+    verified: bool
+    chunk_count: int
+    ingested_at: str
+    active: bool
+    content_type: str
+
+
+class DocumentUploadResult(BaseModel):
+    document_id: str
+    title: str
+    source_file: str
+    chunk_count: int
+    status: str
+
+
+def _extract_pdf_text(pdf_path: Path) -> list[tuple[int, str]]:
+    """Ekstrak teks per halaman dari berkas PDF menggunakan pypdf.
+
+    Mengembalikan daftar pasangan (page_no, text).
+    """
+    from pypdf import PdfReader
+
+    reader = PdfReader(str(pdf_path))
+    pages: list[tuple[int, str]] = []
+    for i, page in enumerate(reader.pages, start=1):
+        try:
+            text = page.extract_text() or ""
+        except Exception:
+            text = ""
+        if text.strip():
+            pages.append((i, text))
+    return pages
+
+
+def _ingest_pdf_to_db(
+    document_id: str,
+    title: str,
+    source_file: str,
+    service: str,
+    pdf_path: Path,
+) -> int:
+    """Simpan teks PDF ke basis pengetahuan sebagai chunks.
+
+    Mengembalikan jumlah chunk yang disimpan.
+    """
+    pages = _extract_pdf_text(pdf_path)
+    conn = sqlite3.connect(str(KNOWLEDGE_DB))
+    try:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO documents
+            (document_id, title, source_file, source_hash, service,
+             source_status, authority, verified, chunk_count, ingested_at,
+             active, content_type)
+            VALUES (?, ?, ?, ?, ?, 'official', 'official', 1, 0, ?, 1, 'SOP_TTE')
+            """,
+            (
+                document_id,
+                title,
+                source_file,
+                "",
+                service,
+                now_iso(),
+            ),
+        )
+        conn.execute("DELETE FROM chunks WHERE document_id = ?", (document_id,))
+        chunk_count = 0
+        for page_no, text in pages:
+            chunk_id = f"{document_id}-p{page_no}"
+            conn.execute(
+                "INSERT INTO chunks (chunk_id, document_id, text, page_no) VALUES (?, ?, ?, ?)",
+                (chunk_id, document_id, text, page_no),
+            )
+            chunk_count += 1
+        conn.execute(
+            "UPDATE documents SET chunk_count = ?, source_hash = ? WHERE document_id = ?",
+            (chunk_count, "", document_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return chunk_count
+
+
+@app.post("/v1/documents/upload", response_model=DocumentUploadResult)
+def upload_document(file: UploadFile = File(...)):
+    """Unggah berkas PDF, ekstrak teks, dan indekskan ke basis pengetahuan.
+
+    Hanya berkas PDF yang diterima. Berkas disimpan ke direktori unggah
+    dan teksnya diindeks sebagai chunk untuk retrieval.
+    """
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(
+            status_code=400,
+            detail="Hanya berkas PDF yang diterima.",
+        )
+
+    import hashlib as _hashlib
+
+    safe_name = "".join(
+        c if c.isalnum() or c in ".-_" else "_" for c in file.filename
+    )
+    dest = UPLOAD_DIR / safe_name
+    with dest.open("wb") as f:
+        f.write(file.file.read())
+
+    source_hash = _hashlib.sha256(dest.read_bytes()).hexdigest()
+    document_id = f"sop-{safe_name.rsplit('.', 1)[0].lower()}-{source_hash[:8]}"
+
+    title = safe_name.rsplit(".", 1)[0].replace("_", " ").replace("-", " ")
+    service = "ktp_el"
+
+    chunk_count = _ingest_pdf_to_db(
+        document_id, title, safe_name, service, dest
+    )
+
+    return DocumentUploadResult(
+        document_id=document_id,
+        title=title,
+        source_file=safe_name,
+        chunk_count=chunk_count,
+        status="indexed",
+    )
+
+
+@app.get("/v1/documents", response_model=list[DocumentInfo])
+def list_documents():
+    """Daftar semua dokumen yang telah diindeks di basis pengetahuan."""
+    conn = sqlite3.connect(str(KNOWLEDGE_DB))
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            """
+            SELECT document_id, title, source_file, service, source_status,
+                   authority, verified, chunk_count, ingested_at, active,
+                   content_type
+            FROM documents ORDER BY ingested_at DESC
+            """
+        ).fetchall()
+    finally:
+        conn.close()
+    return [
+        DocumentInfo(
+            document_id=r["document_id"],
+            title=r["title"],
+            source_file=r["source_file"],
+            service=r["service"],
+            source_status=r["source_status"],
+            authority=r["authority"],
+            verified=bool(r["verified"]),
+            chunk_count=r["chunk_count"],
+            ingested_at=r["ingested_at"],
+            active=bool(r["active"]),
+            content_type=r["content_type"],
+        )
+        for r in rows
+    ]
+
+
+@app.get("/v1/documents/{document_id}", response_model=DocumentInfo)
+def get_document(document_id: str):
+    """Detail satu dokumen berdasarkan ID."""
+    conn = sqlite3.connect(str(KNOWLEDGE_DB))
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute(
+            """
+            SELECT document_id, title, source_file, service, source_status,
+                   authority, verified, chunk_count, ingested_at, active,
+                   content_type
+            FROM documents WHERE document_id = ?
+            """,
+            (document_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Dokumen tidak ditemukan.")
+    return DocumentInfo(
+        document_id=row["document_id"],
+        title=row["title"],
+        source_file=row["source_file"],
+        service=row["service"],
+        source_status=row["source_status"],
+        authority=row["authority"],
+        verified=bool(row["verified"]),
+        chunk_count=row["chunk_count"],
+        ingested_at=row["ingested_at"],
+        active=bool(row["active"]),
+        content_type=row["content_type"],
+    )
 
 
 @app.get("/v1/health")

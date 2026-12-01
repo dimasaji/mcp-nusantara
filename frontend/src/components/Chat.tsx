@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { ChatMessage, ChatResponse } from '@/types';
-import { sendChat, citationItems } from '@/api';
+import { sendChat, citationItems, uploadDocument, listDocuments, DocumentInfo } from '@/api';
 import { MessageBubble } from './MessageBubble';
 import { InputArea } from './InputArea';
 
@@ -16,6 +16,9 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [streamText, setStreamText] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ name: string; progress: number } | null>(null);
+  const [documents, setDocuments] = useState<DocumentInfo[]>([]);
 
   const abortRef = useState<AbortController | null>(null)[0];
 
@@ -28,6 +31,15 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
   const retry = useCallback(() => {
     setError(null);
     setSending(false);
+  }, []);
+
+  const loadDocuments = useCallback(async () => {
+    try {
+      const docs = await listDocuments();
+      setDocuments(docs);
+    } catch {
+      // Silently ignore — documents are optional
+    }
   }, []);
 
   const handleSend = useCallback(async () => {
@@ -84,6 +96,21 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
     }
   }, [input, sending, messages, sessionId, onMessagesChange, onTouch]);
 
+  const handleUpload = useCallback(async (file: File) => {
+    setUploading(true);
+    setUploadProgress({ name: file.name, progress: 0 });
+    try {
+      await uploadDocument(file);
+      await loadDocuments();
+      setError(null);
+    } catch (err: any) {
+      setError(err.message ?? 'Gagal mengunggah dokumen.');
+    } finally {
+      setUploading(false);
+      setUploadProgress(null);
+    }
+  }, [loadDocuments]);
+
   return (
     <div className="chat">
       <div className="messages" ref={undefined}>
@@ -109,9 +136,13 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
         value={input}
         onChange={(e) => setInput(e.target.value)}
         onSend={handleSend}
-        disabled={sending}
+        disabled={sending || uploading}
         onStop={stop}
         onRetry={retry}
+        onUpload={handleUpload}
+        documents={documents}
+        uploading={uploading}
+        uploadProgress={uploadProgress}
       />
     </div>
   );
