@@ -1,0 +1,44 @@
+{
+  "test_suite": "M2 Sprint 05 Runtime Stabilization",
+  "all_pass": true,
+  "results": [
+    {
+      "test": "restart_recovery",
+      "restarts": [
+        {
+          "restart": 1,
+          "backend_up": true
+        },
+        {
+          "restart": 2,
+          "backend_up": true
+        },
+        {
+          "restart": 3,
+          "backend_up": true
+        }
+      ],
+      "all_restarts_ok": true,
+      "pass": true
+    },
+    {
+      "test": "100_mixed_requests",
+      "total": 100,
+      "success": 100,
+      "errors": 0,
+      "error_details": [],
+      "latency_p50_ms": 16,
+      "latency_p95_ms": 54,
+      "latency_max_ms": 91,
+      "pass": true
+    },
+    {
+      "test": "session_isolation",
+      "all_200": true,
+      "sessions_different": true,
+      "session_a": "iso-sesi-a",
+      "session_b": "iso-sesi-b",
+      "pass": true
+    }
+  ]
+}

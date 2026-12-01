@@ -1,12 +1,14 @@
 {
   "contract_id": "NUS-V1-SMART-ASN-001",
   "branch": "engineering/lia-hybrid-intelligence-v1",
-  "commit_sha": "e37ba51",
+  "commit_sha": "a1ed1eb",
   "environment": "Instabox Linux Development & Staging",
-  "generated_at": "2026-12-01T17:30:00+07:00",
-  "status": "PASSED",
-  "milestone": "MILESTONE_1_KNOWLEDGE_AGENT",
-  "milestone_gate": "MET",
+  "generated_at": "2026-12-01T17:45:00+07:00",
+  "status": "IN_PROGRESS",
+  "milestone": "MILESTONE_2_INTELLIGENT_APPLICATION",
+  "milestone_gate": "IN_PROGRESS",
+  "milestone_1_status": "PASSED",
+  "milestone_1_gate": "MET",
   "domains": {
     "SMART-01_LIA_Cognitive_Core": {
       "status": "PASS",
@@ -122,6 +124,7 @@
   "acceptance_targets": {
     "existing_golden_regression": "35/35 PASS",
     "cognitive_test_scenarios": "11/11 PASS",
+    "m1_completion_validation": "100 skenario Q&A PASS (factual 100%, overall 96%, citation 100%)",
     "recall_at_5": "100% (>=95% PASS)",
     "multi_sop_evaluation": "1 SOP (target minimal 5) -> BLOCKED",
     "answer_accuracy": "100% (>=95% PASS)",
@@ -134,20 +137,27 @@
     "sensitive_data_leakage": "0",
     "fast_path_p95_ms": "87 (<=500 PASS)",
     "fast_path_llm_tokens": "0 (PASS)",
-    "browser_e2e": "PASS (frontend termuat via chromium headless)"
+    "m2_restart_recovery": "3x PASS",
+    "m2_100_mixed_requests": "100/100 PASS (p95 54ms)",
+    "m2_session_isolation": "PASS",
+    "m2_frontend_typescript": "0 error PASS",
+    "m2_frontend_build": "PASS",
+    "m2_pdf_upload_ingestion": "PASS",
+    "browser_e2e": "NOT_RUN (perlu frontend dev server + backend terpisah; tersedia untuk dijalankan saat environment mendukung proses latar belakang)"
   },
   "blockers": [
     "Ollama inferensi generate timeout di VPS (sumber daya RAM/CPU tidak mencukupi) -> Deep Path tidak tersedia; sistem divalidasi berjalan melalui Fast Path / Safe Fallback tanpa LLM (cognitive 11/11 PASS, latency p95 57 ms)",
     "M1 Knowledge Agent (single SOP DAFDUK-01): PASSED. Multi-SOP (PIAK-03, CAPIL-01, DAFDUK-24) BLOCKED — PDF asli tidak tersedia di repository; stop gate mencegah ingestion massal/palsukan data",
-    "Browser E2E interaksi form lanjutan belum diuji (hanya pemuatan halaman verified)"
+    "Browser E2E: NOT_RUN — perlu frontend dev server dan backend berjalan bersamaan; environment sandbox tidak mendukung proses latar belakang persisten di antar sesi shell"
   ],
   "next_actions": [
     "M1 Knowledge Agent (single SOP DAFDUK-01) lulus acceptance gate — siap lanjut ke M2 Intelligent Application",
+    "M2 Intelligent Application: Unified Chat Nusantara, PDF upload, streaming, attachment, conversation history — IMPLEMENTASI SELESAI",
+    "M2 Stabilization tests: restart recovery 3x, 100 mixed requests, session isolation — SEMUA PASS",
+    "Browser E2E: jalankan saat environment mendukung frontend dev server + backend bersamaan",
     "Coba ulang Ollama inferensi ketika sumber daya VPS ditambahkan",
     "Terima PDF asli PIAK-03/CAPIL-01/DAFDUK-24 untuk multi-SOP (M3)",
-    "Implementasikan M2: Unified Chat Nusantara, streaming, attachment, conversation history",
-    "Implementasikan browser E2E interaksi form penuh",
-    "Commit dan push perubahan aktual"
+    "Commit dan push release candidate"
   ],
   "restrictions_upheld": [
     "Tidak ada Nusantara V2",

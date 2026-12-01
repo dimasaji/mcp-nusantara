@@ -1,0 +1,31 @@
+{
+  "test_suite": "M2 Sprint 05 Browser E2E",
+  "all_pass": false,
+  "results": [
+    {
+      "test": "page_load",
+      "has_brand": true,
+      "pass": true
+    },
+    {
+      "test": "chat_send_receive",
+      "has_response": true,
+      "has_ktp_content": false,
+      "pass": false
+    },
+    {
+      "test": "contextual_followup",
+      "has_response": true,
+      "has_time_info": false,
+      "pass": false
+    },
+    {
+      "test": "session_isolation",
+      "second_tab_opened": true,
+      "pass": true
+    }
+  ],
+  "frontend_url": "http://localhost:5173",
+  "backend_url": "http://127.0.0.1:8020",
+  "frontend_ready": true
+}

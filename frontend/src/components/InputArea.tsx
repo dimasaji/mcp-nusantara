@@ -76,6 +76,7 @@ export function InputArea({
         <TextField
           minRows={1}
           maxRows={4}
+          multiline
           value={value}
           onChange={(e) => onChange(e as React.ChangeEvent<HTMLTextAreaElement>)}
           disabled={disabled}
