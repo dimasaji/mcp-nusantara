@@ -49,7 +49,7 @@ def _env_bool(name: str, default: bool) -> bool:
     return os.environ.get(name, str(default)).lower() in {"1", "true", "yes", "on"}
 
 HOST = _env("NUSANTARA_HOST", "127.0.0.1")
-PORT = _env_int("NUSANTARA_PORT", 8021)
+PORT = _env_int("NUSANTARA_PORT", 8000)
 KNOWLEDGE_DB = Path(_env("NUSANTARA_KNOWLEDGE_DB", "./data/knowledge/production_knowledge.db")).resolve()
 
 OLLAMA_URL = _env("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")

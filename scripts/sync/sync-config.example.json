@@ -12,11 +12,11 @@
   },
   "ports": {
     "backend": {
-      "configured": 8765,
+      "configured": 8000,
       "note": "Baca dari .env (PORT) dan config/local-services.json (backendPort). Jangan mengubah port."
     },
     "frontend": {
-      "configured_dev": 5173,
+      "configured_dev": 5180,
       "configured_local_services": 5180,
       "note": "Baca dari frontend/package.json dan config/local-services.json. Jangan mengubah port."
     },
@@ -74,9 +74,9 @@
     "do_not_disturb_chat": true
   },
   "health_check": {
-    "backend_endpoint": "http://127.0.0.1:8765/health",
-    "backend_ready_endpoint": "http://127.0.0.1:8765/v1/health/ready",
-    "frontend_url": "http://127.0.0.1:5173",
+    "backend_endpoint": "http://127.0.0.1:8000/health",
+    "backend_ready_endpoint": "http://127.0.0.1:8000/v1/health/ready",
+    "frontend_url": "http://127.0.0.1:5180",
     "ollama_endpoint": "http://127.0.0.1:11434/api/tags",
     "check_database": true,
     "check_knowledge": true,
