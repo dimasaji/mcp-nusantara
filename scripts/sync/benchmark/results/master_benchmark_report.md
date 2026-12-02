@@ -1,6 +1,6 @@
 # Nusantara V1 Master Benchmark Report
 
-Generated: 2026-12-02T07:43:04.690293+00:00
+Generated: 2026-12-02T07:55:47.311416+00:00
 Dataset Version: 1.0.0
 Backend: http://127.0.0.1:8000/v1/chat
 
@@ -9,17 +9,17 @@ Backend: http://127.0.0.1:8000/v1/chat
 | Metric | Value |
 |--------|-------|
 | Total Scenarios | 320 |
-| Passed | 0 |
-| Failed | 320 |
-| Review Required | 0 |
+| Passed | 20 |
+| Failed | 290 |
+| Review Required | 10 |
 | Errors | 0 |
-| Pass Rate | 0.0% |
+| Pass Rate | 6.25% |
 
 ## Per-SOP Breakdown
 
 | SOP | Total | Pass | Fail | Review | Error | Pass Rate |
 |-----|-------|------|------|--------|-------|-----------|
-| DAFDUK-24 | 73 | 0 | 73 | 0 | 0 | 0.0% |
+| DAFDUK-24 | 73 | 20 | 43 | 0 | 0 | 27.4% |
 | DAFDUK-24+PIAK-02 | 5 | 0 | 5 | 0 | 0 | 0.0% |
 | PIAK-02 | 77 | 0 | 77 | 0 | 0 | 0.0% |
 | PIAK-02+PIAK-03 | 5 | 0 | 5 | 0 | 0 | 0.0% |
