@@ -163,6 +163,7 @@ class ChatRequest(BaseModel):
         ...,
         min_length=1,
         max_length=20000,
+        alias="input",
     )
     model: str | None = None
     stream: bool = False
