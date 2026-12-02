@@ -1,0 +1,92 @@
+{
+  "manifest": {
+    "name": "Nusantara V1 Runtime Manifest",
+    "version": "1.0.0",
+    "generated_at": "2026-12-02T14:30:00+07:00",
+    "environment": {
+      "os": "Windows 11 / Linux",
+      "python": "3.11.9",
+      "nodejs": "v22.23.3",
+      "npm": "10.9.9"
+    },
+    "runtime": {
+      "backend": {
+        "entry_point": "lia_engine.py",
+        "port": 8000,
+        "health_endpoint": "http://127.0.0.1:8000/v1/health",
+        "ready_endpoint": "http://127.0.0.1:8000/v1/health/ready",
+        "chat_endpoint": "http://127.0.0.1:8000/v1/chat",
+        "process": "python lia_engine.py"
+      },
+      "frontend": {
+        "entry_point": "frontend/package.json (npm run dev)",
+        "port": 5180,
+        "url": "http://127.0.0.1:5180"
+      },
+      "ollama": {
+        "port": 11434,
+        "base_url": "http://127.0.0.1:11434",
+        "api_tags": "http://127.0.0.1:11434/api/tags",
+        "model": "llama3.2:1b",
+        "mode": "external"
+      }
+    },
+    "data": {
+      "chat_db": "data/chat.db",
+      "knowledge_db": "data/knowledge/production_knowledge.db",
+      "memory_db": "data/nusantara/memory.db",
+      "knowledge_dir": "data/knowledge",
+      "sop_pdf_dir": "artifacts/localhost-20261029/recovery/data/knowledge/sop/original",
+      "sop_pdf_count": 42
+    },
+    "configuration": {
+      "env_file": ".env",
+      "local_services": "config/local-services.json",
+      "gitignore_protects_env": true,
+      "gitignore_protects_db": true,
+      "gitignore_protects_backups": true,
+      "gitignore_protects_models": true
+    },
+    "sync": {
+      "github_remote": "https://github.com/dimasaji/mcp-nusantara.git",
+      "branch": "codex/restructure-20261124",
+      "use_https": true,
+      "allow_auto_push": false,
+      "no_tailscale": true,
+      "no_ssh": true,
+      "no_cloudflare_tunnel": true,
+      "no_instabox_1": true,
+      "no_openrouter": true,
+      "no_public_deployment": true
+    },
+    "scripts": {
+      "start_windows": "start-windows.bat",
+      "start_linux": "scripts/sync/start-nusantara-linux.sh",
+      "sync_agent": "scripts/sync/Sync-Nusantara.ps1",
+      "master_sync": "scripts/sync/Nusantara-Sync.ps1",
+      "backup": "scripts/sync/Backup-Nusantara.ps1",
+      "rollback": "scripts/sync/Rollback-Nusantara.ps1",
+      "health_check": "scripts/sync/HealthCheck-Nusantara.ps1",
+      "verify": "scripts/sync/Verify-Nusantara.ps1",
+      "install": "scripts/sync/Install-SyncAgent.ps1",
+      "register_task": "scripts/sync/Register-SyncTask.ps1",
+      "install_autosync": "scripts/sync/Install-SyncAgent.ps1 -RegisterTask",
+      "benchmark": "scripts/sync/Nusantara-Benchmark.ps1",
+      "migrate_ports": "scripts/sync/migrate-ports.ps1",
+      "preflight": "scripts/sync/runtime-preflight.ps1"
+    },
+    "safety_rules": [
+      "No Tailscale",
+      "No SSH between PC and VPS",
+      "No Cloudflare Tunnel",
+      "No Instabox 1",
+      "No OpenRouter API",
+      "No public deployment",
+      "No git reset --hard",
+      "No git clean -fd",
+      "No force push",
+      "No local change overwrite",
+      "No sensitive data upload to GitHub"
+    ]
+  }
+}

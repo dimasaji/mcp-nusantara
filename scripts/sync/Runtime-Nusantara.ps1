@@ -12,9 +12,9 @@
 .PARAMETER RepoRoot
     Root direktori repository.
 .PARAMETER BackendPort
-    Port backend (default: baca dari .env, 8765).
+    Port backend (default: baca dari .env, 8000).
 .PARAMETER FrontendPort
-    Port frontend dev server (default: 5173).
+    Port frontend dev server (default: 5180).
 .EXAMPLE
     .\Runtime-Nusantara.ps1 -Action Start
 .EXAMPLE
@@ -25,8 +25,8 @@ param(
     [ValidateSet("Start","Stop","Restart","Status")]
     [string]$Action = "Status",
     [string]$RepoRoot = $null,
-    [int]$BackendPort = 8765,
-    [int]$FrontendPort = 5173
+    [int]$BackendPort = 8000,
+    [int]$FrontendPort = 5180
 )
 
 Set-StrictMode -Version Latest
