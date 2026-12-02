@@ -11,7 +11,7 @@ from pathlib import Path
 SOURCE_DIR = Path("/data/home/nusantara-vps/data/knowledge/source")
 OUTPUT_PATH = Path("/data/home/nusantara-vps/scripts/sync/benchmark/sop_benchmark_dataset.json")
 
-# 38 SOP files in order
+# 42 SOP files in order (from forensic report + verified ingestion)
 SOP_FILES = [
     # CAPIL (1-19)
     "CAPIL_01.md", "CAPIL_02.md", "CAPIL_03.md", "CAPIL_04.md", "CAPIL_05.md",
@@ -22,9 +22,9 @@ SOP_FILES = [
     "DAFDUK_01.md", "DAFDUK_02.md", "DAFDUK_03.md", "DAFDUK_05.md", "DAFDUK_06.md",
     "DAFDUK_07.md", "DAFDUK_08.md", "DAFDUK_09.md", "DAFDUK_10.md", "DAFDUK_12.md",
     "DAFDUK_15.md", "DAFDUK_16.md", "DAFDUK_18.md", "DAFDUK_19.md", "DAFDUK_20.md",
-    "DAFDUK_21.md", "DAFDUK_22.md", "DAFDUK_24_new24.md",
-    # PIAK-02 (38)
-    "PIAK_02.md",
+    "DAFDUK_21.md", "DAFDUK_22.md", "DAFDUK_23.md", "DAFDUK_24_new24.md",
+    # PIAK (38-42)
+    "PIAK_01.md", "PIAK_02.md", "PIAK_03.md", "PIAK_04.md",
 ]
 
 def extract_key_terms(text):
