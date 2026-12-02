@@ -134,16 +134,16 @@ Describe "Nusantara Sync Agent V1 - Automated Tests" {
         $main | Should Exist
     }
 
-    # --- SYNC-13: Port konsisten (8765) ---
-    It "SYNC-13 - Backend port konsisten 8765" {
+    # --- SYNC-13: Port konsisten (8000) ---
+    It "SYNC-13 - Backend port konsisten 8000" {
         $envFile = "$RepoRoot\.env"
-        $port = 8765
+        $port = 8000
         if (Test-Path -LiteralPath $envFile) {
             foreach ($line in Get-Content -LiteralPath $envFile) {
                 if ($line -match "^PORT=(\d+)") { $port = [int]$matches[1] }
             }
         }
-        $port | Should Be 8765
+        $port | Should Be 8000
     }
 
     # --- SYNC-14: Rollback script tidak menggunakan perintah berbahaya ---

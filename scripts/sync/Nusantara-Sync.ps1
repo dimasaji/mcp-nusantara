@@ -285,7 +285,7 @@ function Check-Dependencies {
     Write-Log "Node.js/npm: $(if ($npmOk) { 'TERSEDIA' } else { 'TIDAK DITEMUKAN' })"
 
     $envFile = "$script:RepoRoot\.env"
-    $backendPort = 8765
+    $backendPort = 8000
     if (Test-Path -LiteralPath $envFile) {
         foreach ($line in Get-Content -LiteralPath $envFile) {
             if ($line -match "^PORT=(\d+)") { $backendPort = [int]$matches[1] }
@@ -396,7 +396,7 @@ function Start-Backend {
 # 9. Run frontend React
 # ---------------------------------------------------------------------------
 function Start-Frontend {
-    Write-Log "Memulai frontend React (port 5173, tidak diubah)..."
+    Write-Log "Memulai frontend React (port 5180, tidak diubah)..."
     $frontendDir = "$script:RepoRoot\frontend"
     if (-not (Test-Path -LiteralPath $frontendDir)) {
         Write-ErrorLog "Direktori frontend tidak ditemukan."
@@ -468,7 +468,7 @@ function Perform-HealthCheck {
 # ---------------------------------------------------------------------------
 function Open-Browser {
     Write-Log "Membuka browser Chat Nusantara..."
-    $frontendPort = 5173
+    $frontendPort = 5180
     $url = "http://127.0.0.1:$frontendPort"
     $browser = Get-Command "msedge" -ErrorAction SilentlyContinue
     if (-not $browser) { $browser = Get-Command "chrome" -ErrorAction SilentlyContinue }
