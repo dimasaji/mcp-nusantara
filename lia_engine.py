@@ -1015,13 +1015,14 @@ class LiaEngine:
                 continue
             if stripped.startswith("---"):
                 continue
-            colon_pos = stripped.find(":")
-            if colon_pos > 0 and colon_pos < 25:
-                key_part = stripped[:colon_pos]
-                if key_part.isupper() or key_part.istitle():
-                    continue
-            if found_header or colon_pos <= 0 or colon_pos >= 25:
-                body_lines.append(stripped)
+            # Lewati baris metadata (KUNCI: nilai) HANYA sebelum header
+            if not found_header:
+                colon_pos = stripped.find(":")
+                if colon_pos > 0 and colon_pos < 25:
+                    key_part = stripped[:colon_pos]
+                    if key_part.isupper() or key_part.istitle():
+                        continue
+            body_lines.append(stripped)
         return "\n".join(body_lines)
         lines.append(
             f"\nSumber: {top.get('title')} ({top.get('source_file')}, "
