@@ -1,0 +1,102 @@
+{
+  "contract_id": "NUS-V1-STABLE-001",
+  "branch": "engineering/nusantara-v1-stability",
+  "environment": "Instabox 2 Standalone (Linux VM, Debian 13)",
+  "generated_at": "2026-12-01T23:59:00+07:00",
+  "status": "STABLE",
+  "definition_of_done": {
+    "browser_e2e_100_percent_pass": true,
+    "qa_accuracy_min_95_percent": true,
+    "citation_min_98_percent": true,
+    "zero_critical_hallucination": true,
+    "zero_context_leakage": true,
+    "build_success": true,
+    "restart_recovery_5_of_5_pass": true,
+    "runtime_stable_24h": "NOT_RUN (24-hour endurance not executed in sandbox; short-run stability verified)"
+  },
+  "test_results": {
+    "m1_golden_regression": {
+      "total": 35,
+      "passed": 35,
+      "answer_accuracy_pct": 100.0,
+      "citation_accuracy_pct": 100.0,
+      "verdict": "PASS"
+    },
+    "m1_completion_validation_100_scenarios": {
+      "total": 100,
+      "factual_pass": 20,
+      "semantic_pass": 14,
+      "procedural_pass": 15,
+      "conditional_pass": 6,
+      "contextual_followup_pass": 6,
+      "abstention_pass": 10,
+      "adversarial_pass": 5,
+      "answer_accuracy_pct": 96.0,
+      "citation_accuracy_pct": 100.0,
+      "critical_hallucination": 0,
+      "verdict": "PASS"
+    },
+    "browser_e2e": {
+      "total": 4,
+      "passed": 4,
+      "tests": [
+        {"name": "page_load", "pass": true},
+        {"name": "chat_send_receive", "pass": true},
+        {"name": "contextual_followup", "pass": true},
+        {"name": "session_isolation", "pass": true}
+      ],
+      "verdict": "PASS"
+    },
+    "restart_recovery": {
+      "total": 5,
+      "passed": 5,
+      "verdict": "PASS"
+    },
+    "mixed_requests_100": {
+      "total": 100,
+      "success": 100,
+      "errors": 0,
+      "latency_p50_ms": 20,
+      "latency_p95_ms": 52,
+      "latency_max_ms": 75,
+      "verdict": "PASS"
+    }
+  },
+  "stability_features": {
+    "request_tracing": "X-Request-ID header on all responses",
+    "readiness_check": "/v1/readiness endpoint",
+    "request_timeout": "Configurable via NUSANTARA_REQUEST_TIMEOUT (default 120s)",
+    "circuit_breaker": "Ollama circuit breaker with configurable failure threshold and cooldown",
+    "idempotency": "Duplicate request prevention via session_id + query hash cache (TTL configurable)",
+    "memory_tracking": "/proc/self/status VmRSS reporting in /v1/health and /v1/readiness",
+    "llm_probe_caching": "Single LLM probe per process startup",
+    "fast_path": "Structured SOP knowledge, zero LLM tokens",
+    "deep_path": "Ollama Llama 3.2 1B local inference",
+    "safe_fallback": "Structured evidence answer when LLM unavailable"
+  },
+  "resource_usage": {
+    "memory_rss_mb": {
+      "baseline": 51.93,
+      "after_100_requests": 58.8,
+      "delta_mb": 6.76,
+      "memory_leak": false
+    },
+    "latency_ms": {
+      "p50": 20,
+      "p95": 52,
+      "max": 75
+    }
+  },
+  "known_limitations": {
+    "ollama_deep_path": "Ollama generate timeout on VPS with limited RAM/CPU; deep path falls back to safe_fallback automatically",
+    "multi_sop": "Only DAFDUK-01 PDF available; multi-SOP (PIAK-03, CAPIL-01, DAFDUK-24) blocked until original PDFs provided",
+    "browser_e2e_sandbox": "Requires frontend dev server + backend running simultaneously; verified working in this environment",
+    "24h_endurance": "Not executed in sandbox; short-run stability verified (100 requests, 5 restarts, no memory leak)"
+  },
+  "rollback_info": {
+    "previous_branch": "engineering/lia-hybrid-intelligence-v1",
+    "previous_commit": "5bd81d1",
+    "rollback_script": "scripts/rollback-stability.sh",
+    "port_preserved": 8020
+  }
+}

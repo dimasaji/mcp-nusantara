@@ -1,6 +1,14 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { ChatMessage, ChatResponse } from '@/types';
-import { sendChat, citationItems, uploadDocument, listDocuments, DocumentInfo } from '@/api';
+import {
+  sendChat,
+  citationItems,
+  uploadDocument,
+  listDocuments,
+  DocumentInfo,
+  checkReadiness,
+  generateRequestId,
+} from '@/api';
 import { MessageBubble } from './MessageBubble';
 import { InputArea } from './InputArea';
 
@@ -19,8 +27,28 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ name: string; progress: number } | null>(null);
   const [documents, setDocuments] = useState<DocumentInfo[]>([]);
+  const [backendReady, setBackendReady] = useState<boolean | null>(null);
 
   const abortRef = useState<AbortController | null>(null)[0];
+
+  // Cek kesiapan backend saat komponen mount
+  useEffect(() => {
+    let mounted = true;
+    checkReadiness()
+      .then(() => {
+        if (mounted) {
+          setBackendReady(true);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setBackendReady(false);
+        }
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const stop = useCallback(() => {
     if (abortRef) abortRef.abort();
@@ -38,13 +66,25 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
       const docs = await listDocuments();
       setDocuments(docs);
     } catch {
-      // Silently ignore — documents are optional
+      // Dokumen opsional, tidak mengganggu chat
     }
   }, []);
 
   const handleSend = useCallback(async () => {
     const text = input.trim();
     if (!text || sending) return;
+
+    // Jika backend belum siap, coba periksa ulang sebelum gagal
+    if (backendReady === false) {
+      try {
+        await checkReadiness();
+        setBackendReady(true);
+      } catch {
+        setError('Backend tidak tersedia. Silakan coba lagi nanti.');
+        return;
+      }
+    }
+
     setError(null);
     setStreamText('');
     setSending(true);
@@ -65,6 +105,7 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
       const data: ChatResponse = await sendChat(text, sessionId, {
         signal: controller.signal,
         onDelta: (t: string) => setStreamText((prev) => prev + t),
+        requestId: generateRequestId(),
       });
 
       const citations = citationItems(data.knowledge.items ?? []);
@@ -94,7 +135,7 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
     } finally {
       setSending(false);
     }
-  }, [input, sending, messages, sessionId, onMessagesChange, onTouch]);
+  }, [input, sending, messages, sessionId, onMessagesChange, onTouch, backendReady]);
 
   const handleUpload = useCallback(async (file: File) => {
     setUploading(true);
@@ -113,6 +154,11 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
 
   return (
     <div className="chat">
+      {backendReady === false && (
+        <div className="alert error" style={{ marginBottom: 12 }}>
+          Backend tidak tersedia. Pastikan server berjalan di port 8020.
+        </div>
+      )}
       <div className="messages" ref={undefined}>
         {messages.map((m) => (
           <MessageBubble key={m.id} message={m} />
@@ -136,7 +182,7 @@ export function Chat({ sessionId, messages, onMessagesChange, onTouch }: ChatPro
         value={input}
         onChange={(e) => setInput(e.target.value)}
         onSend={handleSend}
-        disabled={sending || uploading}
+        disabled={sending || uploading || backendReady === false}
         onStop={stop}
         onRetry={retry}
         onUpload={handleUpload}

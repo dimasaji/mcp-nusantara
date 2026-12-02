@@ -20,6 +20,7 @@ server aktif.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -31,9 +32,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from sop_extractor import (
@@ -87,6 +88,8 @@ OLLAMA_NUM_CTX = _env_int("OLLAMA_NUM_CTX", 4096)
 OLLAMA_NUM_PREDICT = _env_int("OLLAMA_NUM_PREDICT", 512)
 OLLAMA_TEMPERATURE = float(_env("OLLAMA_TEMPERATURE", "0.2") or "0.2")
 OLLAMA_TIMEOUT = _env_int("OLLAMA_TIMEOUT", 30)
+CIRCUIT_BREAKER_FAILURE_THRESHOLD = _env_int("CIRCUIT_BREAKER_FAILURE_THRESHOLD", 3)
+CIRCUIT_BREAKER_COOLDOWN_SECONDS = _env_int("CIRCUIT_BREAKER_COOLDOWN_SECONDS", 30)
 
 INTENT_CONFIDENCE_THRESHOLD = float(
     _env("INTENT_CONFIDENCE_THRESHOLD", "0.35") or "0.35"
@@ -105,6 +108,79 @@ UPLOAD_DIR = DATA_DIR / "uploads"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+# ---------------------------------------------------------------------------
+# Request tracing & idempotency (stability)
+# ---------------------------------------------------------------------------
+
+REQUEST_TIMEOUT_SECONDS = _env_int("NUSANTARA_REQUEST_TIMEOUT", 120)
+IDEMPOTENCY_TTL_SECONDS = _env_int("IDEMPOTENCY_TTL_SECONDS", 300)
+
+# In-memory idempotency cache: {request_key: (timestamp, response_dict)}
+_idempotency_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+
+# In-memory request trace store: {request_id: trace_info}
+_request_traces: dict[str, dict[str, Any]] = {}
+
+# LLM probe cache (avoid re-probing on every LiaEngine init)
+_llm_probe_cache: Optional[bool] = None
+_llm_probe_checked: bool = False
+
+
+def generate_request_id() -> str:
+    """Hasilkan request ID unik untuk tracing."""
+    return f"req-{uuid.uuid4().hex[:16]}"
+
+
+def make_idempotency_key(session_id: str, query: str) -> str:
+    """Kunci idempotensi dari session_id + query (normalisasi spasi)."""
+    norm_q = " ".join(normalize_text(query).split())
+    return f"{session_id}|{hashlib.sha256(norm_q.encode()).hexdigest()[:16]}"
+
+
+def get_idempotent_response(key: str) -> Optional[dict[str, Any]]:
+    """Ambil respons dari cache idempotensi jika masih dalam TTL."""
+    entry = _idempotency_cache.get(key)
+    if not entry:
+        return None
+    ts, response = entry
+    if time.perf_counter() - ts > IDEMPOTENCY_TTL_SECONDS:
+        _idempotency_cache.pop(key, None)
+        return None
+    return response
+
+
+def set_idempotent_response(key: str, response: dict[str, Any]) -> None:
+    """Simpan respons ke cache idempotensi."""
+    _idempotency_cache[key] = (time.perf_counter(), response)
+    # Bersihkan entri tua (sederhana: batas ukuran cache)
+    if len(_idempotency_cache) > 10000:
+        oldest = min(_idempotency_cache.items(), key=lambda kv: kv[1][0])
+        _idempotency_cache.pop(oldest[0], None)
+
+
+def record_request_trace(request_id: str, info: dict[str, Any]) -> None:
+    """Catat trace request untuk debugging dan monitoring."""
+    _request_traces[request_id] = {
+        **info,
+        "recorded_at": now_iso(),
+    }
+    if len(_request_traces) > 5000:
+        oldest = min(_request_traces.items(), key=lambda kv: kv[1].get("recorded_at", ""))
+        _request_traces.pop(oldest[0], None)
+
+
+def get_memory_usage() -> dict[str, Any]:
+    """Ambil pengunaan memori proses saat ini (dalam MB)."""
+    try:
+        with open("/proc/self/status", "r") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    rss_kb = int(line.split()[1])
+                    return {"rss_mb": round(rss_kb / 1024, 2)}
+    except Exception:
+        pass
+    return {"rss_mb": None}
 
 # ---------------------------------------------------------------------------
 # Utilitas
@@ -775,7 +851,10 @@ class OllamaCircuitBreaker:
         return self.can_call()
 
 
-_ollama_cb = OllamaCircuitBreaker()
+_ollama_cb = OllamaCircuitBreaker(
+    failure_threshold=CIRCUIT_BREAKER_FAILURE_THRESHOLD,
+    cooldown_seconds=CIRCUIT_BREAKER_COOLDOWN_SECONDS,
+)
 
 
 def log_routing_decision(
@@ -1056,7 +1135,13 @@ class LiaEngine:
         # Deteksi apakah model lokal benar-benar fungsional (generate, bukan
         # hanya /api tags). Sumber daya VPS terbatas → ditandai non-fungsional
         # dan semua deep-path dialirkan ke safe fallback.
-        self.llm_functional = self._probe_llm()
+        # Probe hanya sekali per proses (cache) untuk menghindari overhead
+        # berulang saat LiaEngine di-inisialisasi repeatedly.
+        global _llm_probe_cache, _llm_probe_checked
+        if not _llm_probe_checked:
+            _llm_probe_cache = self._probe_llm()
+            _llm_probe_checked = True
+        self.llm_functional = _llm_probe_cache
 
     def _probe_llm(self) -> bool:
         """Coba generate singkat dengan timeout pendek. Jika gagal, model
@@ -1101,6 +1186,7 @@ class LiaEngine:
                 "extracted_dir": str(EXTRACTED_DIR),
                 "developer_mode": DEVELOPER_MODE,
             },
+            "memory": get_memory_usage(),
         }
 
     def _sop_summary(self, sop: Optional[StructuredSOP]) -> dict[str, Any]:
@@ -1560,6 +1646,93 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def request_tracing_middleware(request: Request, call_next):
+    """Middleware untuk request tracing, timeout, dan idempotensi."""
+    request_id = request.headers.get("x-request-id") or generate_request_id()
+    start_time = time.perf_counter()
+
+    record_request_trace(
+        request_id,
+        {
+            "method": request.method,
+            "path": request.url.path,
+            "client": request.client.host if request.client else "unknown",
+        },
+    )
+
+    # Timeout guard untuk seluruh request
+    try:
+        response = await asyncio.wait_for(
+            call_next(request), timeout=REQUEST_TIMEOUT_SECONDS
+        )
+    except asyncio.TimeoutError:
+        record_request_trace(
+            request_id,
+            {
+                "method": request.method,
+                "path": request.url.path,
+                "error": "request_timeout",
+                "timeout_seconds": REQUEST_TIMEOUT_SECONDS,
+            },
+        )
+        return JSONResponse(
+            status_code=504,
+            content={
+                "status": "error",
+                "error": "request_timeout",
+                "message": f"Request melebihi batas waktu {REQUEST_TIMEOUT_SECONDS} detik.",
+                "request_id": request_id,
+                "timestamp": now_iso(),
+            },
+        )
+
+    elapsed_ms = int((time.perf_counter() - start_time) * 1000)
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Response-Time-Ms"] = str(elapsed_ms)
+
+    record_request_trace(
+        request_id,
+        {
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "latency_ms": elapsed_ms,
+        },
+    )
+    return response
+
+
+@app.get("/v1/readiness")
+def readiness():
+    """Readiness check: apakah backend siap melayani request."""
+    knowledge_ok = engine.knowledge.available()
+    ollama_available = engine.ollama.health()
+    llm_functional = getattr(engine, "llm_functional", False)
+    circuit_state = _ollama_cb.state
+
+    ready = knowledge_ok and ollama_available  # knowledge harus ada, ollama boleh mati (fast path)
+    memory = get_memory_usage()
+
+    return {
+        "status": "ready" if ready else "not_ready",
+        "service": "Nusantara Lean Intelligence Engine",
+        "version": "1.0.0",
+        "port": PORT,
+        "checks": {
+            "knowledge_database": "ok" if knowledge_ok else "missing",
+            "ollama_available": ollama_available,
+            "llm_functional": llm_functional,
+            "circuit_breaker": circuit_state,
+            "deep_path_available": llm_functional and circuit_state != "OPEN",
+            "fast_path_available": knowledge_ok,
+        },
+        "memory": memory,
+        "timestamp": now_iso(),
+    }
+
+
 engine = LiaEngine()
 
 
@@ -1602,6 +1775,7 @@ class ChatResponse(BaseModel):
     processing_status: str
     latency_ms: int
     timestamp: str
+    request_id: Optional[str] = None
 
 
 # ---------------------------------------------------------------------------
@@ -1819,13 +1993,17 @@ def knowledge_status():
 
 
 @app.post("/v1/chat")
-def chat(request: ChatRequest):
+def chat(request: ChatRequest, http_request: Request):
     """Endpoint chat tunggal dengan typed adapter, rollback flag, dan isolasi sesi.
 
-    - ROLLBACK_LEGACY=1: balik ke respons legacy tanpa memproses engine baru.
+    - ROLLBACK_LEGACY=1: balik ke respons legacy tanpa memproses melalui engine baru.
     - session_id 'default' atau kosong diganti dengan web-<uuid4> untuk isolasi.
     - Respons dikembalikan sebagai ChatResponse (typed adapter).
+    - Idempotensi: request dengan session_id + query yang sama dalam TTL
+      akan mengembalikan respons cache (mencegah duplikasi).
     """
+    request_id = http_request.headers.get("x-request-id") or generate_request_id()
+
     if ROLLBACK_LEGACY:
         return {
             "status": "ok",
@@ -1857,71 +2035,134 @@ def chat(request: ChatRequest):
             "processing_status": "completed",
             "latency_ms": 0,
             "timestamp": now_iso(),
+            "request_id": request_id,
         }
 
     if not request.input or not request.input.strip():
         raise HTTPException(
             status_code=400,
             detail="Input tidak boleh kosong.",
-            headers={"X-Chat-Retry-Safe": "pre-provider"},
+            headers={"X-Chat-Retry-Safe": "pre-provider", "X-Request-ID": request_id},
         )
 
     session_id = normalize_session_id(request.session_id)
+
+    # Cek idempotensi: hindari pemrosesan duplikat untuk query yang sama
+    # dalam window TTL.
+    idem_key = make_idempotency_key(session_id, request.input)
+    cached = get_idempotent_response(idem_key)
+    if cached is not None:
+        cached_response = dict(cached)
+        cached_response["request_id"] = request_id
+        cached_response["routing"] = dict(cached_response.get("routing", {}))
+        cached_response["routing"]["duplicate_request"] = True
+        cached_response["routing"]["request_id"] = request_id
+        return ChatResponse(**cached_response)
+
     result = engine.process(request.input, session_id)
     result["session_id"] = session_id
+    result["request_id"] = request_id
+
+    # Simpan ke cache idempotensi (tanpa request_id yang unik per request)
+    cache_result = dict(result)
+    cache_result.pop("request_id", None)
+    set_idempotent_response(idem_key, cache_result)
+
     return ChatResponse(**result)
 
 
 @app.post("/v1/chat/stream")
-def chat_stream(request: ChatRequest):
+def chat_stream(request: ChatRequest, http_request: Request):
     """Streaming chat dengan Server-Sent Events (SSE).
 
     Mendukung cancel melalui penutupan koneksi klien. Setiap event berupa
     baris JSON (NDJSON) dengan tipe: status, chunk, final, error.
     """
+    request_id = http_request.headers.get("x-request-id") or generate_request_id()
+
     if ROLLBACK_LEGACY:
         def legacy_events():
             yield json.dumps({
                 "type": "status",
                 "message": "Sistem dalam mode rollback legacy.",
                 "session_id": normalize_session_id(request.session_id),
+                "request_id": request_id,
             }) + "\n"
             yield json.dumps({
                 "type": "final",
                 "answer": ("Sistem dalam mode rollback legacy. Silakan coba lagi nanti "
                            "atau hubungi administrator."),
                 "session_id": normalize_session_id(request.session_id),
+                "request_id": request_id,
             }) + "\n"
         return StreamingResponse(
             legacy_events(),
             media_type="text/event-stream",
-            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no",
+                     "X-Request-ID": request_id},
         )
 
     if not request.input or not request.input.strip():
         raise HTTPException(
             status_code=400,
             detail="Input tidak boleh kosong.",
-            headers={"X-Chat-Retry-Safe": "pre-provider"},
+            headers={"X-Chat-Retry-Safe": "pre-provider", "X-Request-ID": request_id},
         )
 
     session_id = normalize_session_id(request.session_id)
+
+    # Cek idempotensi untuk stream
+    idem_key = make_idempotency_key(session_id, request.input)
+    cached = get_idempotent_response(idem_key)
+    if cached is not None:
+        def cached_events():
+            yield json.dumps({
+                "type": "status",
+                "message": "Memproses pertanyaan (cache)",
+                "session_id": session_id,
+                "request_id": request_id,
+            }) + "\n"
+            yield json.dumps({
+                "type": "chunk",
+                "answer": cached.get("answer", ""),
+                "answer_mode": cached.get("answer_mode"),
+                "session_id": session_id,
+                "request_id": request_id,
+            }) + "\n"
+            yield json.dumps({
+                "type": "final",
+                "answer": cached.get("answer", ""),
+                "verification": cached.get("verification"),
+                "routing": {**cached.get("routing", {}), "duplicate_request": True,
+                            "request_id": request_id},
+                "session_id": session_id,
+                "request_id": request_id,
+            }) + "\n"
+        return StreamingResponse(
+            cached_events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no",
+                     "X-Request-ID": request_id},
+        )
 
     def events():
         yield json.dumps({
             "type": "status",
             "message": "Memproses pertanyaan",
             "session_id": session_id,
+            "request_id": request_id,
         }) + "\n"
         try:
             result = engine.process(request.input, session_id)
             result["session_id"] = session_id
+            result["request_id"] = request_id
             # Kirim hasil dalam satu chunk (non-streaming LLM di Fast Path).
             yield json.dumps({
                 "type": "chunk",
                 "answer": result.get("answer", ""),
                 "answer_mode": result.get("answer_mode"),
                 "session_id": session_id,
+                "request_id": request_id,
             }) + "\n"
             yield json.dumps({
                 "type": "final",
@@ -1929,6 +2170,7 @@ def chat_stream(request: ChatRequest):
                 "verification": result.get("verification"),
                 "routing": result.get("routing"),
                 "session_id": session_id,
+                "request_id": request_id,
             }) + "\n"
         except Exception as exc:  # noqa: BLE001
             yield json.dumps({
@@ -1937,12 +2179,14 @@ def chat_stream(request: ChatRequest):
                 "retry_safe": True,
                 "message": str(exc),
                 "session_id": session_id,
+                "request_id": request_id,
             }) + "\n"
 
     return StreamingResponse(
         events(),
         media_type="text/event-stream",
-        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no",
+                 "X-Request-ID": request_id},
     )
 
 

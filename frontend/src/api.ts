@@ -1,10 +1,15 @@
-import type { ChatResponse, Citation } from '@/types';
+import type {
+  BackendHealth,
+  BackendReadiness,
+  ChatResponse,
+  Citation,
+} from '@/types';
 
 const BACKEND_URL =
   import.meta.env.VITE_NUSANTARA_BACKEND_URL ||
   (typeof window !== 'undefined'
     ? window.location.origin
-    : 'http://127.0.0.1:8021');
+    : 'http://127.0.0.1:8020');
 
 export function backendChatUrl(): string {
   return BACKEND_URL.replace(/\/$/, '') + '/v1/chat';
@@ -14,10 +19,19 @@ export function backendDocumentsUrl(): string {
   return BACKEND_URL.replace(/\/$/, '') + '/v1/documents';
 }
 
+export function backendHealthUrl(): string {
+  return BACKEND_URL.replace(/\/$/, '') + '/v1/health';
+}
+
+export function backendReadinessUrl(): string {
+  return BACKEND_URL.replace(/\/$/, '') + '/v1/readiness';
+}
+
 export interface ChatOptions {
   onDelta?: (text: string) => void;
   signal?: AbortSignal;
   timeoutMs?: number;
+  requestId?: string;
 }
 
 export interface DocumentUploadResult {
@@ -42,6 +56,10 @@ export interface DocumentInfo {
   content_type: string;
 }
 
+export function generateRequestId(): string {
+  return `req-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 18)}`;
+}
+
 export async function sendChat(
   user_input: string,
   session_id: string,
@@ -50,7 +68,8 @@ export async function sendChat(
   const controller = new AbortController();
   const signal = options.signal ?? controller.signal;
 
-  const timeoutMs = options.timeoutMs ?? 90000;
+  const requestId = options.requestId ?? generateRequestId();
+  const timeoutMs = options.timeoutMs ?? 120000;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
@@ -59,13 +78,18 @@ export async function sendChat(
     }, timeoutMs);
   });
 
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-Request-ID': requestId,
+  };
+
   try {
     const response = await Promise.race([
       fetch(backendChatUrl(), {
         method: 'POST',
         credentials: 'omit',
         cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ input: user_input, session_id }),
         signal,
       }),
@@ -78,10 +102,10 @@ export async function sendChat(
 
     const contentType = response.headers.get('content-type') ?? '';
     if (contentType.includes('application/x-ndjson')) {
-      return readNdjson(response, options.onDelta);
+      return readNdjson(response, options.onDelta, requestId);
     }
     const data = (await response.json()) as ChatResponse;
-    return data;
+    return { ...data, request_id: data.request_id ?? requestId };
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -122,9 +146,56 @@ export async function listDocuments(): Promise<DocumentInfo[]> {
   return (await response.json()) as DocumentInfo[];
 }
 
+export async function checkHealth(): Promise<BackendHealth> {
+  const response = await fetch(backendHealthUrl(), {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Health check gagal (${response.status}).`);
+  }
+
+  return (await response.json()) as BackendHealth;
+}
+
+export async function checkReadiness(): Promise<BackendReadiness> {
+  const response = await fetch(backendReadinessUrl(), {
+    method: 'GET',
+    credentials: 'omit',
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Readiness check gagal (${response.status}).`);
+  }
+
+  return (await response.json()) as BackendReadiness;
+}
+
+export async function waitForBackend(
+  maxRetries: number = 10,
+  retryIntervalMs: number = 1000,
+): Promise<BackendReadiness> {
+  let lastError: Error | null = null;
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await checkReadiness();
+    } catch (err) {
+      lastError = err as Error;
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryIntervalMs),
+      );
+    }
+  }
+  throw lastError ?? new Error('Backend tidak tersedia setelah beberapa kali coba.');
+}
+
 async function readNdjson(
   response: Response,
   onDelta?: (text: string) => void,
+  requestId?: string,
 ): Promise<ChatResponse> {
   if (!response.body) throw new Error('Aliran jawaban tidak tersedia.');
   const reader = response.body.getReader();
@@ -144,6 +215,7 @@ async function readNdjson(
           text?: string;
           answer?: unknown;
           message?: string;
+          request_id?: string;
         };
         if (event.type === 'error') {
           throw new Error(event.message ?? 'Chat gagal.');
@@ -171,6 +243,7 @@ async function readNdjson(
     verification: { citation_valid: true, evidence_count: 0, verified: true, issues: [] },
     processing_status: 'completed',
     latency_ms: 0,
+    request_id: requestId,
   };
 }
 
