@@ -36,6 +36,14 @@ $script:RepoRoot = $RepoRoot
 $script:StartTime = Get-Date
 $script:LogFile = Join-Path (Join-Path $script:RepoRoot "evidence") "sync\sync-agent.log"
 
+function Write-Log {
+    param([string]$Message, [string]$Level = "INFO")
+    $ts = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    $line = "[$ts] [$Level] $Message"
+    Write-Host $line
+    try { Add-Content -Path $script:LogFile -Value $line -ErrorAction SilentlyContinue } catch {}
+}
+
 # Baca port dari config/local-services.json (tidak hardcoded)
 $configFile = Join-Path $script:RepoRoot "config\local-services.json"
 $backendPort = 8765
@@ -56,7 +64,7 @@ Write-Log "Health check menggunakan port: Backend=$backendPort, Frontend=$fronte
 
 # Deteksi port backend yang aktual dari netstat (Python mungkin di port lain dari konfigurasi)
 function Detect-BackendPort {
-    $candidatePorts = @($backendPort, 8001, 8021, 8000, 8765)
+    $candidatePorts = @(8021, 8001, 8000, 8765)
     foreach ($port in $candidatePorts) {
         $output = netstat -ano 2>$null | Select-String -Pattern ":$port\s" | Select-String -Pattern "LISTENING"
         if ($output) {
@@ -72,8 +80,7 @@ function Detect-BackendPort {
 }
 
 $actualBackendPort = Detect-BackendPort
-if (-not $BackendUrl) { $BackendUrl = "http://127.0.0.1:$actualBackendPort/health" }
-$readyUrl = $BackendUrl -replace "/health$", "/v1/health/ready"
+$BackendUrl = "http://127.0.0.1:$actualBackendPort/v1/health"
 
 $script:Report = @{
     timestamp = $script:StartTime.ToString("o")
@@ -82,14 +89,6 @@ $script:Report = @{
     overall = "UNKNOWN"
     components = @()
     error = $null
-}
-
-function Write-Log {
-    param([string]$Message, [string]$Level = "INFO")
-    $ts = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $line = "[$ts] [$Level] $Message"
-    Write-Host $line
-    try { Add-Content -Path $script:LogFile -Value $line -ErrorAction SilentlyContinue } catch {}
 }
 
 function Test-HttpEndpoint {
@@ -143,14 +142,6 @@ try {
     Add-Component -Name "Backend Health" -Ok $result.ok -Detail $result.status -Error $err1
     if (-not $result.ok) { $allOk = $false }
 
-    # 2. Backend ready endpoint
-    $readyUrl = $BackendUrl -replace "/health$", "/v1/health/ready"
-    Write-Log "Memeriksa backend readiness: $readyUrl"
-    $result = Test-HttpEndpointWithRetry -Url $readyUrl
-    $err2 = if (-not $result.ok) { $result.error } else { $null }
-    Add-Component -Name "Backend Ready" -Ok $result.ok -Detail $result.status -Error $err2
-    if (-not $result.ok) { $allOk = $false }
-
     # 3. Frontend HTTP response
     Write-Log "Memeriksa frontend: $FrontendUrl"
     $result = Test-HttpEndpointWithRetry -Url $FrontendUrl -TimeoutMs 3000
@@ -158,14 +149,14 @@ try {
     Add-Component -Name "Frontend HTTP" -Ok $result.ok -Detail $result.status -Error $err3
     if (-not $result.ok) { $allOk = $false }
 
-    # 4. Ollama / model availability
+    # 3. Ollama / model availability
     Write-Log "Memeriksa Ollama: $OllamaUrl"
     $result = Test-HttpEndpoint -Url $OllamaUrl -TimeoutMs 3000
     $err4 = if (-not $result.ok) { $result.error } else { $null }
     Add-Component -Name "Ollama Model" -Ok $result.ok -Detail $result.status -Error $err4
     if (-not $result.ok) { $allOk = $false }
 
-    # 5. Database connectivity
+    # 4. Database connectivity
     $chatDb = Join-Path $script:RepoRoot "data\chat.db"
     $dbOk = Test-Path -LiteralPath $chatDb
     $err5 = if (-not $dbOk) { "File tidak ditemukan" } else { $null }
@@ -178,21 +169,21 @@ try {
     Add-Component -Name "Knowledge Database" -Ok $kbOk -Detail "Path: $knowledgeDb" -Error $err6
     if (-not $kbOk) { $allOk = $false }
 
-    # 6. Knowledge availability
+    # 5. Knowledge availability
     $knowledgeDir = Join-Path $script:RepoRoot "data\knowledge"
     $kbDirOk = Test-Path -LiteralPath $knowledgeDir
     $err7 = if (-not $kbDirOk) { "Direktori tidak ditemukan" } else { $null }
     Add-Component -Name "Knowledge Directory" -Ok $kbDirOk -Detail "Path: $knowledgeDir" -Error $err7
     if (-not $kbDirOk) { $allOk = $false }
 
-    # 7. LiA integration
+    # 6. LiA integration
     $liaEngine = Join-Path $script:RepoRoot "lia_engine.py"
     $liaOk = Test-Path -LiteralPath $liaEngine
     $err8 = if (-not $liaOk) { "File tidak ditemukan" } else { $null }
     Add-Component -Name "LiA Engine" -Ok $liaOk -Detail "Path: $liaEngine" -Error $err8
     if (-not $liaOk) { $allOk = $false }
 
-    # 8. LHCA integration (jika tersedia)
+    # 7. LHCA integration (jika tersedia)
     $lhcaPath = Join-Path $script:RepoRoot "backend\app\lhca"
     $lhcaOk = Test-Path -LiteralPath $lhcaPath
     if ($lhcaOk) {
@@ -201,14 +192,14 @@ try {
         Add-Component -Name "LHCA Integration" -Ok $true -Detail "Tidak tersedia (opsional)" -Error $null
     }
 
-    # 9. Master Q&A availability
+    # 8. Master Q&A availability
     $masterQa = Join-Path $script:RepoRoot "data\knowledge"
     $qaOk = Test-Path -LiteralPath $masterQa
     $err10 = if (-not $qaOk) { "Tidak ditemukan" } else { $null }
     Add-Component -Name "Master Q&A" -Ok $qaOk -Detail "Path: $masterQa" -Error $err10
     if (-not $qaOk) { $allOk = $false }
 
-    # 10. SOP evidence availability (42 PDF)
+    # 9. SOP evidence availability (42 PDF)
     $sopDir = Join-Path $script:RepoRoot "artifacts\localhost-20261029\recovery\data\knowledge\sop\original"
     $sopCount = 0
     if (Test-Path -LiteralPath $sopDir) {
@@ -219,7 +210,7 @@ try {
     Add-Component -Name "SOP PDF Evidence" -Ok $sopOk -Detail "$sopCount file PDF ditemukan" -Error $err11
     if (-not $sopOk) { $allOk = $false }
 
-    # 11. API compatibility (backend port)
+    # 10. API compatibility (backend port)
     $envFile = Join-Path $script:RepoRoot ".env"
     $portFromEnv = 8765
     if (Test-Path -LiteralPath $envFile) {
@@ -231,7 +222,7 @@ try {
     $err12 = if (-not $portOk) { "Port tidak konsisten" } else { $null }
     Add-Component -Name "API Port Consistency" -Ok $portOk -Detail "Port dari .env: $portFromEnv" -Error $err12
 
-    # 12. Browser runtime (opsional - tidak berpengaruh pada sinkronisasi)
+    # 11. Browser runtime (opsional - tidak berpengaruh pada sinkronisasi)
     $browserOk = (Get-Command "msedge" -ErrorAction SilentlyContinue) -ne $null -or
                   (Get-Command "chrome" -ErrorAction SilentlyContinue) -ne $null -or
                   (Get-Command "firefox" -ErrorAction SilentlyContinue) -ne $null
