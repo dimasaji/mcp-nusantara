@@ -1,0 +1,73 @@
+{
+  "manifest": {
+    "name": "Nusantara V1 — Master Runtime Port Alignment",
+    "target": "Instabox 2 Linux",
+    "version": "1.0.0",
+    "generated": "2026-12-02",
+    "standard": "Lean Enterprise Engineering"
+  },
+  "ports": {
+    "backend": {
+      "port": 8000,
+      "host": "127.0.0.1",
+      "service": "lia_engine.py (Lean Intelligence Engine)",
+      "endpoint": "http://127.0.0.1:8000/v1/health",
+      "protocol": "HTTP",
+      "public": false
+    },
+    "frontend": {
+      "port": 5180,
+      "host": "127.0.0.1",
+      "service": "Vite dev server (React control plane)",
+      "endpoint": "http://127.0.0.1:5180/",
+      "protocol": "HTTP",
+      "public": false
+    },
+    "ollama": {
+      "port": 11434,
+      "host": "127.0.0.1",
+      "service": "Ollama LLM runtime",
+      "endpoint": "http://127.0.0.1:11434/api/tags",
+      "protocol": "HTTP",
+      "public": false
+    }
+  },
+  "configuration": {
+    "env_file": ".env",
+    "env_example": ".env.example",
+    "frontend_env_example": "frontend/.env.example",
+    "local_services": "config/local-services.json",
+    "vite_config": "frontend/vite.config.ts",
+    "lia_engine": "lia_engine.py",
+    "startup_linux": "start-linux.sh",
+    "startup_windows": "start-windows.bat",
+    "startup_windows_native": "start-nusantara.bat",
+    "master_benchmark": "scripts/sync/benchmark/run_master_benchmark.py"
+  },
+  "runtime_scripts": {
+    "startup": "start-linux.sh / start-windows.bat",
+    "health_check": "scripts/runtime/health-check.sh",
+    "shutdown": "scripts/runtime/shutdown.sh",
+    "rollback": "scripts/runtime/rollback.sh",
+    "preflight_validator": "scripts/runtime/preflight-validator.sh",
+    "port_migration": "scripts/runtime/port-migration.sh"
+  },
+  "endpoints": {
+    "backend_health": "http://127.0.0.1:8000/v1/health",
+    "backend_chat": "http://127.0.0.1:8000/v1/chat",
+    "backend_knowledge_status": "http://127.0.0.1:8000/v1/knowledge/status",
+    "ollama_tags": "http://127.0.0.1:11434/api/tags",
+    "frontend_root": "http://127.0.0.1:5180/"
+  },
+  "compatibility": {
+    "windows": true,
+    "linux": true,
+    "loopback_only": true,
+    "no_public_exposure": true
+  },
+  "migration": {
+    "from_ports": [8020, 8021, 8765, 5173],
+    "to_ports": [8000, 5180, 11434],
+    "backup_dir": "scripts/runtime/rollback/"
+  }
+}
