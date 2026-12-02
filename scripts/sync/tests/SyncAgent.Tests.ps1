@@ -10,12 +10,32 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$RepoRoot = (Resolve-Path ".").Path
+    [string]$RepoRoot = $null
 )
 
 Describe "Nusantara Sync Agent V1 - Automated Tests" {
 
     BeforeAll {
+        # Deteksi repo root secara otomatis (cari .git directory naik ke atas)
+        if (-not $RepoRoot) {
+            $currentDir = (Get-Location).Path
+            $detectedRoot = $null
+            $testDir = $currentDir
+            while ($testDir -ne $null) {
+                if (Test-Path -LiteralPath (Join-Path $testDir ".git")) {
+                    $detectedRoot = $testDir
+                    break
+                }
+                $parent = Split-Path -Parent $testDir
+                if ($parent -eq $testDir) { break }
+                $testDir = $parent
+            }
+            if ($detectedRoot) {
+                $RepoRoot = $detectedRoot
+            } else {
+                $RepoRoot = (Resolve-Path "..\..").Path
+            }
+        }
         $script:SyncDir = "$RepoRoot\scripts\sync"
     }
 
