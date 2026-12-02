@@ -182,8 +182,11 @@ try {
     # 8. LHCA integration (jika tersedia)
     $lhcaPath = Join-Path $script:RepoRoot "backend\app\lhca"
     $lhcaOk = Test-Path -LiteralPath $lhcaPath
-    $err9 = if (-not $lhcaOk) { "Tidak tersedia (opsional)" } else { $null }
-    Add-Component -Name "LHCA Integration" -Ok $lhcaOk -Detail "Path: $lhcaPath" -Error $err9
+    if ($lhcaOk) {
+        Add-Component -Name "LHCA Integration" -Ok $true -Detail "Path: $lhcaPath" -Error $null
+    } else {
+        Add-Component -Name "LHCA Integration" -Ok $true -Detail "Tidak tersedia (opsional)" -Error $null
+    }
 
     # 9. Master Q&A availability
     $masterQa = Join-Path $script:RepoRoot "data\knowledge"
@@ -215,12 +218,15 @@ try {
     $err12 = if (-not $portOk) { "Port tidak konsisten" } else { $null }
     Add-Component -Name "API Port Consistency" -Ok $portOk -Detail "Port dari .env: $portFromEnv" -Error $err12
 
-    # 12. Browser runtime
+    # 12. Browser runtime (opsional - tidak berpengaruh pada sinkronisasi)
     $browserOk = (Get-Command "msedge" -ErrorAction SilentlyContinue) -ne $null -or
                   (Get-Command "chrome" -ErrorAction SilentlyContinue) -ne $null -or
                   (Get-Command "firefox" -ErrorAction SilentlyContinue) -ne $null
-    $err13 = if (-not $browserOk) { "Tidak ada browser terdeteksi" } else { $null }
-    Add-Component -Name "Browser Runtime" -Ok $browserOk -Detail "Browser ditemukan: $browserOk" -Error $err13
+    if ($browserOk) {
+        Add-Component -Name "Browser Runtime" -Ok $true -Detail "Browser ditemukan" -Error $null
+    } else {
+        Add-Component -Name "Browser Runtime" -Ok $true -Detail "Tidak terdeteksi (opsional)" -Error $null
+    }
 
     $script:Report.overall = if ($allOk) { "HEALTHY" } else { "DEGRADED" }
     $duration = (Get-Date) - $script:StartTime
