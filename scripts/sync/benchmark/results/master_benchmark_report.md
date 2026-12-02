@@ -1,6 +1,6 @@
 # Nusantara V1 Master Benchmark Report
 
-Generated: 2026-12-02T05:36:16.118696+00:00
+Generated: 2026-12-02T05:46:31.156559+00:00
 Dataset Version: 1.0.0
 Backend: http://127.0.0.1:8021/v1/chat
 
@@ -8,17 +8,25 @@ Backend: http://127.0.0.1:8021/v1/chat
 
 | Metric | Value |
 |--------|-------|
-| Total Scenarios | 5 |
-| Passed | 0 |
-| Failed | 0 |
-| Review Required | 0 |
-| Errors | 5 |
-| Pass Rate | 0.0% |
+| Total Scenarios | 320 |
+| Passed | 20 |
+| Failed | 290 |
+| Review Required | 10 |
+| Errors | 0 |
+| Pass Rate | 6.25% |
 
 ## Per-SOP Breakdown
 
 | SOP | Total | Pass | Fail | Review | Error | Pass Rate |
 |-----|-------|------|------|--------|-------|-----------|
+| DAFDUK-24 | 73 | 20 | 43 | 0 | 0 | 27.4% |
+| DAFDUK-24+PIAK-02 | 5 | 0 | 5 | 0 | 0 | 0.0% |
+| PIAK-02 | 77 | 0 | 77 | 0 | 0 | 0.0% |
+| PIAK-02+PIAK-03 | 5 | 0 | 5 | 0 | 0 | 0.0% |
+| PIAK-03 | 76 | 0 | 76 | 0 | 0 | 0.0% |
+| PIAK-03+PIAK-04 | 5 | 0 | 5 | 0 | 0 | 0.0% |
+| PIAK-04 | 74 | 0 | 74 | 0 | 0 | 0.0% |
+| PIAK-04+DAFDUK-24 | 5 | 0 | 5 | 0 | 0 | 0.0% |
 
 ## Acceptance Criteria
 
@@ -33,3 +41,53 @@ Backend: http://127.0.0.1:8021/v1/chat
 
 ## Failures
 
+- MB-PIAK-02-0001
+- MB-PIAK-02-0002
+- MB-PIAK-02-0003
+- MB-PIAK-02-0004
+- MB-PIAK-02-0005
+- MB-PIAK-02-0006
+- MB-PIAK-02-0007
+- MB-PIAK-02-0008
+- MB-PIAK-02-0009
+- MB-PIAK-02-0010
+- MB-PIAK-02-0011
+- MB-PIAK-02-0012
+- MB-PIAK-02-0013
+- MB-PIAK-02-0014
+- MB-PIAK-02-0015
+- MB-PIAK-02-0016
+- MB-PIAK-02-0017
+- MB-PIAK-02-0018
+- MB-PIAK-02-0019
+- MB-PIAK-02-0020
+- MB-PIAK-02-0021
+- MB-PIAK-02-0022
+- MB-PIAK-02-0023
+- MB-PIAK-02-0024
+- MB-PIAK-02-0025
+- MB-PIAK-02-0026
+- MB-PIAK-02-0027
+- MB-PIAK-02-0028
+- MB-PIAK-02-0029
+- MB-PIAK-02-0030
+- MB-PIAK-02-0031
+- MB-PIAK-02-0032
+- MB-PIAK-02-0033
+- MB-PIAK-02-0034
+- MB-PIAK-02-0035
+- MB-PIAK-02-0036
+- MB-PIAK-02-0037
+- MB-PIAK-02-0038
+- MB-PIAK-02-0039
+- MB-PIAK-02-0040
+- MB-PIAK-02-0041
+- MB-PIAK-02-0042
+- MB-PIAK-02-0043
+- MB-PIAK-02-0044
+- MB-PIAK-02-0045
+- MB-PIAK-02-0046
+- MB-PIAK-02-0047
+- MB-PIAK-02-0048
+- MB-PIAK-02-0049
+- MB-PIAK-02-0050
