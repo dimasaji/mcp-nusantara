@@ -191,7 +191,8 @@ Describe "Nusantara Sync Agent V1 - Automated Tests" {
     It "SYNC-21 - Tidak ada file sensitif di git tracked" {
         $tracked = git -C $RepoRoot ls-files 2>$null
         $secrets = $tracked | Where-Object { $_ -match "\.env$|\.pem$|\.key$" }
-        $secrets.Count | Should Be 0
+        $secretCount = if ($secrets) { @($secrets).Count } else { 0 }
+        $secretCount | Should Be 0
     }
 
     # --- SYNC-22: Tidak bergantung Tailscale ---
