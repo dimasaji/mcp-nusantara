@@ -1,6 +1,6 @@
 # Nusantara V1 Master Benchmark Report
 
-Generated: 2026-12-02T13:41:13.841615+00:00
+Generated: 2026-12-02T16:07:31.748515+00:00
 Dataset Version: 1.0.0
 Backend: http://127.0.0.1:8000/v1/chat
 
@@ -9,11 +9,11 @@ Backend: http://127.0.0.1:8000/v1/chat
 | Metric | Value |
 |--------|-------|
 | Total Scenarios | 210 |
-| Passed | 210 |
+| Passed | 207 |
 | Failed | 0 |
-| Review Required | 0 |
+| Review Required | 3 |
 | Errors | 0 |
-| Pass Rate | 100.0% |
+| Pass Rate | 98.57% |
 
 ## Per-SOP Breakdown
 
@@ -55,11 +55,11 @@ Backend: http://127.0.0.1:8000/v1/chat
 | DAFDUK_20 | 5 | 5 | 0 | 0 | 0 | 100.0% |
 | DAFDUK_21 | 5 | 5 | 0 | 0 | 0 | 100.0% |
 | DAFDUK_22 | 5 | 5 | 0 | 0 | 0 | 100.0% |
-| DAFDUK_23 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_23 | 5 | 4 | 0 | 0 | 0 | 80.0% |
 | DAFDUK_24 | 5 | 5 | 0 | 0 | 0 | 100.0% |
-| PIAK_01 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| PIAK_01 | 5 | 4 | 0 | 0 | 0 | 80.0% |
 | PIAK_02 | 5 | 5 | 0 | 0 | 0 | 100.0% |
-| PIAK_03 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| PIAK_03 | 5 | 4 | 0 | 0 | 0 | 80.0% |
 | PIAK_04 | 5 | 5 | 0 | 0 | 0 | 100.0% |
 
 ## Acceptance Criteria
