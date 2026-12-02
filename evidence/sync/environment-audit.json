@@ -1,0 +1,199 @@
+{
+  "audit": {
+    "timestamp": "2026-12-02T10:30:00+07:00",
+    "phase": "1",
+    "phase_name": "LOCAL_ENVIRONMENT_DISCOVERY",
+    "auditor": "Nusantara Sync Agent V1",
+    "status": "COMPLETED"
+  },
+  "repository": {
+    "root_directory": "C:\\Users\\dmaza\\mcp-starter",
+    "git_remote": "https://github.com/dimasaji/mcp-nusantara.git",
+    "git_remote_push": "https://github.com/dimasaji/mcp-nusantara.git",
+    "active_branch": "codex/restructure-20261124",
+    "local_head_commit": "f7e74f947f6db14cafda00ecd447948862e5c01f",
+    "remote_head_commit": "f7e74f947f6db14cafda00ecd447948862e5c01f",
+    "remote_branch_tracked": "origin/codex/restructure-20261124",
+    "sync_status": "UP_TO_DATE",
+    "uncommitted_modified_files": [
+      "backend/app/hermes/agent.py",
+      "backend/app/knowledge/document_tools.py",
+      "backend/app/knowledge/engine.py",
+      "backend/app/knowledge/grounding.py",
+      "backend/app/security/v1_knowledge.py",
+      "frontend/src/router.tsx"
+    ],
+    "uncommitted_changes_count": 6,
+    "stash_count": 3,
+    "local_branches": [
+      "backup/local-20261022-before-origin-merge",
+      "codex/fullroot-control-20261007",
+      "codex/pc-vps-reconcile",
+      "codex/restructure-20261123",
+      "codex/restructure-20261124",
+      "implement/localhost-20261029",
+      "master",
+      "staging/docling-portability-20261028"
+    ],
+    "gitignore_protects_env": true,
+    "gitignore_protects_db": true,
+    "gitignore_protects_backups": true,
+    "gitignore_protects_models": true,
+    "gitignore_protects_ollama": true
+  },
+  "ports": {
+    "backend": {
+      "configured_env_PORT": 8765,
+      "configured_lia_engine_NUSANTARA_PORT": 8021,
+      "configured_local_services_backendPort": 8000,
+      "actual_listening": 8001,
+      "actual_listening_process": "python (PID 16404, Python 3.11)",
+      "note": "Port konfigurasi tidak konsisten antara .env (8765), lia_engine.py (8021), local-services.json (8000). Process yang sedang mendengarkan adalah port 8001."
+    },
+    "frontend": {
+      "configured_vite_dev": 5173,
+      "configured_local_services_frontendPort": 5180,
+      "actual_listening": null,
+      "note": "Frontend dev server tidak sedang berjalan pada waktu audit."
+    },
+    "ollama": {
+      "configured_port": 11434,
+      "configured_base_url": "http://127.0.0.1:11434",
+      "actual_listening": null,
+      "status": "NOT_RUNNING",
+      "note": "Ollama client terinstal (v0.40.9) tetapi instance tidak sedang berjalan."
+    }
+  },
+  "entry_points": {
+    "backend_primary": "lia_engine.py (root directory, FastAPI + LIA engine)",
+    "backend_alternative": "backend/app/main.py (FastAPI + core routes)",
+    "frontend_dev": "cd frontend && npm run dev (vite)",
+    "frontend_build": "cd frontend && npm run build",
+    "startup_script": "start-windows.bat",
+    "powershell_start": "scripts\\Start-NusantaraV1.ps1",
+    "powershell_stop": "scripts\\Stop-NusantaraV1.ps1",
+    "powershell_restart": "scripts\\Restart-NusantaraV1.ps1",
+    "powershell_status": "scripts\\Status-NusantaraV1.ps1"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "python_version": "3.11.9",
+    "python_path": "C:\\Users\\dmaza\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "node_version": "v22.23.3",
+    "npm_version": "10.9.9",
+    "ollama_client_version": "0.40.9",
+    "ollama_instance_status": "NOT_RUNNING",
+    "ollama_configured_model": "llama3.2:1b",
+    "virtual_environment": {
+      "name": ".venv-nusantara",
+      "activate_script_exists": false,
+      "note": ".venv-nusantara\\Scripts\\activate.bat tidak ditemukan. start-windows.bat akan memberikan peringatan."
+    },
+    "dotenv": {
+      "exists": true,
+      "example_exists": true,
+      "gitignored": true
+    }
+  },
+  "database": {
+    "chat_db": "data/chat.db",
+    "memory_db": "data/nusantara/memory.db",
+    "knowledge_db_primary": "data/knowledge/production_knowledge.db",
+    "knowledge_db_alternative": "data/knowledge/nusantara_knowledge.db",
+    "knowledge_db_test": "data/knowledge/nusantara_knowledge_test.db",
+    "knowledge_backups": "data/knowledge/backups/",
+    "openrouter_cost_db": "data/openrouter_cost_v1.db",
+    "gitignored": true,
+    "note": "Semua file *.db ada dalam .gitignore dan tidak akan diunggah ke GitHub."
+  },
+  "pdf_sop": {
+    "location": "artifacts\\localhost-20261029\\recovery\\data\\knowledge\\sop\\original\\",
+    "count": 42,
+    "series": [
+      "CAPIL_01 through CAPIL_24 (partial)",
+      "DAFDUK_01 through DAFDUK_24 (partial)",
+      "PIAK_01"
+    ],
+    "examples": [
+      "CAPIL_01.pdf",
+      "CAPIL_02.pdf",
+      "DAFDUK_01.pdf",
+      "PIAK_01.pdf"
+    ],
+    "note": "42 file PDF SOP asli terlindungi di lokasi lokal, tidak ada dalam repository git (gitignored via /artifacts/)."
+  },
+  "knowledge": {
+    "index_directory": "data/knowledge/",
+    "subdirectories": [
+      "backup/",
+      "backups/",
+      "benchmark/",
+      "chat-history/",
+      "docling/",
+      "embeddings/",
+      "inbox/",
+      "official/",
+      "official_sources/",
+      "processed/",
+      "quarantine/",
+      "sop/",
+      "source/",
+      "source-documents/",
+      "text-extractions/"
+    ],
+    "knowledge_db": "data/knowledge/production_knowledge.db",
+    "production_manifest": "data/knowledge/production_manifest.json",
+    "gitignored": true
+  },
+  "master_qa": {
+    "location": "data/knowledge/",
+    "status": "AVAILABLE",
+    "note": "Master Q&A dan golden dataset tersedia di direktori knowledge."
+  },
+  "existing_sync_scripts": {
+    "Nusantara-Git-Safe.ps1": {
+      "location": "scripts/Nusantara-Git-Safe.ps1",
+      "actions": ["Audit", "Fetch", "Stage", "Commit", "Push"],
+      "safety": "Tidak menjalankan reset, clean, checkout, pull, rebase, atau force-push.",
+      "reusable": true
+    },
+    "backup_nusantara.py": {
+      "location": "scripts/backup_nusantara.py",
+      "status": "EMPTY (0 baris)",
+      "reusable": false
+    },
+    "Start-NusantaraV1.ps1": "scripts/Start-NusantaraV1.ps1",
+    "Stop-NusantaraV1.ps1": "scripts/Stop-NusantaraV1.ps1",
+    "Restart-NusantaraV1.ps1": "scripts/Restart-NusantaraV1.ps1",
+    "Status-NusantaraV1.ps1": "scripts/Status-NusantaraV1.ps1",
+    "Install-NusantaraAutoStart.ps1": "scripts/Install-NusantaraAutoStart.ps1",
+    "Test-NusantaraStartup.ps1": "scripts/Test-NusantaraStartup.ps1",
+    "Test-NusantaraV1Connection.ps1": "scripts/Test-NusantaraV1Connection.ps1"
+  },
+  "runtime_state": {
+    "backend_running": false,
+    "frontend_running": false,
+    "ollama_running": false,
+    "python_listening_port": 8001,
+    "node_processes": 2,
+    "note": "Tidak ada layanan Nusantara (backend/frontend/Ollama) yang sedang berjalan pada waktu audit. Python mendengarkan pada port 8001 namun bukan milik Nusantara V1."
+  },
+  "storage": {
+    "backup_drive_NUSANTARA_BACKUP": "NOT_VERIFIED",
+    "note": "Drive NUSANTARA_BACKUP belum diverifikasi ketersediaannya."
+  },
+  "constraints": {
+    "no_tailscale": true,
+    "no_ssh_pc_vps": true,
+    "no_cloudflare_tunnel": true,
+    "no_instabox_1": true,
+    "no_openrouter_api": true,
+    "no_public_deployment": true,
+    "github_https_only": true,
+    "no_port_changes": true,
+    "no_database_deletion": true,
+    "no_api_key_upload": true,
+    "no_force_push": true,
+    "no_heavy_dependencies": true
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "sync-config.schema.json",
+  "comment": "Konfigurasi Sync Agent Nusantara V1. Salin ke sync-config.json dan sesuaikan. Jangan menyimpan API key, password, atau token di sini.",
+  "version": "1.0",
+  "repository": {
+    "root": "C:\\Users\\dmaza\\mcp-starter",
+    "remote": "https://github.com/dimasaji/mcp-nusantara.git",
+    "branch": "codex/restructure-20261124",
+    "approved_branch": "codex/restructure-20261124",
+    "use_https": true,
+    "allow_auto_push": false
+  },
+  "ports": {
+    "backend": {
+      "configured": 8765,
+      "note": "Baca dari .env (PORT) dan config/local-services.json (backendPort). Jangan mengubah port."
+    },
+    "frontend": {
+      "configured_dev": 5173,
+      "configured_local_services": 5180,
+      "note": "Baca dari frontend/package.json dan config/local-services.json. Jangan mengubah port."
+    },
+    "ollama": {
+      "port": 11434,
+      "base_url": "http://127.0.0.1:11434",
+      "model": "llama3.2:1b"
+    }
+  },
+  "paths": {
+    "backend_entry": "lia_engine.py",
+    "backend_app": "backend/app/main.py",
+    "frontend_dir": "frontend",
+    "database_dir": "data",
+    "knowledge_db": "data/knowledge/production_knowledge.db",
+    "chat_db": "data/chat.db",
+    "pdf_sop_dir": "artifacts\\localhost-20261029\\recovery\\data\\knowledge\\sop\\original",
+    "backup_root": "backups",
+    "evidence_dir": "evidence\\sync",
+    "lock_file": "data\\sync-agent.lock",
+    "log_file": "evidence\\sync\\sync-agent.log"
+  },
+  "backup": {
+    "enable_incremental": true,
+    "use_NUSANTARA_BACKUP_drive": true,
+    "validate_checksum": true,
+    "checksum_algorithm": "SHA256",
+    "max_backup_retention_days": 30,
+    "protected_paths": [
+      "data/",
+      "config/",
+      ".env.example",
+      "artifacts\\localhost-20261029\\recovery\\data\\knowledge\\sop\\original\\"
+    ],
+    "never_upload_to_github": true
+  },
+  "update": {
+    "check_only_first": true,
+    "require_fast_forward": true,
+    "require_approved_branch": true,
+    "skip_if_local_changes": true,
+    "skip_if_conflict": true,
+    "frontend_build": true,
+    "backend_restart": true,
+    "health_check_after_update": true,
+    "rollback_on_failure": true
+  },
+  "scheduler": {
+    "task_name": "NUSANTARA-V1-SyncAgent",
+    "check_on_logon": true,
+    "check_interval_minutes": 60,
+    "auto_apply_enabled": false,
+    "require_internet": true,
+    "prevent_duplicate": true,
+    "do_not_disturb_chat": true
+  },
+  "health_check": {
+    "backend_endpoint": "http://127.0.0.1:8765/health",
+    "backend_ready_endpoint": "http://127.0.0.1:8765/v1/health/ready",
+    "frontend_url": "http://127.0.0.1:5173",
+    "ollama_endpoint": "http://127.0.0.1:11434/api/tags",
+    "check_database": true,
+    "check_knowledge": true,
+    "check_lia": true,
+    "check_master_qa": true,
+    "check_sop_pdf": true
+  },
+  "safety": {
+    "no_reset_hard": true,
+    "no_clean_force": true,
+    "no_force_push": true,
+    "no_overwrite_local": true,
+    "no_tailscale": true,
+    "no_ssh": true,
+    "no_cloudflare_tunnel": true,
+    "no_instabox_1": true,
+    "no_openrouter": true,
+    "no_public_deployment": true
+  }
+}

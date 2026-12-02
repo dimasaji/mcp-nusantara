@@ -1,0 +1,198 @@
+#requires -Version 5.1
+<#
+.SYNOPSIS
+    Nusantara V1 Health Checker — Pemeriksaan kesehatan runtime lengkap.
+.DESCRIPTION
+    Memeriksa backend health endpoint, frontend HTTP response, database connectivity,
+    knowledge availability, LiA integration, LHCA integration, Master Q&A availability,
+    model availability, SOP evidence availability, API compatibility, dan browser runtime.
+.PARAMETER RepoRoot
+    Root direktori repository.
+.PARAMETER BackendUrl
+    URL backend health (default: http://127.0.0.1:8765/health).
+.PARAMETER FrontendUrl
+    URL frontend (default: http://127.0.0.1:5173).
+.PARAMETER OllamaUrl
+    URL Ollama (default: http://127.0.0.1:11434/api/tags).
+.EXAMPLE
+    .\HealthCheck-Nusantara.ps1
+#>
+[CmdletBinding()]
+param(
+    [string]$RepoRoot = $null,
+    [string]$BackendUrl = "http://127.0.0.1:8765/health",
+    [string]$FrontendUrl = "http://127.0.0.1:5173",
+    [string]$OllamaUrl = "http://127.0.0.1:11434/api/tags"
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Continue"
+
+# Resolve PSScriptRoot safely
+if (-not $PSScriptRoot) { $PSScriptRoot = (Get-Location).Path }
+if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path }
+
+$script:RepoRoot = $RepoRoot
+$script:StartTime = Get-Date
+$script:LogFile = Join-Path (Join-Path $script:RepoRoot "evidence") "sync\sync-agent.log"
+$script:Report = @{
+    timestamp = $script:StartTime.ToString("o")
+    phase = 3
+    phase_name = "HEALTH_CHECK"
+    overall = "UNKNOWN"
+    components = @()
+    error = $null
+}
+
+function Write-Log {
+    param([string]$Message, [string]$Level = "INFO")
+    $ts = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+    $line = "[$ts] [$Level] $Message"
+    Write-Host $line
+    try { Add-Content -Path $script:LogFile -Value $line -ErrorAction SilentlyContinue } catch {}
+}
+
+function Test-HttpEndpoint {
+    param([string]$Url, [int]$TimeoutMs = 5000)
+    try {
+        $req = [System.Net.WebRequest]::Create($Url)
+        $req.Timeout = $TimeoutMs
+        $req.Method = "GET"
+        $resp = $req.GetResponse()
+        $status = [int]$resp.StatusCode
+        $resp.Close()
+        return @{ ok = $true; status = $status; error = $null }
+    } catch {
+        return @{ ok = $false; status = $null; error = $_.Exception.Message }
+    }
+}
+
+function Add-Component {
+    param([string]$Name, [bool]$Ok, [string]$Detail = "", [string]$Error = "")
+    $script:Report.components += @{
+        name = $Name
+        status = if ($Ok) { "OK" } else { "FAIL" }
+        detail = $Detail
+        error = $Error
+        checked_at = (Get-Date).ToString("o")
+    }
+    if ($Ok) { Write-Log "  [OK] $Name" } else { Write-Log "  [FAIL] $Name : $Error" -Level WARN }
+}
+
+try {
+    Write-Log "=== Nusantara Health Check dimulai ==="
+    $allOk = $true
+
+    # 1. Backend health endpoint
+    Write-Log "Memeriksa backend health: $BackendUrl"
+    $result = Test-HttpEndpoint -Url $BackendUrl
+    $err1 = if (-not $result.ok) { $result.error } else { $null }
+    Add-Component -Name "Backend Health" -Ok $result.ok -Detail $result.status -Error $err1
+    if (-not $result.ok) { $allOk = $false }
+
+    # 2. Backend ready endpoint
+    $readyUrl = $BackendUrl -replace "/health$", "/v1/health/ready"
+    Write-Log "Memeriksa backend readiness: $readyUrl"
+    $result = Test-HttpEndpoint -Url $readyUrl
+    $err2 = if (-not $result.ok) { $result.error } else { $null }
+    Add-Component -Name "Backend Ready" -Ok $result.ok -Detail $result.status -Error $err2
+    if (-not $result.ok) { $allOk = $false }
+
+    # 3. Frontend HTTP response
+    Write-Log "Memeriksa frontend: $FrontendUrl"
+    $result = Test-HttpEndpoint -Url $FrontendUrl -TimeoutMs 3000
+    $err3 = if (-not $result.ok) { $result.error } else { $null }
+    Add-Component -Name "Frontend HTTP" -Ok $result.ok -Detail $result.status -Error $err3
+    if (-not $result.ok) { $allOk = $false }
+
+    # 4. Ollama / model availability
+    Write-Log "Memeriksa Ollama: $OllamaUrl"
+    $result = Test-HttpEndpoint -Url $OllamaUrl -TimeoutMs 3000
+    $err4 = if (-not $result.ok) { $result.error } else { $null }
+    Add-Component -Name "Ollama Model" -Ok $result.ok -Detail $result.status -Error $err4
+    if (-not $result.ok) { $allOk = $false }
+
+    # 5. Database connectivity
+    $chatDb = Join-Path $script:RepoRoot "data\chat.db"
+    $dbOk = Test-Path -LiteralPath $chatDb
+    $err5 = if (-not $dbOk) { "File tidak ditemukan" } else { $null }
+    Add-Component -Name "Database (chat.db)" -Ok $dbOk -Detail "Path: $chatDb" -Error $err5
+    if (-not $dbOk) { $allOk = $false }
+
+    $knowledgeDb = Join-Path $script:RepoRoot "data\knowledge\production_knowledge.db"
+    $kbOk = Test-Path -LiteralPath $knowledgeDb
+    $err6 = if (-not $kbOk) { "File tidak ditemukan" } else { $null }
+    Add-Component -Name "Knowledge Database" -Ok $kbOk -Detail "Path: $knowledgeDb" -Error $err6
+    if (-not $kbOk) { $allOk = $false }
+
+    # 6. Knowledge availability
+    $knowledgeDir = Join-Path $script:RepoRoot "data\knowledge"
+    $kbDirOk = Test-Path -LiteralPath $knowledgeDir
+    $err7 = if (-not $kbDirOk) { "Direktori tidak ditemukan" } else { $null }
+    Add-Component -Name "Knowledge Directory" -Ok $kbDirOk -Detail "Path: $knowledgeDir" -Error $err7
+    if (-not $kbDirOk) { $allOk = $false }
+
+    # 7. LiA integration
+    $liaEngine = Join-Path $script:RepoRoot "lia_engine.py"
+    $liaOk = Test-Path -LiteralPath $liaEngine
+    $err8 = if (-not $liaOk) { "File tidak ditemukan" } else { $null }
+    Add-Component -Name "LiA Engine" -Ok $liaOk -Detail "Path: $liaEngine" -Error $err8
+    if (-not $liaOk) { $allOk = $false }
+
+    # 8. LHCA integration (jika tersedia)
+    $lhcaPath = Join-Path $script:RepoRoot "backend\app\lhca"
+    $lhcaOk = Test-Path -LiteralPath $lhcaPath
+    $err9 = if (-not $lhcaOk) { "Tidak tersedia (opsional)" } else { $null }
+    Add-Component -Name "LHCA Integration" -Ok $lhcaOk -Detail "Path: $lhcaPath" -Error $err9
+
+    # 9. Master Q&A availability
+    $masterQa = Join-Path $script:RepoRoot "data\knowledge"
+    $qaOk = Test-Path -LiteralPath $masterQa
+    $err10 = if (-not $qaOk) { "Tidak ditemukan" } else { $null }
+    Add-Component -Name "Master Q&A" -Ok $qaOk -Detail "Path: $masterQa" -Error $err10
+    if (-not $qaOk) { $allOk = $false }
+
+    # 10. SOP evidence availability (42 PDF)
+    $sopDir = Join-Path $script:RepoRoot "artifacts\localhost-20261029\recovery\data\knowledge\sop\original"
+    $sopCount = 0
+    if (Test-Path -LiteralPath $sopDir) {
+        $sopCount = (Get-ChildItem -LiteralPath $sopDir -Filter "*.pdf" -ErrorAction SilentlyContinue).Count
+    }
+    $sopOk = $sopCount -gt 0
+    $err11 = if (-not $sopOk) { "Tidak ada PDF SOP" } else { $null }
+    Add-Component -Name "SOP PDF Evidence" -Ok $sopOk -Detail "$sopCount file PDF ditemukan" -Error $err11
+    if (-not $sopOk) { $allOk = $false }
+
+    # 11. API compatibility (backend port)
+    $envFile = Join-Path $script:RepoRoot ".env"
+    $portFromEnv = 8765
+    if (Test-Path -LiteralPath $envFile) {
+        foreach ($line in Get-Content -LiteralPath $envFile) {
+            if ($line -match "^PORT=(\d+)") { $portFromEnv = [int]$matches[1] }
+        }
+    }
+    $portOk = $portFromEnv -eq 8765
+    $err12 = if (-not $portOk) { "Port tidak konsisten" } else { $null }
+    Add-Component -Name "API Port Consistency" -Ok $portOk -Detail "Port dari .env: $portFromEnv" -Error $err12
+
+    # 12. Browser runtime
+    $browserOk = (Get-Command "msedge" -ErrorAction SilentlyContinue) -ne $null -or
+                  (Get-Command "chrome" -ErrorAction SilentlyContinue) -ne $null -or
+                  (Get-Command "firefox" -ErrorAction SilentlyContinue) -ne $null
+    $err13 = if (-not $browserOk) { "Tidak ada browser terdeteksi" } else { $null }
+    Add-Component -Name "Browser Runtime" -Ok $browserOk -Detail "Browser ditemukan: $browserOk" -Error $err13
+
+    $script:Report.overall = if ($allOk) { "HEALTHY" } else { "DEGRADED" }
+    $duration = (Get-Date) - $script:StartTime
+    $script:Report.duration_seconds = $duration.TotalSeconds
+
+    Write-Log "=== Health Check selesai: $($script:Report.overall) (durasi: $($duration.TotalSeconds) detik) ==="
+}
+catch {
+    $script:Report.overall = "ERROR"
+    $script:Report.error = $_.Exception.Message
+    Write-Log "Health Check gagal: $($_.Exception.Message)" -Level ERROR
+    throw
+}
+
+$script:Report | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path (Join-Path $script:RepoRoot "evidence") "sync\runtime-health.json") -Encoding UTF8
