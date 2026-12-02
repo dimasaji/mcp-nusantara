@@ -17,15 +17,36 @@
 [CmdletBinding()]
 param(
     [string]$RepoRoot = $null,
-    [string]$Output = (Join-Path (Join-Path $PSScriptRoot "..\..\evidence") "sync\test-results.json")
+    [string]$Output = $null,
 )
 
 Set-StrictMode -Version Latest
 
 # Resolve PSScriptRoot safely
 if (-not $PSScriptRoot) { $PSScriptRoot = (Get-Location).Path }
-if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path }
+
+# Deteksi repo root secara otomatis (cari .git directory naik ke atas)
+if (-not $RepoRoot) {
+    $testDir = $PSScriptRoot
+    $detectedRoot = $null
+    while ($testDir -ne $null) {
+        if (Test-Path -LiteralPath (Join-Path $testDir ".git")) {
+            $detectedRoot = $testDir
+            break
+        }
+        $parent = Split-Path -Parent $testDir
+        if ($parent -eq $testDir) { break }
+        $testDir = $parent
+    }
+    if ($detectedRoot) {
+        $RepoRoot = $detectedRoot
+    } else {
+        $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+    }
+}
 $ErrorActionPreference = "Continue"
+
+if (-not $Output) { $Output = "$RepoRoot\evidence\sync\test-results.json" }
 
 $script:RepoRoot = $RepoRoot
 $script:StartTime = Get-Date
