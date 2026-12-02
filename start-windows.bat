@@ -19,14 +19,15 @@ for /f "usebackq delims=" %%a in (.env) do (
 )
 
 if not defined NUSANTARA_HOST set NUSANTARA_HOST=127.0.0.1
-if not defined NUSANTARA_PORT set NUSANTARA_PORT=8021
+if not defined NUSANTARA_PORT set NUSANTARA_PORT=8000
 if not defined OLLAMA_URL set OLLAMA_URL=http://127.0.0.1:11434
 if not defined OLLAMA_MODEL set OLLAMA_MODEL=llama3.2:1b
 
 echo ============================================================
-echo Nusantara V1 — Lean Intelligence Engine (Windows)
+echo Nusantara V1 — Lean Intelligence Engine (Windows / PC Nusantara)
 echo ============================================================
 echo Backend  : http://%NUSANTARA_HOST%:%NUSANTARA_PORT%
+echo Frontend : http://127.0.0.1:5180
 echo Ollama   : %OLLAMA_URL% / %OLLAMA_MODEL%
 echo ============================================================
 
@@ -45,8 +46,8 @@ if %errorlevel% neq 0 (
 )
 
 :: --- Backend (Python venv) ---
-if exist ".venv-nusantara\Scripts\activate.bat" (
-  call ".venv-nusantara\Scripts\activate.bat"
+if exist "venv\Scripts\activate.bat" (
+  call "venv\Scripts\activate.bat"
 ) else (
   echo [WARN] Virtual environment tidak ditemukan. Jalankan install.sh terlebih dahulu.
 )
@@ -56,12 +57,12 @@ timeout /t 3 >nul
 
 :: --- Frontend ---
 if exist "frontend\node_modules" (
-  echo [INFO] Menyalakan frontend dev server (port 5173)...
-  start /b "" cmd /c "cd frontend && npm run dev >nul 2>&1"
-  echo [OK] Frontend: http://localhost:5173
+  echo [INFO] Menyalakan frontend dev server (port 5180)...
+  start /b "" cmd /c "cd frontend && npm run dev -- --port 5180 >nul 2>&1"
+  echo [OK] Frontend: http://localhost:5180
 ) else (
   echo [WARN] Frontend node_modules tidak ditemukan. Jalankan install.sh, lalu:
-  echo         cd frontend && npm run dev
+  echo         cd frontend && npm run dev -- --port 5180
   echo         atau build: cd frontend && npm run build
 )
 

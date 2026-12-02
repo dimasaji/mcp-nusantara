@@ -19,17 +19,17 @@ set -a
 set +a
 
 export NUSANTARA_HOST="${NUSANTARA_HOST:-127.0.0.1}"
-export NUSANTARA_PORT="${NUSANTARA_PORT:-8021}"
+export NUSANTARA_PORT="${NUSANTARA_PORT:-8000}"
 export OLLAMA_URL="${OLLAMA_URL:-http://127.0.0.1:11434}"
 export OLLAMA_MODEL="${OLLAMA_MODEL:-llama3.2:1b}"
 
-VENV="${ROOT}/.venv-nusantara"
+VENV="${ROOT}/venv"
 
 echo "============================================================"
-echo " Nusantara V1 — Lean Intelligence Engine (Linux)"
+echo " Nusantara V1 — Lean Intelligence Engine (Linux / Instabox 2)"
 echo "============================================================"
 echo "Backend : http://${NUSANTARA_HOST}:${NUSANTARA_PORT}"
-echo "Knowledge DB: ${NUSANTARA_KNOWLEDGE_DB:-./data/knowledge/production_knowledge.db}"
+echo "Frontend: http://${NUSANTARA_HOST}:5180"
 echo "Ollama  : ${OLLAMA_URL} / ${OLLAMA_MODEL}"
 echo "============================================================"
 
@@ -50,10 +50,11 @@ else
 fi
 
 # --- Backend (Python venv) ---
+VENV="${ROOT}/venv"
 if [ -d "${VENV}" ]; then
   source "${VENV}/bin/activate"
 else
-  echo "[WARN] Virtual environment ${VENV} tidak ditemukan. Gunakan install.sh terlebih dahulu."
+  echo "[WARN] Virtual environment ${VENV} tidak ditemukan. Jalankan install.sh terlebih dahulu."
 fi
 
 echo "[INFO] Menyalakan backend di port ${NUSANTARA_PORT}..."
@@ -71,11 +72,11 @@ fi
 # --- Frontend (React + Vite) ---
 FRONTEND_DIR="${ROOT}/frontend"
 if [ -d "${FRONTEND_DIR}/node_modules" ]; then
-  echo "[INFO] Menyalakan frontend dev server (port 5173)..."
-  (cd "${FRONTEND_DIR}" && nohup npm run dev >/tmp/nusantara-frontend.log 2>&1 &)
-  echo "[OK] Frontend: http://localhost:5173 (proxy ke backend via NUSANTARA_BACKEND_URL)"
+  echo "[INFO] Menyalakan frontend dev server (port 5180)..."
+  (cd "${FRONTEND_DIR}" && nohup npm run dev -- --port 5180 >/tmp/nusantara-frontend.log 2>&1 &)
+  echo "[OK] Frontend: http://localhost:5180 (proxy ke backend http://${NUSANTARA_HOST}:${NUSANTARA_PORT})"
 else
-  echo "[WARN] Frontend node_modules tidak ditemukan. Jalankan install.sh, lalu 'cd frontend && npm run dev'."
+  echo "[WARN] Frontend node_modules tidak ditemukan. Jalankan install.sh, lalu 'cd frontend && npm run dev -- --port 5180'."
   echo "       Atau build: cd frontend && npm run build  (hasil di dist/)"
 fi
 
