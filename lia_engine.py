@@ -166,17 +166,26 @@ def _select_segments(text: str, category: str, max_chars: int = 900) -> str:
     """Pilih segmen teks yang mengandung kunci konten kategori."""
     if not text:
         return ""
-    kws = CONTENT_KEYWORDS.get(category, [])
     raw_segs = re.split(r"[\n\r|]+", text)
     segs = [re.sub(r"\s+", " ", s).strip() for s in raw_segs if re.sub(r"\s+", " ", s).strip()]
-    chosen = []
-    for s in segs:
-        low = s.lower()
-        if any(k in low for k in kws):
-            chosen.append(s)
-    if not chosen:
-        # Fallback: segmen pertama yang cukup informatif.
-        chosen = segs[:3]
+    if not segs:
+        return ""
+    kws = CONTENT_KEYWORDS.get(category, [])
+    # Untuk identitas_layanan, gunakan semua segmen (body sudah difilter oleh _body_text)
+    if category == "identitas_layanan":
+        chosen = segs
+    else:
+        chosen = []
+        for s in segs:
+            low = s.lower()
+            if any(k in low for k in kws):
+                chosen.append(s)
+        # Jika hanya sedikit segmen (<=5, body sudah difilter oleh _body_text),
+        # gunakan semua segmen agar tidak kehilangan konten penting.
+        if len(segs) <= 5:
+            chosen = segs
+        elif not chosen:
+            chosen = segs[:3]
     out = ""
     for s in chosen:
         if len(out) + len(s) + 1 > max_chars:
@@ -270,6 +279,10 @@ class KnowledgeStore:
                     if title_overlap > 0:
                         score = score * (1.0 + 0.5 * title_overlap)
                 if score <= 0:
+                    continue
+                # Minimum relevance threshold: at least 15% term overlap
+                # Prevents false matches on common words (e.g., "cara", "bagaimana")
+                if score < 0.15:
                     continue
                 candidates.append({
                     "chunk_id": row["chunk_id"],
