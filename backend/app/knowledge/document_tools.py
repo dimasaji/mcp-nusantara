@@ -315,11 +315,12 @@ class DocumentTools:
         omitted = sorted(set(omitted + [b['block_id'] for b in doc['blocks'] if b['block_id'] not in {b['block_id'] for b in included}]))
         if any(b.get('selected_columns') for b in included):
             text = 'Konteks tabel dipilih menurut pertanyaan; kolom/baris lain tersedia pada pembacaan dokumen lengkap.\n' + text
-        return RetrievalEvidenceList([Evidence(document_id=document_id, title=self._identity(document_id, version)['title'], source=text, chunk=text,
+        full_text = doc.get('full_document_text', doc.get('markdown', '')) or ''
+        return RetrievalEvidenceList([Evidence(document_id=document_id, title=self._identity(document_id, version)['title'], source=text, chunk=full_text,
             chunk_id=version, chunk_index=0, start_char=0, end_char=len(text), score=1.,
             metadata={'version_id': version, 'citation_pages': sorted({p for b in included for p in b['page_numbers']}),
                       'docling_blocks': included, 'omitted_block_ids': omitted,
                       'all_document_blocks': doc['blocks'],
                       'sop_rows': doc.get('activity_rows', []),
-                      'full_document_text': doc.get('full_document_text', doc.get('markdown', ''))})])
+                      'full_document_text': full_text})])
 

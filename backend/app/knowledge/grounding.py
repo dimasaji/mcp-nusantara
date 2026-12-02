@@ -29,10 +29,21 @@ def extract_requirement_statement(question: str, evidence: Any) -> str | None:
     The normal grounding guard still validates the returned quote. This avoids
     asking a small local model to recreate requirements already stated verbatim.
     """
+    _dbg_enter = open('C:/Users/dmaza/mcp-starter/debug_enter.txt', 'a')
+    _dbg_enter.write(f'CALLED: question={question[:50]!r} evidence_count={len(evidence) if evidence else 0}\n')
+    _dbg_enter.close()
     query_tokens=set(re.findall(r'\w+', question.casefold()))
     for item in evidence or []:
         text=item.get('chunk','') if isinstance(item,dict) else getattr(item,'chunk','')
         title=item.get('title','') if isinstance(item,dict) else getattr(item,'title','')
+        # Try chunk first, fall back to source, then full_document_text if
+        # chunk/source are truncated context blocks or short snippets.
+        if not text or 'Konteks bagian terpilih' in text:
+            text = item.get('source','') if isinstance(item,dict) else getattr(item,'source','')
+        md = item.get('metadata',{}) if isinstance(item,dict) else getattr(item,'metadata',{}) or {}
+        fdt = md.get('full_document_text','')
+        if not text or 'Konteks bagian terpilih' in text or len(text) < 300:
+            text = fdt
         for line in str(text).splitlines():
             match=re.fullmatch(r'Persyaratan\s+([^:\n]{3,120}):\s*(\S.{0,1500})',line.strip(),re.IGNORECASE)
             if not match: continue

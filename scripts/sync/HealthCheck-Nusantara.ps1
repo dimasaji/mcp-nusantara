@@ -20,9 +20,9 @@
 [CmdletBinding()]
 param(
     [string]$RepoRoot = $null,
-    [string]$BackendUrl = "http://127.0.0.1:8765/health",
-    [string]$FrontendUrl = "http://127.0.0.1:5173",
-    [string]$OllamaUrl = "http://127.0.0.1:11434/api/tags"
+    [string]$BackendUrl = $null,
+    [string]$FrontendUrl = $null,
+    [string]$OllamaUrl = $null
 )
 
 Set-StrictMode -Version Latest
@@ -35,6 +35,24 @@ if (-not $RepoRoot) { $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\.."
 $script:RepoRoot = $RepoRoot
 $script:StartTime = Get-Date
 $script:LogFile = Join-Path (Join-Path $script:RepoRoot "evidence") "sync\sync-agent.log"
+
+# Baca port dari config/local-services.json (tidak hardcoded)
+$configFile = Join-Path $script:RepoRoot "config\local-services.json"
+$backendPort = 8765
+$frontendPort = 5173
+$ollamaPort = 11434
+if (Test-Path -LiteralPath $configFile) {
+    $config = Get-Content -LiteralPath $configFile -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json -ErrorAction SilentlyContinue
+    if ($config -and $config.backendPort) { $backendPort = [int]$config.backendPort }
+    if ($config -and $config.frontendPort) { $frontendPort = [int]$config.frontendPort }
+    if ($config -and $config.ollamaPort) { $ollamaPort = [int]$config.ollamaPort }
+}
+
+if (-not $BackendUrl) { $BackendUrl = "http://127.0.0.1:$backendPort/health" }
+if (-not $FrontendUrl) { $FrontendUrl = "http://127.0.0.1:$frontendPort" }
+if (-not $OllamaUrl) { $OllamaUrl = "http://127.0.0.1:$ollamaPort/api/tags" }
+
+Write-Log "Health check menggunakan port: Backend=$backendPort, Frontend=$frontendPort, Ollama=$ollamaPort"
 $script:Report = @{
     timestamp = $script:StartTime.ToString("o")
     phase = 3
