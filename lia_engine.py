@@ -261,7 +261,14 @@ class KnowledgeStore:
                     score = 0.0
                 else:
                     overlap = len(q_tokens & text_tokens)
-                    score = overlap / max(len(q_tokens), 1)
+                    union = len(q_tokens | text_tokens)
+                    score = overlap / max(union, 1) if union > 0 else 0.0
+                    # Boost score when document title contains query terms
+                    title = (row["title"] or "").lower()
+                    title_tokens = set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", title))
+                    title_overlap = len(q_tokens & title_tokens)
+                    if title_overlap > 0:
+                        score = score * (1.0 + 0.5 * title_overlap)
                 if score <= 0:
                     continue
                 candidates.append({
@@ -625,42 +632,79 @@ class LiaEngine:
         top = evidence[0] if evidence else None
         lines: list[str] = []
 
+        # Ekstrak isi konten dari evidence (skip metadata header)
+        def _body_text(ev: dict[str, Any]) -> str:
+            text = ev.get("text", "") or ""
+            lines_txt = text.split("\n")
+            body_lines = []
+            found_header = False
+            for line in lines_txt:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("# "):
+                    found_header = True
+                    continue
+                if not found_header:
+                    continue
+                if stripped.startswith("---"):
+                    continue
+                # Lewati baris metadata (KUNCI: nilai)
+                colon_pos = stripped.find(":")
+                if colon_pos > 0 and colon_pos < 30:
+                    key_part = stripped[:colon_pos]
+                    if key_part.isupper() and len(key_part) >= 3:
+                        continue
+                body_lines.append(stripped)
+            return "\n".join(body_lines)
+
         if category == "identitas_layanan" and top:
+            title = top.get("title", "Layanan")
+            source_file = top.get("source_file", "dokumen SOP")
+            body = _body_text(top)
+            segmen = _select_segments(body, category, max_chars=2000) if body else ""
+            if not segmen and body:
+                segmen = body[:2000]
             lines.append(
-                f"{top.get('title', 'Layanan')} — layanan resmi berdasarkan "
-                f"{top.get('source_file', 'dokumen SOP')}."
+                f"{title} — layanan resmi berdasarkan {source_file}."
             )
+            if segmen:
+                lines.append("")
+                lines.append(segmen)
         elif category in {
             "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",
             "output_layanan", "dasar_hukum",
         }:
-            svc = intent.get("service")
-            sop = self.sop.get(svc) if svc else None
-            if sop is None:
-                # Coba turunkan dari evidence terpilih (best effort).
-                korpus = "\n".join(e.get("text", "") for e in evidence)
-                segmen = _select_segments(korpus, category)
-                if segmen:
-                    lines.append(
-                        f"{category.replace('_', ' ').title()} layanan "
-                        f"(berdasarkan dokumen sumber):"
-                    )
-                    lines.append("- " + segmen)
+            # Selalu gunakan konten dari evidence (top result) agar tidak
+            # dicampur dengan SOP lain. StructuredSOPEngine hanya memiliki
+            # data DAFDUK_01 dan tidak mewakili semua SOP.
+            if top:
+                korpus = _body_text(top)
+            else:
+                korpus = ""
+            segmen = _select_segments(korpus, category, max_chars=2000)
+            if segmen:
+                lines.append(
+                    f"{category.replace('_', ' ').title()} layanan "
+                    f"(berdasarkan dokumen sumber):"
+                )
+                lines.append("- " + segmen)
+            else:
+                # Fallback: ambil body text dari evidence teratas
+                if top:
+                    body = _body_text(top)
+                    if body:
+                        lines.append(
+                            f"{category.replace('_', ' ').title()} layanan "
+                            f"(berdasarkan dokumen sumber):"
+                        )
+                        lines.append("- " + body[:2000])
+                    else:
+                        lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
+                                     "basis pengetahuan untuk menjawab pertanyaan ini.")
                 else:
                     lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
                                  "basis pengetahuan untuk menjawab pertanyaan ini.")
-            else:
-                konten = sop.get(category)
-                label = {
-                    "persyaratan": "Persyaratan layanan",
-                    "prosedur": "Prosedur layanan",
-                    "waktu_penyelesaian": "Waktu penyelesaian layanan",
-                    "pelaksana": "Pelaksana layanan",
-                    "output_layanan": "Output layanan",
-                    "dasar_hukum": "Dasar hukum layanan",
-                }[category]
-                lines.append(f"{label} (berdasarkan dokumen sumber):")
-                lines.append("- " + konten)
         else:
             lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
                          "basis pengetahuan untuk menjawab pertanyaan ini.")
@@ -721,7 +765,7 @@ class LiaEngine:
             service = ctx["active_service"]
 
         # WP-02 Knowledge retrieval (structured SOP)
-        evidence = self.knowledge.search(query, top_k=RAG_TOP_K, service=service)
+        evidence = self.knowledge.search(query, top_k=RAG_TOP_K)
 
         # WP-03 Router
         use_llm = self._should_use_llm(intent, evidence)
