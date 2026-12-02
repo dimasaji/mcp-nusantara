@@ -1,12 +1,70 @@
 {
-  "timestamp": "2026-12-02T05:36:16.118696+00:00",
-  "total_scenarios": 5,
-  "passed": 0,
-  "failed": 0,
-  "review_required": 0,
-  "errors": 5,
-  "pass_rate": 0.0,
+  "timestamp": "2026-12-02T05:46:31.153936+00:00",
+  "total_scenarios": 320,
+  "passed": 20,
+  "failed": 290,
+  "review_required": 10,
+  "errors": 0,
+  "pass_rate": 6.25,
   "dataset_version": "1.0.0",
   "backend_url": "http://127.0.0.1:8021/v1/chat",
-  "sop_breakdown": {}
+  "sop_breakdown": {
+    "PIAK-02": {
+      "total": 77,
+      "pass": 0,
+      "fail": 77,
+      "review": 0,
+      "error": 0
+    },
+    "PIAK-03": {
+      "total": 76,
+      "pass": 0,
+      "fail": 76,
+      "review": 0,
+      "error": 0
+    },
+    "PIAK-04": {
+      "total": 74,
+      "pass": 0,
+      "fail": 74,
+      "review": 0,
+      "error": 0
+    },
+    "DAFDUK-24": {
+      "total": 73,
+      "pass": 20,
+      "fail": 43,
+      "review": 0,
+      "error": 0,
+      "review_required": 10
+    },
+    "PIAK-02+PIAK-03": {
+      "total": 5,
+      "pass": 0,
+      "fail": 5,
+      "review": 0,
+      "error": 0
+    },
+    "PIAK-03+PIAK-04": {
+      "total": 5,
+      "pass": 0,
+      "fail": 5,
+      "review": 0,
+      "error": 0
+    },
+    "PIAK-04+DAFDUK-24": {
+      "total": 5,
+      "pass": 0,
+      "fail": 5,
+      "review": 0,
+      "error": 0
+    },
+    "DAFDUK-24+PIAK-02": {
+      "total": 5,
+      "pass": 0,
+      "fail": 5,
+      "review": 0,
+      "error": 0
+    }
+  }
 }
