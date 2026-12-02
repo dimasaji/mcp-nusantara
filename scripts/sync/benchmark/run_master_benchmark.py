@@ -145,7 +145,7 @@ def evaluate_scenario(scenario):
         result["error"] = data.get("error", f"HTTP {api_status}")
         return result
 
-    result["response"] = data.get("response", "")
+    result["response"] = data.get("answer", data.get("response", ""))
     result["deterministic_check"] = deterministic_check(
         result["response"],
         scenario["expected_facts"],
