@@ -63,7 +63,7 @@ function Write-Log {
 try {
     Write-Log "=== Register Windows Task Scheduler: $TaskName ==="
 
-    $syncScript = Join-Path (Join-Path $script:RepoRoot "evidence") "sync\Sync-Nusantara.ps1"
+    $syncScript = Join-Path (Join-Path $script:RepoRoot "scripts") "sync\Sync-Nusantara.ps1"
     $powershellExe = (Get-Command powershell).Source
     $arguments = "-ExecutionPolicy Bypass -File `"$syncScript`" -CheckOnly"
 
@@ -93,6 +93,9 @@ try {
 
     # Daftarkan task
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggerLogon, $triggerInterval -Settings $settings -Description "Nusantara V1 Sync Agent - Pemeriksaan sinkronisasi GitHub dan runtime stability"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Register-ScheduledTask gagal dengan exit code $LASTEXITCODE. Pastikan PowerShell dijalankan sebagai Administrator."
+    }
 
     $script:Report.status = "COMPLETED"
     Write-Log "Task terdaftar: $TaskName"
