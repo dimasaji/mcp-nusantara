@@ -393,16 +393,27 @@ class StructuredSOPExtractor:
         return SOPField("UNKNOWN", self.source_file, None, 0.0, "UNKNOWN")
 
     def _extract_warnings(self) -> SOPField:
-        warn_keywords = ["Peringatan", "Sanksi", "Dampak", "Permasalahan"]
-        found = [k for k in warn_keywords if k.lower() in self.text.lower()]
-        if found:
-            ctx_parts: list[str] = []
-            for k in found[:4]:
-                m = _search(re.escape(k), self.text)
-                if m:
-                    ctx_parts.append(_window(self.text, m, 220))
-            val = " | ".join(dict.fromkeys(ctx_parts))
-            page = self._page_of(self.text.lower().find(found[0].lower()))
+        # Cari bagian peringatan/dampak/cara mengatasi dalam dokumen.
+        # Cari judul bagian "Dampak yang mungkin timbul", "Permasalahan yang
+        # mungkin timbul", atau "Cara Mengatasi" sebagai titik awal yang lebih
+        # akurat dari sekadar kata kunci "Peringatan" yang bisa muncul di
+        # bagian hukum.
+        warn_patterns = ["Dampak yang mungkin timbul",
+                         "Permasalahan yang mungkin timbul",
+                         "Cara Mengatasi",
+                         "Peringatan", "Sanksi", "Dampak", "Permasalahan"]
+        start_idx = -1
+        for pat in warn_patterns:
+            m = _search(re.escape(pat), self.text)
+            if m:
+                start_idx = m.start()
+                break
+        if start_idx >= 0:
+            # Ekstrak dari titik awal hingga cukup luas untuk mencakup
+            # seluruh bagian peringatan, dampak, dan cara mengatasi.
+            end = min(len(self.text), start_idx + 3000)
+            val = re.sub(r"\s+", " ", self.text[start_idx:end]).strip()
+            page = self._page_of(start_idx)
             return SOPField(val, self.source_file, page, 0.75, "FOUND")
         return SOPField("UNKNOWN", self.source_file, None, 0.0, "UNKNOWN")
 

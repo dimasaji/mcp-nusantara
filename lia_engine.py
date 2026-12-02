@@ -518,6 +518,14 @@ _FIELD_RULES = [
                     "terbit pada", "berlaku"]),
     ("service_field", ["bidang", "unit", "subbagian"]),
     ("citation_page", ["halaman", "page"]),
+    # Kondisi / pengecualian / pemecahan masalah (dari bagian Peringatan,
+    # Dampak, Cara Mengatasi dokumen SOP). Harus diletakkan sebelum prosedur
+    # dan waktu_penyelesaian agar kata kunci kondisional ("jika", "saat",
+    # "tidak tersedia", "cara mengatasi") tidak kecapture oleh kategori umum.
+    ("warnings", ["peringatan", "sanksi", "bahaya", "dampak", "masalah",
+                  "blanko", "jika", "saat", "tidak tersedia", "tidak mengerti",
+                  "kesulitan", "penanganan", "cara mengatasi", "kondisi",
+                  "pengecualian", "tepat waktu"]),
     ("persyaratan", ["syarat", "persyaratan", "berkas", "dokumen",
                       "dokumen yang dibutuhkan", "ketentuan", "formulir",
                       "form", "kartu keluarga",
@@ -538,7 +546,6 @@ _FIELD_RULES = [
     ("dasar_hukum", ["dasar hukum", "peraturan", "undang-undang", "perppu", "perda",
                      "perpres", "hukum", "peraturan pemerintah"]),
     ("equipment", ["peralatan", "alat", "printer", "komputer"]),
-    ("warnings", ["peringatan", "sanksi", "bahaya", "dampak", "masalah", "blanko"]),
 ]
 
 
@@ -1487,12 +1494,26 @@ class LiaEngine:
                     "related_sop": "SOP terkait",
                 }[chosen_field]
                 lines = [f"{label} (berdasarkan dokumen sumber):"]
-                lines.append("- " + _field_text(sop.get(chosen_field)))
+                field_text = _field_text(sop.get(chosen_field))
+                # Kondisi/pengecualian jawaban bisa tersebar di beberapa field SOP
+                # (persyaratan, equipment, waktu_penyelesaian, prosedur, warnings).
+                # Kumpulkan teks dari semua field relevan agar jawaban lengkap.
+                if chosen_field == "warnings":
+                    all_parts = [field_text]
+                    for fn in ["persyaratan", "equipment", "waktu_penyelesaian",
+                               "prosedur", "dasar_hukum"]:
+                        fv = _field_text(sop.get(fn))
+                        if fv:
+                            all_parts.append(fv)
+                    combined = " | ".join(dict.fromkeys(all_parts))
+                    # Hapus karakter pipe dari OCR tabel agar kata yang
+                    # terpecah tidak hilang saat pencarian kata kunci.
+                    field_text = combined.replace("|", " ")
+                lines.append("- " + field_text)
                 answer = "\n".join(lines)
                 mode = "faktual_struktur"
                 routing_path = "fast_path"
                 routing_reason = f"field_{chosen_field}_tersedia_dalam_sop"
-            elif evidence and self.llm_functional and _ollama_cb.can_call():
                 # DEEP PATH — knowledge-grounded LLM reasoning, hanya jika model
                 # benar-benar fungsional dan circuit breaker tertutup.
                 try:

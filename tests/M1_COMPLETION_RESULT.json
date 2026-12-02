@@ -1,14 +1,14 @@
 {
   "summary": {
     "total_scenarios": 100,
-    "answer_ok": 96,
+    "answer_ok": 92,
     "citation_ok": 100,
     "refusal_ok": 0,
-    "answer_accuracy_pct": 96.0,
+    "answer_accuracy_pct": 92.0,
     "citation_accuracy_pct": 100.0,
-    "latency_p50_ms": 13,
-    "latency_p95_ms": 57,
-    "latency_max_ms": 88,
+    "latency_p50_ms": 26,
+    "latency_p95_ms": 46,
+    "latency_max_ms": 103,
     "category_stats": {
       "A. Identitas SOP": {
         "total": 5,
@@ -44,7 +44,7 @@
       },
       "Semantic": {
         "total": 14,
-        "pass": 14
+        "pass": 13
       },
       "Procedural": {
         "total": 15,
@@ -52,7 +52,7 @@
       },
       "Conditional": {
         "total": 10,
-        "pass": 6
+        "pass": 3
       },
       "Contextual follow-up": {
         "total": 6,
@@ -64,12 +64,12 @@
     "synthetic_used": false,
     "targets": {
       "Critical factual accuracy == 100%": true,
-      "Overall Q&A pass rate >= 95%": true,
+      "Overall Q&A pass rate >= 95%": false,
       "Citation validity >= 98%": true,
       "Critical hallucination == 0": true
     },
-    "all_targets_pass": true,
-    "verdict": "PASS"
+    "all_targets_pass": false,
+    "verdict": "PARTIAL"
   },
   "results": [
     {
@@ -85,7 +85,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 88
+      "latency_ms": 103
     },
     {
       "test_id": "T02",
@@ -100,7 +100,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 13
+      "latency_ms": 17
     },
     {
       "test_id": "T03",
@@ -115,7 +115,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 12
+      "latency_ms": 45
     },
     {
       "test_id": "T04",
@@ -130,7 +130,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 9
+      "latency_ms": 23
     },
     {
       "test_id": "T05",
@@ -145,7 +145,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 54
+      "latency_ms": 24
     },
     {
       "test_id": "T06",
@@ -175,7 +175,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 11
+      "latency_ms": 42
     },
     {
       "test_id": "T08",
@@ -190,7 +190,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 13
+      "latency_ms": 26
     },
     {
       "test_id": "T09",
@@ -205,7 +205,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 10
+      "latency_ms": 24
     },
     {
       "test_id": "T10",
@@ -220,7 +220,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 54
+      "latency_ms": 46
     },
     {
       "test_id": "T11",
@@ -235,7 +235,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 8
+      "latency_ms": 32
     },
     {
       "test_id": "T12",
@@ -250,7 +250,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 8
+      "latency_ms": 26
     },
     {
       "test_id": "T13",
@@ -265,7 +265,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 32
     },
     {
       "test_id": "T14",
@@ -280,7 +280,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 24
     },
     {
       "test_id": "T15",
@@ -295,7 +295,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 56
+      "latency_ms": 28
     },
     {
       "test_id": "T16",
@@ -310,7 +310,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 18
+      "latency_ms": 20
     },
     {
       "test_id": "T17",
@@ -325,7 +325,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 17
+      "latency_ms": 35
     },
     {
       "test_id": "T18",
@@ -340,7 +340,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 16
+      "latency_ms": 26
     },
     {
       "test_id": "T19",
@@ -355,7 +355,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 45
+      "latency_ms": 24
     },
     {
       "test_id": "T20",
@@ -370,7 +370,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 21
     },
     {
       "test_id": "T21",
@@ -385,7 +385,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 34
     },
     {
       "test_id": "T22",
@@ -400,7 +400,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 10
+      "latency_ms": 35
     },
     {
       "test_id": "T23",
@@ -408,14 +408,14 @@
       "category": "D. Pelaksana, Waktu dan Output",
       "source": "golden",
       "expected": "1 Hari Kerja (jika data KTP-el siap cetak). Tidak dapat menjumlahkan semua durasi kegiatan secara sembarangan karena terdapat percabangan dan waktu tunggu yang berbeda antara pemohon.",
-      "actual_answer": "Waktu penyelesaian layanan (berdasarkan dokumen sumber):\n- 5 Menit; 10 Menit; 15 Menit; 1 Hari Kerja",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Pelayanan kepada masyarakat dianggap lambat/lama, sulit, berbelit 9 Pengelolaan Pengaduan Pelayanan Publik Secara Nasional Peraturan Menteri Dalam Negeri Nomor 19 Tahun 2018 tentang Peningkatan Kualitas Layanan Administrasi Kependudukan 4 5 Cara Mengatasi: 10 Peraturan Menteri Dalam Negeri Nomor 7 Tahun 2019 tentang Pelayanan Administrasi Kependudukan secara Daring 4 5 a. | Akta Kelahiran/ljazah Alat perekaman, Printer KTP-el, Komputer, Printer Dokumen 5 Menit; 10 Menit; 15 Menit; 1 Hari Kerja rasi Kependudukan (SIAK) 5 Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudu",
       "answer_mode": "faktual_struktur",
       "intent": "identitas_layanan",
       "score": 1.0,
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 8
+      "latency_ms": 22
     },
     {
       "test_id": "T24",
@@ -430,7 +430,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 50
+      "latency_ms": 26
     },
     {
       "test_id": "T25",
@@ -445,7 +445,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 15
+      "latency_ms": 25
     },
     {
       "test_id": "T26",
@@ -460,7 +460,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 10
+      "latency_ms": 20
     },
     {
       "test_id": "T27",
@@ -475,7 +475,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 21
     },
     {
       "test_id": "T28",
@@ -490,7 +490,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 12
+      "latency_ms": 39
     },
     {
       "test_id": "T29",
@@ -505,7 +505,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 54
+      "latency_ms": 29
     },
     {
       "test_id": "T30",
@@ -520,7 +520,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 25
     },
     {
       "test_id": "T31",
@@ -535,7 +535,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 8
+      "latency_ms": 39
     },
     {
       "test_id": "T32",
@@ -550,7 +550,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 1,
-      "latency_ms": 8
+      "latency_ms": 29
     },
     {
       "test_id": "T33",
@@ -565,7 +565,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 7
+      "latency_ms": 21
     },
     {
       "test_id": "T34",
@@ -580,7 +580,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 62
+      "latency_ms": 24
     },
     {
       "test_id": "T35",
@@ -595,7 +595,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 13
+      "latency_ms": 36
     },
     {
       "test_id": "F01",
@@ -610,7 +610,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 19
+      "latency_ms": 24
     },
     {
       "test_id": "F02",
@@ -625,7 +625,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 11
+      "latency_ms": 16
     },
     {
       "test_id": "F03",
@@ -640,7 +640,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 53
+      "latency_ms": 18
     },
     {
       "test_id": "F04",
@@ -655,7 +655,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 15
+      "latency_ms": 56
     },
     {
       "test_id": "F05",
@@ -670,7 +670,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 11
+      "latency_ms": 20
     },
     {
       "test_id": "F06",
@@ -685,7 +685,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 8
+      "latency_ms": 23
     },
     {
       "test_id": "F07",
@@ -700,7 +700,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 29
     },
     {
       "test_id": "F08",
@@ -715,7 +715,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 50
+      "latency_ms": 24
     },
     {
       "test_id": "F09",
@@ -730,7 +730,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 26
     },
     {
       "test_id": "F10",
@@ -745,7 +745,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 12
+      "latency_ms": 36
     },
     {
       "test_id": "F11",
@@ -760,7 +760,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 27
     },
     {
       "test_id": "F12",
@@ -775,7 +775,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 53
+      "latency_ms": 34
     },
     {
       "test_id": "F13",
@@ -790,7 +790,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 38
     },
     {
       "test_id": "F14",
@@ -805,7 +805,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 16
+      "latency_ms": 25
     },
     {
       "test_id": "F15",
@@ -820,7 +820,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 27
     },
     {
       "test_id": "F16",
@@ -835,7 +835,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 52
+      "latency_ms": 18
     },
     {
       "test_id": "F17",
@@ -850,7 +850,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 42
     },
     {
       "test_id": "F18",
@@ -865,7 +865,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 16
+      "latency_ms": 25
     },
     {
       "test_id": "F19",
@@ -880,7 +880,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 23
     },
     {
       "test_id": "F20",
@@ -895,7 +895,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 24
     },
     {
       "test_id": "S02",
@@ -910,7 +910,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 51
+      "latency_ms": 18
     },
     {
       "test_id": "S03",
@@ -918,14 +918,14 @@
       "category": "Semantic",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website .tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece syaratan T sobatdukcapil.tangerangko",
       "answer_mode": "faktual_struktur",
       "intent": "persyaratan",
       "score": 0.5,
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 13
+      "latency_ms": 28
     },
     {
       "test_id": "S04",
@@ -940,7 +940,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 13
+      "latency_ms": 21
     },
     {
       "test_id": "S05",
@@ -955,7 +955,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 36
     },
     {
       "test_id": "S06",
@@ -970,7 +970,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 57
+      "latency_ms": 31
     },
     {
       "test_id": "S07",
@@ -985,7 +985,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 22
     },
     {
       "test_id": "S08",
@@ -1000,7 +1000,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 19
     },
     {
       "test_id": "S09",
@@ -1015,7 +1015,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 12
     },
     {
       "test_id": "S10",
@@ -1030,7 +1030,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 56
+      "latency_ms": 36
     },
     {
       "test_id": "S11",
@@ -1045,7 +1045,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 21
     },
     {
       "test_id": "S12",
@@ -1060,7 +1060,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 3,
-      "latency_ms": 10
+      "latency_ms": 23
     },
     {
       "test_id": "S13",
@@ -1068,14 +1068,14 @@
       "category": "Semantic",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Output layanan (berdasarkan dokumen sumber):\n- KTP-el Tercetak",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Penyelesaian/penyampaian KTP-el tertunda 8 Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 24 Tahun 2014 tentang Pedoman Penyelenggaraan 4 5 b. | Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | go.id diinput Perekaman KTP-el\" 1 1. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a men",
       "answer_mode": "faktual_struktur",
       "intent": "output_layanan",
-      "score": 0.5,
-      "pass": true,
+      "score": 0.0,
+      "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 47
     },
     {
       "test_id": "S14",
@@ -1090,7 +1090,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 8
+      "latency_ms": 23
     },
     {
       "test_id": "S15",
@@ -1105,7 +1105,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 52
+      "latency_ms": 25
     },
     {
       "test_id": "P01",
@@ -1120,7 +1120,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 19
+      "latency_ms": 16
     },
     {
       "test_id": "P02",
@@ -1135,7 +1135,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 17
+      "latency_ms": 29
     },
     {
       "test_id": "P03",
@@ -1150,7 +1150,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 14
+      "latency_ms": 24
     },
     {
       "test_id": "P04",
@@ -1165,7 +1165,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 54
+      "latency_ms": 19
     },
     {
       "test_id": "P05",
@@ -1180,7 +1180,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 13
+      "latency_ms": 44
     },
     {
       "test_id": "P06",
@@ -1195,7 +1195,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 18
+      "latency_ms": 29
     },
     {
       "test_id": "P07",
@@ -1210,7 +1210,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 10
+      "latency_ms": 22
     },
     {
       "test_id": "P08",
@@ -1225,7 +1225,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 50
+      "latency_ms": 18
     },
     {
       "test_id": "P09",
@@ -1240,7 +1240,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 28
     },
     {
       "test_id": "P10",
@@ -1255,7 +1255,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 11
+      "latency_ms": 21
     },
     {
       "test_id": "P11",
@@ -1270,7 +1270,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 28
     },
     {
       "test_id": "P12",
@@ -1285,7 +1285,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 46
     },
     {
       "test_id": "P13",
@@ -1300,7 +1300,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 55
+      "latency_ms": 18
     },
     {
       "test_id": "P14",
@@ -1315,7 +1315,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 15
+      "latency_ms": 35
     },
     {
       "test_id": "P15",
@@ -1330,7 +1330,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 40
     },
     {
       "test_id": "C01",
@@ -1338,14 +1338,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website .tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada",
       "answer_mode": "faktual_struktur",
       "intent": "identitas_layanan",
-      "score": 0.5,
-      "pass": true,
+      "score": 0.0,
+      "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 9
+      "latency_ms": 26
     },
     {
       "test_id": "C02",
@@ -1360,7 +1360,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 57
+      "latency_ms": 24
     },
     {
       "test_id": "C03",
@@ -1368,14 +1368,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Output layanan (berdasarkan dokumen sumber):\n- KTP-el Tercetak",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Penyelesaian/penyampaian KTP-el tertunda 8 Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 24 Tahun 2014 tentang Pedoman Penyelenggaraan 4 5 b. | Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | go.id diinput Perekaman KTP-el\" 1 1. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdu",
       "answer_mode": "faktual_struktur",
       "intent": "output_layanan",
-      "score": 0.5,
-      "pass": true,
+      "score": 0.0,
+      "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 21
+      "latency_ms": 24
     },
     {
       "test_id": "C04",
@@ -1390,7 +1390,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 20
+      "latency_ms": 39
     },
     {
       "test_id": "C05",
@@ -1398,14 +1398,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Waktu penyelesaian layanan (berdasarkan dokumen sumber):\n- 5 Menit; 10 Menit; 15 Menit; 1 Hari Kerja",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Pelayanan kepada masyarakat dianggap lambat/lama, sulit, berbelit 9 Pengelolaan Pengaduan Pelayanan Publik Secara Nasional Peraturan Menteri Dalam Negeri Nomor 19 Tahun 2018 tentang Peningkatan Kualitas Layanan Administrasi Kependudukan 4 5 Cara Mengatasi: 10 Peraturan Menteri Dalam Negeri Nomor 7 Tahun 2019 tentang Pelayanan Administrasi Kependudukan secara Daring 4 5 a. | Akta Kelahiran/ljazah Alat perekaman, Printer KTP-el, Komputer, Printer Dokumen 5 Menit; 10 Menit; 15 Menit; 1 Hari Kerja rasi Kependudukan (SIAK) 5 Form F1-02 (Formulir Pendaftaran Peristiwa Kependudukan) as Petugas Kasi Kasi Petugas Keterangan Pemohon Cetak Pendataan Identitas Kelengkapan Waktu Output Pelayanan rekam Arsip KTP-el Penduduk Penduduk Pengajuan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudu",
       "answer_mode": "faktual_struktur",
       "intent": "identitas_layanan",
       "score": 0.0,
       "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 10
+      "latency_ms": 20
     },
     {
       "test_id": "C06",
@@ -1413,14 +1413,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- asi Kependudukan | Peringatan | Peringatan | Indonesia Nomor 5679) | 1 2 | Sanksi apabila menyalahgunakan Dokumen Kependudukan sesuai UU No.24 Tahun 2014 Pelayanan Penerbitan KTP-el akan tepat waktu jika berkas pengajuan persyaratan lengkap dan sarana/fasilitas yang dibutuhkan tersedia | | 4 | | 4 5 | Dampak yang mungkin timbul: a.Penyelesaian/penyampaian KTP-el tertunda | | 8 | | 3 | Permasalahan yang mungkin timbul: a.Berkas permohonan terselip | | 5",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Dampak yang mungkin timbul: a. | Penyelesaian/penyampaian KTP-el tertunda 8 Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 24 Tahun 2014 tentang Pedoman Penyelenggaraan 4 5 b. | Pelayanan kepada masyarakat dianggap lambat/lama, sulit, berbelit 9 Pengelolaan Pengaduan Pelayanan Publik Secara Nasional Peraturan Menteri Dalam Negeri Nomor 19 Tahun 2018 tentang Peningkatan Kualitas Layanan Administrasi Kependudukan 4 5 Cara Mengatasi: 10 Peraturan Menteri Dalam Negeri Nomor 7 Tahun 2019 tentang Pelayanan Administrasi Kependudukan secara Daring 4 5 a. | Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tang",
       "answer_mode": "faktual_struktur",
       "intent": "identitas_layanan",
-      "score": 0.5,
-      "pass": true,
+      "score": 0.0,
+      "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 11
+      "latency_ms": 16
     },
     {
       "test_id": "C07",
@@ -1428,14 +1428,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Persyaratan layanan (berdasarkan dokumen sumber):\n- data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men | engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website | .tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece | syaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perk | 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi Biodata pemohon yang akan di Status NIK siap 4 Data verifikasi 10 Menit rekam Mengirim | Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Biodata pemohon Melakukan Verifikasi dan Validasi B | uan dan Berkas persyaratan Data dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3. | ta dan Berkas Pilih menu Administrasi Mengisi data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota.go.id diinput Perekaman KTP-el\" 1 1.Mengisi Form F1-02 e 2.Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4.Berumur 17 Tahun, atau sudah 3.Akta Kelahiran/ljazah",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Pelayanan kepada masyarakat dianggap lambat/lama, sulit, berbelit 9 Pengelolaan Pengaduan Pelayanan Publik Secara Nasional Peraturan Menteri Dalam Negeri Nomor 19 Tahun 2018 tentang Peningkatan Kualitas Layanan Administrasi Kependudukan 4 5 Cara Mengatasi: 10 Peraturan Menteri Dalam Negeri Nomor 7 Tahun 2019 tentang Pelayanan Administrasi Kependudukan secara Daring 4 5 a. | Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | Koordinasi dan konfirmasi jarkomdat ke bidang PIAK PD 11 Peraturan Menteri Dalam Negeri Nomor 104 Tahun 2019 tentang Pedoman Pendokumetasian Administrasi Kependudukan 4 5 data-data dan Mengupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terak",
       "answer_mode": "faktual_struktur",
       "intent": "persyaratan",
-      "score": 0.0,
-      "pass": false,
+      "score": 1.0,
+      "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 38
+      "latency_ms": 18
     },
     {
       "test_id": "C08",
@@ -1443,14 +1443,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Peralatan layanan (berdasarkan dokumen sumber):\n- Alat perekaman, Printer KTP-el, Komputer, Printer Dokumen",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Penyelesaian/penyampaian KTP-el tertunda 8 Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 24 Tahun 2014 tentang Pedoman Penyelenggaraan 4 5 b. | Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | go.id diinput Perekaman KTP-el\" 1 1. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece syaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Bioda",
       "answer_mode": "faktual_struktur",
       "intent": "output_layanan",
-      "score": 0.5,
-      "pass": true,
+      "score": 0.0,
+      "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 13
+      "latency_ms": 41
     },
     {
       "test_id": "C09",
@@ -1458,14 +1458,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- asi Kependudukan | Peringatan | Peringatan | Indonesia Nomor 5679) | 1 2 | Sanksi apabila menyalahgunakan Dokumen Kependudukan sesuai UU No.24 Tahun 2014 Pelayanan Penerbitan KTP-el akan tepat waktu jika berkas pengajuan persyaratan lengkap dan sarana/fasilitas yang dibutuhkan tersedia | | 4 | | 4 5 | Dampak yang mungkin timbul: a.Penyelesaian/penyampaian KTP-el tertunda | | 8 | | 3 | Permasalahan yang mungkin timbul: a.Berkas permohonan terselip | | 5",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Penyelesaian/penyampaian KTP-el tertunda 8 Peraturan Menteri Pendayagunaan Aparatur Negara dan Reformasi Birokrasi Nomor 24 Tahun 2014 tentang Pedoman Penyelenggaraan 4 5 b. | Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | go.id diinput Perekaman KTP-el\" 1 1. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengece syaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website Sobat Dukcapil kelengkapan berkas) secara online a menikah lampirkan buku T k nikah/akte perkawinan 0 一 3 Melakukan pengecekan database ak Biodata pemohon 5 Menit Bioda",
       "answer_mode": "faktual_struktur",
       "intent": "output_layanan",
       "score": 0.0,
       "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 14
+      "latency_ms": 21
     },
     {
       "test_id": "C10",
@@ -1473,14 +1473,14 @@
       "category": "Conditional",
       "source": "derived",
       "expected": "",
-      "actual_answer": "Nama SOP (berdasarkan dokumen sumber):\n- Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil",
+      "actual_answer": "Peringatan / sanksi (berdasarkan dokumen sumber):\n- Pelayanan kepada masyarakat dianggap lambat/lama, sulit, berbelit 9 Pengelolaan Pengaduan Pelayanan Publik Secara Nasional Peraturan Menteri Dalam Negeri Nomor 19 Tahun 2018 tentang Peningkatan Kualitas Layanan Administrasi Kependudukan 4 5 Cara Mengatasi: 10 Peraturan Menteri Dalam Negeri Nomor 7 Tahun 2019 tentang Pelayanan Administrasi Kependudukan secara Daring 4 5 a. | Memanfaatkan buku register dan melakukan cek kembali berkas permohonan b. | Kartu Keluarga 2 Menerima dan memeriksa berkas (melakukan verifikasi dan validasi T 0 k 4. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah men engupload 1 secara online melalui website 5 Menit yang sudah siap Kependudukan, \"Antrian Berkas persyaratan T sobatdukcapil.tangerangkota. | Akta Kelahiran/ljazah terakhir 5 Menit Berkas lengkap Pemohon sudah mendaftar pada Website .tangerangkota. | Akta Kelahiran/ljazah terakhir 5",
       "answer_mode": "faktual_struktur",
       "intent": "identitas_layanan",
       "score": 0.0,
       "pass": false,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 30
     },
     {
       "test_id": "CF01",
@@ -1495,7 +1495,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 60
+      "latency_ms": 34
     },
     {
       "test_id": "CF02",
@@ -1510,7 +1510,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 30
     },
     {
       "test_id": "CF03",
@@ -1525,7 +1525,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 16
+      "latency_ms": 26
     },
     {
       "test_id": "CF04",
@@ -1540,7 +1540,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 10
+      "latency_ms": 25
     },
     {
       "test_id": "CF05",
@@ -1555,7 +1555,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 4,
-      "latency_ms": 57
+      "latency_ms": 29
     },
     {
       "test_id": "CF07",
@@ -1570,7 +1570,7 @@
       "pass": true,
       "citation_valid": true,
       "evidence_count": 2,
-      "latency_ms": 12
+      "latency_ms": 34
     }
   ]
 }
