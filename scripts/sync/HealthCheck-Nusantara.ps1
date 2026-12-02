@@ -53,6 +53,28 @@ if (-not $FrontendUrl) { $FrontendUrl = "http://127.0.0.1:$frontendPort" }
 if (-not $OllamaUrl) { $OllamaUrl = "http://127.0.0.1:$ollamaPort/api/tags" }
 
 Write-Log "Health check menggunakan port: Backend=$backendPort, Frontend=$frontendPort, Ollama=$ollamaPort"
+
+# Deteksi port backend yang aktual dari netstat (Python mungkin di port lain dari konfigurasi)
+function Detect-BackendPort {
+    $candidatePorts = @($backendPort, 8001, 8021, 8000, 8765)
+    foreach ($port in $candidatePorts) {
+        $output = netstat -ano 2>$null | Select-String -Pattern ":$port\s" | Select-String -Pattern "LISTENING"
+        if ($output) {
+            $proc = $output | ForEach-Object { if ($_ -match "\s(\d+)$") { Get-Process -Id $matches[1] -ErrorAction SilentlyContinue } } | Where-Object { $_.ProcessName -eq "python" } | Select-Object -First 1
+            if ($proc) {
+                Write-Log "Backend terdeteksi di port $port (PID $($proc.Id))"
+                return $port
+            }
+        }
+    }
+    Write-Log "Backend Python tidak terdeteksi di port manapun, menggunakan konfigurasi: $backendPort"
+    return $backendPort
+}
+
+$actualBackendPort = Detect-BackendPort
+if (-not $BackendUrl) { $BackendUrl = "http://127.0.0.1:$actualBackendPort/health" }
+$readyUrl = $BackendUrl -replace "/health$", "/v1/health/ready"
+
 $script:Report = @{
     timestamp = $script:StartTime.ToString("o")
     phase = 3
