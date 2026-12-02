@@ -56,7 +56,7 @@ def backend_health():
 
 def call_chat(question, session_id=None, model="llama3.2:1b"):
     if session_id is None:
-        session_id = f"bench-{uuid.uuid4().hex[:8]}"
+        session_id = f"web-{uuid.uuid4()}"
     payload = {
         "session_id": session_id,
         "user_input": question,
