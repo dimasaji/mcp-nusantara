@@ -59,7 +59,7 @@ def call_chat(question, session_id=None, model="llama3.2:1b"):
         session_id = f"web-{uuid.uuid4()}"
     payload = {
         "session_id": session_id,
-        "user_input": question,
+        "input": question,
         "model": model,
     }
     body = json.dumps(payload).encode("utf-8")
@@ -436,7 +436,7 @@ def main():
         print("Running Golden 100 test (100 scenarios)...")
         results = run_scenarios(test_set)
         generate_report(results)
-    elif args.Category:
+    elif args.category:
         test_set = [s for s in scenarios if s["category"] == args.Category]
         print(f"Running category test: {args.Category} ({len(test_set)} scenarios)...")
         results = run_scenarios(test_set)
