@@ -107,6 +107,19 @@ function Test-HttpEndpoint {
     }
 }
 
+function Test-HttpEndpointWithRetry {
+    param([string]$Url, [int]$TimeoutMs = 5000, [int]$MaxRetries = 3, [int]$DelaySeconds = 2)
+    $attempt = 0
+    while ($attempt -lt $MaxRetries) {
+        $attempt++
+        $result = Test-HttpEndpoint -Url $Url -TimeoutMs $TimeoutMs
+        if ($result.ok) { return $result }
+        Write-Log "  Retry $attempt/$MaxRetries untuk $Url : $($result.error)" -Level WARN
+        if ($attempt -lt $MaxRetries) { Start-Sleep -Seconds $DelaySeconds }
+    }
+    return $result
+}
+
 function Add-Component {
     param([string]$Name, [bool]$Ok, [string]$Detail = "", [string]$Error = "")
     $script:Report.components += @{
@@ -125,7 +138,7 @@ try {
 
     # 1. Backend health endpoint
     Write-Log "Memeriksa backend health: $BackendUrl"
-    $result = Test-HttpEndpoint -Url $BackendUrl
+    $result = Test-HttpEndpointWithRetry -Url $BackendUrl
     $err1 = if (-not $result.ok) { $result.error } else { $null }
     Add-Component -Name "Backend Health" -Ok $result.ok -Detail $result.status -Error $err1
     if (-not $result.ok) { $allOk = $false }
@@ -133,14 +146,14 @@ try {
     # 2. Backend ready endpoint
     $readyUrl = $BackendUrl -replace "/health$", "/v1/health/ready"
     Write-Log "Memeriksa backend readiness: $readyUrl"
-    $result = Test-HttpEndpoint -Url $readyUrl
+    $result = Test-HttpEndpointWithRetry -Url $readyUrl
     $err2 = if (-not $result.ok) { $result.error } else { $null }
     Add-Component -Name "Backend Ready" -Ok $result.ok -Detail $result.status -Error $err2
     if (-not $result.ok) { $allOk = $false }
 
     # 3. Frontend HTTP response
     Write-Log "Memeriksa frontend: $FrontendUrl"
-    $result = Test-HttpEndpoint -Url $FrontendUrl -TimeoutMs 3000
+    $result = Test-HttpEndpointWithRetry -Url $FrontendUrl -TimeoutMs 3000
     $err3 = if (-not $result.ok) { $result.error } else { $null }
     Add-Component -Name "Frontend HTTP" -Ok $result.ok -Detail $result.status -Error $err3
     if (-not $result.ok) { $allOk = $false }
