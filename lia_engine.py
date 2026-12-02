@@ -239,7 +239,7 @@ class KnowledgeStore:
         try:
             rows = conn.execute(
                 """
-                SELECT c.chunk_id, c.document_id, c.text, c.page_no,
+                SELECT c.chunk_id, c.document_id, c.text, c.chunk_index AS page_no,
                        d.title, d.source_file, d.service, d.content_type,
                        d.source_status, d.authority, d.verified
                 FROM chunks c JOIN documents d ON d.document_id = c.document_id
