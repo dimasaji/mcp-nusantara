@@ -48,7 +48,7 @@ $ErrorActionPreference = "Continue"
 
 # Resolve paths
 if (-not $PSScriptRoot) { $PSScriptRoot = (Get-Location).Path }
-$script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+$script:RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $script:Runner = Join-Path $script:RepoRoot "scripts\sync\benchmark\run_master_benchmark.py"
 $script:Python = Get-Command python -ErrorAction SilentlyContinue
 
