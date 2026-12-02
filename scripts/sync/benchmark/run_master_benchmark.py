@@ -61,7 +61,6 @@ def call_chat(question, session_id=None, model="llama3.2:1b"):
         "session_id": session_id,
         "user_input": question,
         "model": model,
-        "stream": False,
     }
     body = json.dumps(payload).encode("utf-8")
     req = Request(CHAT_URL, data=body, headers={"Content-Type": "application/json"}, method="POST")
