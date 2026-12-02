@@ -9,9 +9,9 @@
 .PARAMETER RepoRoot
     Root direktori repository.
 .PARAMETER BackendUrl
-    URL backend health (default: http://127.0.0.1:8765/health).
+    URL backend health (default: http://127.0.0.1:8000/health).
 .PARAMETER FrontendUrl
-    URL frontend (default: http://127.0.0.1:5173).
+    URL frontend (default: http://127.0.0.1:5180).
 .PARAMETER OllamaUrl
     URL Ollama (default: http://127.0.0.1:11434/api/tags).
 .EXAMPLE
@@ -46,8 +46,8 @@ function Write-Log {
 
 # Baca port dari config/local-services.json (tidak hardcoded)
 $configFile = Join-Path $script:RepoRoot "config\local-services.json"
-$backendPort = 8765
-$frontendPort = 5173
+$backendPort = 8000
+$frontendPort = 5180
 $ollamaPort = 11434
 if (Test-Path -LiteralPath $configFile) {
     $config = Get-Content -LiteralPath $configFile -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json -ErrorAction SilentlyContinue
@@ -64,7 +64,7 @@ Write-Log "Health check menggunakan port: Backend=$backendPort, Frontend=$fronte
 
 # Deteksi port backend yang aktual dari netstat (Python mungkin di port lain dari konfigurasi)
 function Detect-BackendPort {
-    $candidatePorts = @(8021, 8001, 8000, 8765)
+    $candidatePorts = @(8000, 8021, 8001, 8765)
     foreach ($port in $candidatePorts) {
         $output = netstat -ano 2>$null | Select-String -Pattern ":$port\s" | Select-String -Pattern "LISTENING"
         if ($output) {
@@ -212,13 +212,13 @@ try {
 
     # 10. API compatibility (backend port)
     $envFile = Join-Path $script:RepoRoot ".env"
-    $portFromEnv = 8765
+    $portFromEnv = 8000
     if (Test-Path -LiteralPath $envFile) {
         foreach ($line in Get-Content -LiteralPath $envFile) {
             if ($line -match "^PORT=(\d+)") { $portFromEnv = [int]$matches[1] }
         }
     }
-    $portOk = $portFromEnv -eq 8765
+    $portOk = $portFromEnv -eq 8000
     $err12 = if (-not $portOk) { "Port tidak konsisten" } else { $null }
     Add-Component -Name "API Port Consistency" -Ok $portOk -Detail "Port dari .env: $portFromEnv" -Error $err12
 

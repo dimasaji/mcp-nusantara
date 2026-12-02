@@ -3,7 +3,7 @@
 """
 Nusantara V1 Master Benchmark Runner
 Kompatibel Windows dan Linux. Tidak menggunakan mock response.
-Endpoints: Backend Nusantara (http://127.0.0.1:8021/v1/chat dan /v1/health)
+Endpoints: Backend Nusantara (http://127.0.0.1:8000/v1/chat dan /v1/health)
 """
 import argparse
 import json
@@ -28,7 +28,7 @@ REPORT_PATH = RESULTS_DIR / "master_benchmark_report.md"
 FAILURES_PATH = RESULTS_DIR / "master_benchmark_failures.json"
 DATASET_VERSION_PATH = RESULTS_DIR / "dataset_version.json"
 
-API_BASE = "http://127.0.0.1:8021"
+API_BASE = "http://127.0.0.1:8000"
 CHAT_URL = f"{API_BASE}/v1/chat"
 HEALTH_URL = f"{API_BASE}/v1/health"
 
