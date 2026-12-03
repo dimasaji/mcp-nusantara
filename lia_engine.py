@@ -1283,6 +1283,81 @@ def clear_context(session_id: str):
     return {"status": "cleared", "session_id": session_id}
 
 
+
+    def process(self, query: str, session_id: str = "default") -> dict[str, Any]:
+        started = time.perf_counter()
+
+        # WP-01 Intent
+        intent = self.intent.classify(query)
+
+        # WP-04 Context
+        ctx = self.context.get(session_id)
+        self.context.add_message(session_id, "user", query)
+
+        # Follow-up inherits active SOP/service when applicable.
+        service = intent.get("service")
+        if not service and ctx.get("active_service"):
+            service = ctx["active_service"]
+
+        # WP-02 Knowledge retrieval (structured SOP)
+        evidence = self.knowledge.search(query, top_k=RAG_TOP_K)
+
+        # WP-03 Router
+        use_llm = self._should_use_llm(intent, evidence)
+
+        if use_llm and evidence:
+            answer = self._llm_answer(query, evidence, session_id)
+            mode = "sintesis_llm_lokal"
+        elif evidence:
+            answer = self._structured_answer(query, intent, evidence)
+            mode = "faktual_struktur"
+        else:
+            answer = ("Maaf, saya belum menemukan informasi yang cukup dalam basis "
+                      "pengetahuan untuk menjawab pertanyaan ini.")
+            mode = "tidak_diketahui"
+
+        # WP-06 Verifier
+        verification = self.verifier.verify(answer, evidence, intent)
+
+        # Update context (WP-04)
+        sop_ctx = self._build_sop_context(evidence)
+        self.context.set(
+            session_id,
+            active_sop=sop_ctx["active_sop"],
+            active_service=sop_ctx["active_service"],
+            last_intent=intent["intent"],
+        )
+        self.context.add_message(session_id, "assistant", answer)
+
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+
+        result: dict[str, Any] = {
+            "status": "ok",
+            "answer": answer,
+            "answer_mode": mode,
+            "session_id": session_id,
+            "intent": intent,
+            "context": sop_ctx,
+            "knowledge": {
+                "count": len(evidence),
+                "items": evidence,
+            },
+            "verification": verification,
+            "processing_status": "completed",
+            "latency_ms": elapsed_ms,
+        }
+        if DEVELOPER_MODE:
+            result["_debug"] = {
+                "use_llm": use_llm,
+                "ollama_available": self.ollama.health(),
+                "evidence_min_score": EVIDENCE_MIN_SCORE,
+            }
+        # Circuit breaker success - reset failure count on successful response
+        global _circuit_breaker_failures, _circuit_breaker_opened_at
+        _circuit_breaker_failures = 0
+        _circuit_breaker_opened_at = None
+        return result
+
 if __name__ == "__main__":
     import uvicorn
     print("=" * 72)
