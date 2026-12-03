@@ -1,0 +1,80 @@
+{
+  "baseline_id": "NUS-V1-MASTER-QA-001-WP-00",
+  "generated_at": "2026-12-03T00:00:00+00:00",
+  "repository": "dimasaji/mcp-nusantara",
+  "product": "Nusantara – Smart ASN",
+  "contract_id": "NUS-V1-MASTER-QA-001",
+  "active_branch_vps": "codex/restructure-20261124",
+  "active_branch_frontend": "engineering/nusantara-v1-release-candidate",
+  "head_commit_vps": "ad082ba9",
+  "head_commit_frontend": "62f59d7",
+  "reference_commit": "3243075f",
+  "working_tree_clean_vps": false,
+  "uncommitted_changes_vps": [
+    "lia_engine.py",
+    "scripts/sync/benchmark/results/checkpoint.json",
+    "scripts/sync/benchmark/results/master_benchmark_report.md",
+    "scripts/sync/benchmark/results/master_benchmark_results.csv",
+    "scripts/sync/benchmark/results/master_benchmark_results.jsonl",
+    "scripts/sync/benchmark/results/master_benchmark_summary.json"
+  ],
+  "untracked_files_vps": [
+    "fix_benchmark.py",
+    "fix_lia.py",
+    "scripts/sync/benchmark/check_results.py",
+    "scripts/sync/benchmark/check_review.py"
+  ],
+  "knowledge": {
+    "target_sop_count": 42,
+    "sop_source_files_present": 42,
+    "sop_pdf_files_present": 40,
+    "sop_pdf_missing": ["PIAK_02.pdf", "PIAK_04.pdf"],
+    "knowledge_db_documents": 46,
+    "knowledge_db_chunks": 52,
+    "sop_coverage": "42/42 source files",
+    "all_documents_official_verified": true
+  },
+  "benchmark_historical": {
+    "master_scenarios": 210,
+    "pass": 208,
+    "review": 2,
+    "accuracy": "99.05%",
+    "note": "Baseline historis dari commit ad082ba9; bukan jaminan status terbaru"
+  },
+  "existing_modules": {
+    "lia_engine": "EXISTING (nusantara-vps/lia_engine.py) — LIA Core Engine, /v1/chat, /v1/health, /v1/knowledge/status",
+    "structured_sop": "EXISTING (structured_sop.py) — WP-02 Structured SOP Intelligence",
+    "structured_sop_parser": "EXISTING (scripts/structured_sop_parser.py) — parsing .md SOP ke StructuredSOP",
+    "knowledge_pipeline": "EXISTING (SQLite production_knowledge.db + ingestion)",
+    "frontend_chat": "EXISTING (nusantara-frontend/, React+Vite, port 5180)",
+    "intent_engine": "EXISTING (lia_engine.py IntentEngine) — WP-01",
+    "context_engine": "EXISTING (lia_engine.py ContextEngine) — WP-04",
+    "verifier": "EXISTING (lia_engine.py Verifier) — WP-06",
+    "ollama_engine": "EXISTING (lia_engine.py OllamaEngine) — WP-05"
+  },
+  "ports": {
+    "backend": 8000,
+    "frontend": 5180,
+    "ollama": 11434,
+    "loopback_only": true,
+    "public_endpoint": false
+  },
+  "protection": {
+    "core_engine_preserved": true,
+    "lia_engine_preserved": true,
+    "existing_api_contract_preserved": true,
+    "no_v2_build": true,
+    "no_full_architecture_replacement": true,
+    "no_hardcoded_answers": true
+  },
+  "blockers": [
+    "PIAK_02.pdf dan PIAK_04.pdf source file hilang (dapat mempengaruhi evidence hash/pdf_page untuk 2 SOP)",
+    "lia_engine.py memiliki modifikasi uncommitted pada branch aktif",
+    "Ollama model tidak terbukti tersedia di runtime VPS (fallback struktural diperlukan)",
+    "Master Q&A dataset baru (420 skenario) belum ada",
+    "Ground truth validator untuk 420 skenario belum ada",
+    "Semantic evaluator dengan hard failure gates belum ada"
+  ],
+  "status": "BASELINE_CAPTURED",
+  "next_phase": "WP-01 s.d. WP-06 (Dataset Foundation)"
+}

@@ -1,0 +1,38 @@
+{
+  "manifest_id": "NUS-V1-MASTER-QA-001-WP-25",
+  "generated_at": "2026-12-03T00:00:00+00:00",
+  "repository": "dimasaji/mcp-nusantara",
+  "branch_vps": "codex/restructure-20261124",
+  "commit_sha": "PENDING_COMMIT",
+  "rollback_point": "ad082ba9",
+  "pc_sync_status": "PENDING_PC_SYNC",
+  "pc_offline_note": "PC offline atau belum disinkronkan. VPS development dapat dilanjutkan tanpa menunggu PC online.",
+  "port_sync": {
+    "backend": 8000,
+    "frontend": 5180,
+    "ollama": 11434,
+    "loopback_only": true,
+    "catatan": "Port PC tetap dipertahankan, tidak ada perubahan port."
+  },
+  "files_diunggah_ke_github": [
+    "lia_engine.py (perbaikan bug: NameError lines, halaman 0, jawaban verbatim evidence)",
+    "master_qa_generator.py, ground_truth_validator.py, qa_dataset_validator.py",
+    "semantic_evaluator.py, relevance_scorer.py, answer_composer.py",
+    "answer_quality_gate.py, citation_validator.py, benchmark_runner.py, root_cause_classifier.py",
+    "scripts/evidence_extractor.py",
+    "qa_evidence_mapping.json, dataset_manifest.json",
+    "master_qa_dataset.jsonl + _development/_validation/_holdout + _validated.jsonl",
+    "MASTER_QA_RESULTS.jsonl/.csv, MASTER_QA_BENCHMARK_REPORT.md, MASTER_QA_FAILURE_ANALYSIS.md",
+    "MASTER_QA_COVERAGE.json, MASTER_QA_RELEASE_STATUS.json, MASTER_QA_ENGINEERING_REPORT.md",
+    "tests/test_*.py (6 suite)"
+  ],
+  "files_tidak_diunggah": [
+    ".env (rahasia, gitignored)",
+    "data/knowledge/production_knowledge.db (database sensitif, tetap lokal)",
+    "data/knowledge/source/*.pdf (file asli SOP, tetap lokal)",
+    "venv/, __pycache__/ (runtime dependency)"
+  ],
+  "database_lokal": "data/knowledge/production_knowledge.db tetap di VPS, tidak di-upload",
+  "konfigurasi_pengguna": "Tidak ada perubahan konfigurasi pengguna",
+  "script_sinkronisasi_pc": "Gunakan script sinkronisasi PC existing (PC_INTEGRATION_CHECKLIST.md) saat PC online."
+}
