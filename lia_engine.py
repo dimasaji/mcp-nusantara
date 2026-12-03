@@ -1023,7 +1023,7 @@ class LiaEngine:
                     if key_part.isupper() or key_part.istitle():
                         continue
             body_lines.append(stripped)
-        return "\n".join(body_lines)
+        return ", ".join(body_lines)
         lines.append(
             f"\nSumber: {top.get('title')} ({top.get('source_file')}, "
             f"halaman {top.get('page_no')})"
