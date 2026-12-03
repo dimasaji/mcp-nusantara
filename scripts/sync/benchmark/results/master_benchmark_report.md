@@ -1,6 +1,6 @@
 # Nusantara V1 Master Benchmark Report
 
-Generated: 2026-12-03T10:46:52.948840+00:00
+Generated: 2026-12-03T11:41:32.732507+00:00
 Dataset Version: 1.0.0
 Backend: http://127.0.0.1:8000/v1/chat
 
