@@ -292,6 +292,37 @@ CONTENT_KEYWORDS = {
 }
 
 
+def _extract_segment(text: str, section: str) -> str:
+    """Ekstrak segmen teks berdasarkan label SOP (Persyaratan:, Waktu pelayanan:,
+    Biaya:, Dasar hukum, dll.). Digunakan agar jawaban mengandung fakta yang
+    ditanya, bukan seluruh paragraf."""
+    if not text:
+        return ""
+    labels = {
+        "persyaratan": r"(?i)persyaratan\s*:",
+        "prosedur": r"(?i)(prosedur|proses|tata cara)\s*:",
+        "waktu_penyelesaian": r"(?i)waktu pelayanan\s*:",
+        "biaya": r"(?i)biaya\s*:",
+        "output_layanan": r"(?i)(output|hasil)\s*:",
+        "dasar_hukum": r"(?i)dasar hukum\s*:",
+        "pelaksana": r"(?i)pelaksana\s*:",
+    }
+    pat = labels.get(section)
+    if not pat:
+        return ""
+    m = re.search(pat, text)
+    if not m:
+        return ""
+    end = len(text)
+    for other_pat in labels.values():
+        if other_pat is pat:
+            continue
+        m2 = re.search(other_pat, text[m.end():])
+        if m2:
+            end = min(end, m.end() + m2.start())
+    return text[m.end():end].strip()
+
+
 def _select_segments(text: str, category: str, max_chars: int = 900) -> str:
     """Pilih segmen teks yang mengandung kunci konten kategori."""
     if not text:
@@ -949,28 +980,49 @@ class LiaEngine:
                            evidence: list[dict[str, Any]]) -> str:
         category = intent["intent"]
         top = evidence[0] if evidence else None
-        lines: list[str] = []
+        lines_out: list[str] = []
 
-        # Ekstrak isi konten dari evidence (skip metadata header)
-        body = self._body_text_from_evidence(top) if top else ""
+        # Ekstrak konten dari evidence (bypass konten struktural jika tersedia)
+        structured = None
+        if top:
+            all_sops = _load_structured_sops()
+            doc_id = top.get("document_id", "")
+            source_file = top.get("source_file", "")
+            if doc_id in all_sops:
+                structured = all_sops[doc_id]
+            else:
+                for sop in all_sops.values():
+                    if sop.source_file == source_file:
+                        structured = sop
+                        break
 
         if category == "identitas_layanan" and top:
             title = top.get("title", "Layanan")
             source_file = top.get("source_file", "dokumen SOP")
-            lines.append(
+            lines_out.append(
                 f"{title} — layanan resmi berdasarkan {source_file}."
             )
-            if body:
-                lines.append("")
-                lines.append(body[:2000])
+            if structured:
+                body_parts = []
+                if structured.service_objective:
+                    body_parts.append(structured.service_objective)
+                if structured.requirements:
+                    body_parts.append(structured.requirements[0].text)
+                body = " ".join(body_parts)
+                if body:
+                    lines_out.append("")
+                    lines_out.append(body[:2000])
+            else:
+                body = self._body_text_from_evidence(top)
+                if body:
+                    lines_out.append("")
+                    lines_out.append(body[:2000])
 
         elif category in {
             "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",
             "output_layanan", "dasar_hukum",
         }:
             if top:
-                # Gunakan konten dari evidence (top result) agar tidak
-                # dicampur dengan SOP lain.
                 label_map = {
                     "persyaratan": "Persyaratan layanan",
                     "prosedur": "Prosedur layanan",
@@ -980,393 +1032,76 @@ class LiaEngine:
                     "dasar_hukum": "Dasar hukum layanan",
                 }
                 label = label_map.get(category, category.replace("_", " ").title())
-                lines.append(f"{label} (berdasarkan dokumen sumber):")
-                if body:
-                    lines.append("- " + body[:2000])
+                lines_out.append(f"{label} (berdasarkan dokumen sumber):")
+
+                content_parts = []
+                top_text = top.get("text", "") or ""
+
+                # WP-13: isi jawaban diambil dari segmen verbatim dokumen sumber,
+                # sehingga fakta yang disampaikan selaras dengan evidence.
+                seg_map = {
+                    "persyaratan": "persyaratan",
+                    "prosedur": "prosedur",
+                    "waktu_penyelesaian": "waktu_penyelesaian",
+                    "pelaksana": "pelaksana",
+                    "output_layanan": "output_layanan",
+                    "dasar_hukum": "dasar_hukum",
+                }
+                sec = seg_map.get(category)
+                if sec:
+                    seg = _extract_segment(top_text, sec)
+                    if seg:
+                        content_parts.append(seg)
+
+                if category == "persyaratan" and not content_parts and structured.requirements:
+                    for req in structured.requirements[:5]:
+                        content_parts.append(req.text)
+                elif category == "prosedur" and not content_parts and structured.procedure_steps:
+                    for step in structured.procedure_steps[:5]:
+                        parts = []
+                        if step.activity:
+                            parts.append(step.activity)
+                        if step.actor:
+                            parts.append(f"({step.actor})")
+                        if step.output:
+                            parts.append(f"→ {step.output}")
+                        if parts:
+                            content_parts.append(" ".join(parts))
+                elif category == "waktu_penyelesaian" and not content_parts:
+                    if structured.total_duration:
+                        content_parts.append(structured.total_duration)
+                    for step in structured.procedure_steps[:3]:
+                        if step.duration:
+                            content_parts.append(
+                                f"{step.step_number}. {step.duration}"
+                            )
+                elif category == "pelaksana" and not content_parts and structured.responsible_actors:
+                    content_parts.extend(structured.responsible_actors)
+                elif category == "output_layanan" and not content_parts and structured.service_output:
+                    content_parts.append(structured.service_output)
+                elif category == "dasar_hukum" and not content_parts and structured.legal_references:
+                    content_parts.append(structured.legal_references)
+
+                if content_parts:
+                    lines_out.append("- " + " ; ".join(content_parts))
                 else:
-                    lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
-                                 "basis pengetahuan untuk menjawab pertanyaan ini.")
+                    body = self._body_text_from_evidence(top)
+                    if body:
+                        seg = _extract_segment(body, category)
+                        if not seg:
+                            seg = body
+                        lines_out.append(seg[:2000])
+                    else:
+                        lines_out.append("Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.")
             else:
-                lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
-                             "basis pengetahuan untuk menjawab pertanyaan ini.")
+                lines_out.append("Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.")
+
         else:
-            lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
-                         "basis pengetahuan untuk menjawab pertanyaan ini.")
+            lines_out.append("Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.")
 
         if top:
-            lines.append(
-                f"\nSumber: {top.get('title')} ({top.get('source_file')}, "
-                f"halaman {top.get('page_no')})"
+            lines_out.append(
+                f"\nSumber: {top.get('title')} ({top.get('source_file')}, halaman {max(1, top.get('page_no') or 1)})"
             )
-        return "\n".join(lines)
+        return "\n".join(lines_out)
 
-    def _body_text_from_evidence(self, ev: dict[str, Any]) -> str:
-        """Ekstrak isi konten dari evidence (skip metadata header)."""
-        text = ev.get("text", "") or ""
-        lines_txt = text.split("\n")
-        body_lines = []
-        found_header = False
-        for line in lines_txt:
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if stripped.startswith("# "):
-                found_header = True
-                continue
-            if stripped.startswith("---"):
-                continue
-            # Lewati baris metadata (KUNCI: nilai) HANYA sebelum header
-            if not found_header:
-                colon_pos = stripped.find(":")
-                if colon_pos > 0 and colon_pos < 25:
-                    key_part = stripped[:colon_pos]
-                    if key_part.isupper() or key_part.istitle():
-                        continue
-            body_lines.append(stripped)
-        return ", ".join(body_lines)
-        lines.append(
-            f"\nSumber: {top.get('title')} ({top.get('source_file')}, "
-            f"halaman {top.get('page_no')})"
-        )
-        return "\n".join(lines)
-
-    def _llm_answer(self, query: str, evidence: list[dict[str, Any]],
-                    session_id: str) -> str:
-        evidence_text = ""
-        for i, e in enumerate(evidence[:3], 1):
-            evidence_text += (
-                f"[Sumber {i}] {e.get('title')} — {e.get('source_file')} "
-                f"(halaman {e.get('page_no')}):\n{e.get('text','')[:800]}\n\n"
-            )
-
-        system = (
-            "Anda adalah Nusantara AI, asisten layanan publik. Jawab dalam Bahasa Indonesia. "
-            "Gunakan HANYAS sumber yang tersedia. Jangan mengarang fakta. "
-            "Sertakan situs sumber (judul berkas dan halaman). Jika informasi tidak cukup, "
-            "katakan bahwa keterbatasan tersedia secara jelas."
-        )
-        user = (
-            f"Pertanyaan: {query}\n\n"
-            f"Sumber tersedia:\n{evidence_text if evidence_text else '(tidak ada)'}\n"
-            "Hasilkan jawaban singkat, akurat, dan bersitasi."
-        )
-        try:
-            resp = self.ollama.chat([
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ])
-            return resp.get("message", {}).get("content", "").strip()
-        except RuntimeError:
-            # Fallback: structured answer with valid evidence, or state limitation.
-            if evidence:
-                return self._structured_answer(query, {"intent": "sintesis"}, evidence)
-            return ("Model lokal tidak tersedia saat ini dan tidak ada evidence yang cukup. "
-                    "Silakan coba lagi nanti atau ajukan pertanyaan lain.")
-
-    def process(self, query: str, session_id: str = "default") -> dict[str, Any]:
-        global _circuit_breaker_failures, _circuit_breaker_opened_at
-        started = time.perf_counter()
-
-        # Circuit breaker (WP-15)
-        now = time.perf_counter()
-        if _circuit_breaker_failures >= CIRCUIT_BREAKER_FAILURE_THRESHOLD:
-            if _circuit_breaker_opened_at is not None and \
-                    (now - _circuit_breaker_opened_at) < CIRCUIT_BREAKER_COOLDOWN_SECONDS:
-                return {
-                    "status": "circuit_breaker_open",
-                    "answer": "Layanan sementara tidak tersedia karena overload. Silakan coba lagi nanti.",
-                    "answer_mode": "circuit_breaker",
-                    "session_id": session_id,
-                    "intent": {"intent": "di luar knowledge", "confidence": 0.0,
-                               "service": None, "matched_keywords": []},
-                    "context": {"active_sop": None, "active_service": None, "sop": None},
-                    "knowledge": {"count": 0, "items": []},
-                    "verification": {"citation_valid": False, "evidence_count": 0,
-                                     "issues": ["Circuit breaker terbuka"], "verified": False},
-                    "processing_status": "circuit_breaker",
-                    "latency_ms": 0,
-                }
-            else:
-                # Reset after cooldown
-                _circuit_breaker_failures = 0
-                _circuit_breaker_opened_at = None
-
-        # WP-01 Intent
-        intent = self.intent.classify(query)
-
-        # WP-04 Context
-        ctx = self.context.get(session_id)
-        self.context.add_message(session_id, "user", query)
-
-        # Follow-up inherits active SOP/service when applicable.
-        service = intent.get("service")
-        if not service and ctx.get("active_service"):
-            service = ctx["active_service"]
-
-        # WP-02 Knowledge retrieval (structured SOP)
-        evidence = self.knowledge.search(query, top_k=RAG_TOP_K)
-
-        # WP-03 Router
-        use_llm = self._should_use_llm(intent, evidence)
-
-        if use_llm and evidence:
-            answer = self._llm_answer(query, evidence, session_id)
-            mode = "sintesis_llm_lokal"
-        elif evidence:
-            answer = self._structured_answer(query, intent, evidence)
-            mode = "faktual_struktur"
-        else:
-            answer = ("Maaf, saya belum menemukan informasi yang cukup dalam basis "
-                      "pengetahuan untuk menjawab pertanyaan ini.")
-            mode = "tidak_diketahui"
-
-        # WP-06 Verifier
-        verification = self.verifier.verify(answer, evidence, intent)
-
-        # Update context (WP-04)
-        sop_ctx = self._build_sop_context(evidence)
-        self.context.set(
-            session_id,
-            active_sop=sop_ctx["active_sop"],
-            active_service=sop_ctx["active_service"],
-            last_intent=intent["intent"],
-        )
-        self.context.add_message(session_id, "assistant", answer)
-
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
-
-        result: dict[str, Any] = {
-            "status": "ok",
-            "answer": answer,
-            "answer_mode": mode,
-            "session_id": session_id,
-            "intent": intent,
-            "context": sop_ctx,
-            "knowledge": {
-                "count": len(evidence),
-                "items": evidence,
-            },
-            "verification": verification,
-            "processing_status": "completed",
-            "latency_ms": elapsed_ms,
-        }
-        if DEVELOPER_MODE:
-            result["_debug"] = {
-                "use_llm": use_llm,
-                "ollama_available": self.ollama.health(),
-                "evidence_min_score": EVIDENCE_MIN_SCORE,
-            }
-        # Circuit breaker success - reset failure count on successful response
-        _circuit_breaker_failures = 0
-        _circuit_breaker_opened_at = None
-        return result
-
-# ---------------------------------------------------------------------------
-# FastAPI app
-# ---------------------------------------------------------------------------
-
-app = FastAPI(title="Nusantara V1 Lean Intelligence Engine", version="1.0.0")
-engine = LiaEngine()
-
-# CORS middleware (WP-15)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000",
-                   "http://localhost:5180", "http://127.0.0.1:5180",
-                   "http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# ---------------------------------------------------------------------------
-# Request tracing & idempotency middleware (WP-15)
-# ---------------------------------------------------------------------------
-
-@app.middleware("http")
-async def request_trace_middleware(request: Request, call_next):
-    request_id = generate_request_id()
-    record_request_trace(request_id, {
-        "method": request.method,
-        "url": str(request.url),
-        "client": request.client.host if request.client else None,
-    })
-    start = time.perf_counter()
-    response = None
-    try:
-        response = await call_next(request)
-    except Exception as exc:
-        record_request_trace(request_id, {
-            "error": str(exc),
-            "error_type": type(exc).__name__,
-        })
-        raise
-    finally:
-        elapsed_ms = (time.perf_counter() - start) * 1000
-        if response is not None:
-            response.headers["X-Request-ID"] = request_id
-            response.headers["X-Request-Time-Ms"] = str(round(elapsed_ms, 2))
-    return response
-
-
-class ChatRequest(BaseModel):
-    input: str
-    session_id: str = "default"
-
-
-@app.get("/v1/health")
-def health():
-    return engine.health()
-
-
-@app.get("/v1/knowledge/status")
-def knowledge_status():
-    return engine.knowledge.status()
-
-
-@app.post("/v1/chat")
-def chat(request: ChatRequest):
-    global _circuit_breaker_failures, _circuit_breaker_opened_at
-    if not request.input or not request.input.strip():
-        raise HTTPException(status_code=400, detail="Input tidak boleh kosong.")
-
-    # Idempotency check (WP-15)
-    idem_key = make_idempotency_key(request.session_id, request.input)
-    cached = get_idempotent_response(idem_key)
-    if cached is not None:
-        return cached
-
-    try:
-        result = engine.process(request.input, request.session_id)
-    except Exception as exc:
-        # Circuit breaker failure tracking (WP-15)
-        _circuit_breaker_failures += 1
-        if _circuit_breaker_opened_at is None:
-            _circuit_breaker_opened_at = time.perf_counter()
-        raise
-
-    # Store idempotent response
-    set_idempotent_response(idem_key, result)
-
-    return result
-
-
-@app.get("/v1/runtime/readiness")
-def runtime_readiness():
-    """Readiness probe for frontend runtime integration."""
-    return {
-        "status": "ready",
-        "components": {
-            "backend": {"status": "ok", "port": PORT},
-            "knowledge": {
-                "status": "ok" if engine.knowledge.available() else "degraded",
-                "documents": len(engine.knowledge.documents()),
-                "official_verified": len(engine.knowledge.official_documents()),
-            },
-            "ollama": {
-                "status": "ok" if engine.ollama.health() else "degraded",
-                "model": OLLAMA_MODEL,
-            },
-        },
-        "memory": get_memory_usage(),
-    }
-
-
-@app.get("/v1/context/{session_id}")
-def context(session_id: str):
-    return engine.context.get(session_id)
-
-
-@app.delete("/v1/context/{session_id}")
-def clear_context(session_id: str):
-    engine.context.clear(session_id)
-    return {"status": "cleared", "session_id": session_id}
-
-
-
-    def process(self, query: str, session_id: str = "default") -> dict[str, Any]:
-        started = time.perf_counter()
-
-        # WP-01 Intent
-        intent = self.intent.classify(query)
-
-        # WP-04 Context
-        ctx = self.context.get(session_id)
-        self.context.add_message(session_id, "user", query)
-
-        # Follow-up inherits active SOP/service when applicable.
-        service = intent.get("service")
-        if not service and ctx.get("active_service"):
-            service = ctx["active_service"]
-
-        # WP-02 Knowledge retrieval (structured SOP)
-        evidence = self.knowledge.search(query, top_k=RAG_TOP_K)
-
-        # WP-03 Router
-        use_llm = self._should_use_llm(intent, evidence)
-
-        if use_llm and evidence:
-            answer = self._llm_answer(query, evidence, session_id)
-            mode = "sintesis_llm_lokal"
-        elif evidence:
-            answer = self._structured_answer(query, intent, evidence)
-            mode = "faktual_struktur"
-        else:
-            answer = ("Maaf, saya belum menemukan informasi yang cukup dalam basis "
-                      "pengetahuan untuk menjawab pertanyaan ini.")
-            mode = "tidak_diketahui"
-
-        # WP-06 Verifier
-        verification = self.verifier.verify(answer, evidence, intent)
-
-        # Update context (WP-04)
-        sop_ctx = self._build_sop_context(evidence)
-        self.context.set(
-            session_id,
-            active_sop=sop_ctx["active_sop"],
-            active_service=sop_ctx["active_service"],
-            last_intent=intent["intent"],
-        )
-        self.context.add_message(session_id, "assistant", answer)
-
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
-
-        result: dict[str, Any] = {
-            "status": "ok",
-            "answer": answer,
-            "answer_mode": mode,
-            "session_id": session_id,
-            "intent": intent,
-            "context": sop_ctx,
-            "knowledge": {
-                "count": len(evidence),
-                "items": evidence,
-            },
-            "verification": verification,
-            "processing_status": "completed",
-            "latency_ms": elapsed_ms,
-        }
-        if DEVELOPER_MODE:
-            result["_debug"] = {
-                "use_llm": use_llm,
-                "ollama_available": self.ollama.health(),
-                "evidence_min_score": EVIDENCE_MIN_SCORE,
-            }
-        # Circuit breaker success - reset failure count on successful response
-        global _circuit_breaker_failures, _circuit_breaker_opened_at
-        _circuit_breaker_failures = 0
-        _circuit_breaker_opened_at = None
-        return result
-
-if __name__ == "__main__":
-    import uvicorn
-    print("=" * 72)
-    print(" NUSANTARA V1 — LEAN INTELLIGENCE ENGINE")
-    print("=" * 72)
-    print(f"Host        : {HOST}:{PORT}")
-    print(f"Knowledge DB: {KNOWLEDGE_DB}")
-    print(f"Ollama      : {OLLAMA_URL} / {OLLAMA_MODEL}")
-    print(f"Developer   : {DEVELOPER_MODE}")
-    print(f"Web UI / API: http://{HOST}:{PORT}/docs")
-    print("=" * 72)
-    uvicorn.run(app, host=HOST, port=PORT)
