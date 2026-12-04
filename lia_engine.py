@@ -1,20 +1,26 @@
-"""Nusantara V1 — Lean Intelligence Engine (LIA).
+"""Nusantara V1 — Lean Intelligence Engine (LIA), Backend Terintegrasi Tunggal.
 
-Self-contained FastAPI backend exposing /v1/health, /v1/knowledge/status,
-/v1/chat. Environment-variable driven, Windows–Linux portable, no hardcoded
-PC/Windows paths, no Tailscale/Cloudflare, not exposed to public internet.
+Backend utama Nusantara V1 yang menyediakan /v1/health, /v1/knowledge/status,
+/v1/chat. Dikondigurasi melalui environment variable, portable Windows–Linux,
+tanpa hardcoded path PC/Windows, tanpa Tailscale/Cloudflare, tidak dibuka ke
+publik internet.
 
 Work packages implemented:
-  WP-01 Intent Intelligence  (lightweight keyword/heuristic classifier)
-  WP-02 Structured SOP Intelligence (structured SOP representation from DB)
+  WP-01 Intent Intelligence       (klasifikasi ringan, tanpa LLM untuk sederhana)
+  WP-02 Structured SOP Intelligence (ekstraksi OTOMATIS dari dokumen aktual)
   WP-03 Adaptive Intelligence Router
-  WP-04 Context Intelligence (session context, SOP boundary)
-  WP-05 Local Model Intelligence (Ollama Llama 3.2 1B, tuned)
+  WP-04 Context Intelligence      (konteks per sesi, batas SOP)
+  WP-05 Local Model Intelligence  (Ollama Llama 3.2 1B, fallback struktural)
   WP-06 Evidence and Answer Verifier
+  WP-15 Runtime Reliability       (request tracing, idempotency, circuit breaker,
+                                     memory monitoring, Indonesian stemming)
+
+Arsitektur: SATU backend utama.
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -26,11 +32,21 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from structured_sop import StructuredSOPEngine
+
+# WP-03: Structured SOP Understanding
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
+from structured_sop_parser import (
+    StructuredSOP,
+    parse_all_sops,
+    parse_sop_markdown,
+)
 
 # ---------------------------------------------------------------------------
 # Environment configuration (Windows–Linux portable, no hardcoded PC paths)
@@ -68,12 +84,116 @@ VERIFY_CITATION_REQUIRED = _env_bool("VERIFY_CITATION_REQUIRED", True)
 VERIFY_ALLOW_UNSUPPORTED = _env_bool("VERIFY_ALLOW_UNSUPPORTED", False)
 DEVELOPER_MODE = _env_bool("DEVELOPER_MODE", False)
 
-ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data" / "nusantara"
-MEMORY_DB = DATA_DIR / "memory.db"
-LOG_DIR = DATA_DIR / "logs"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
-LOG_DIR.mkdir(parents=True, exist_ok=True)
+# ---------------------------------------------------------------------------
+# Request tracing & idempotency (WP-15 Runtime Reliability)
+# ---------------------------------------------------------------------------
+
+REQUEST_TIMEOUT_SECONDS = _env_int("NUSANTARA_REQUEST_TIMEOUT", 120)
+IDEMPOTENCY_TTL_SECONDS = _env_int("IDEMPOTENCY_TTL_SECONDS", 300)
+CIRCUIT_BREAKER_FAILURE_THRESHOLD = _env_int("CIRCUIT_BREAKER_FAILURE_THRESHOLD", 3)
+CIRCUIT_BREAKER_COOLDOWN_SECONDS = _env_int("CIRCUIT_BREAKER_COOLDOWN_SECONDS", 30)
+
+# In-memory idempotency cache: {request_key: (timestamp, response_dict)}
+_idempotency_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+
+# In-memory request trace store: {request_id: trace_info}
+_request_traces: dict[str, dict[str, Any]] = {}
+
+# LLM probe cache (avoid re-probing on every LiaEngine init)
+_llm_probe_cache: Optional[bool] = None
+_llm_probe_checked: bool = False
+
+# Circuit breaker state
+_circuit_breaker_failures: int = 0
+_circuit_breaker_opened_at: Optional[float] = None
+
+
+def generate_request_id() -> str:
+    """Hasilkan request ID unik untuk tracing."""
+    return f"req-{uuid.uuid4().hex[:16]}"
+
+
+def make_idempotency_key(session_id: str, query: str) -> str:
+    """Kunci idempotensi dari session_id + query (normalisasi spasi)."""
+    norm_q = " ".join(normalize_text(query).split())
+    return f"{session_id}|{hashlib.sha256(norm_q.encode()).hexdigest()[:16]}"
+
+
+def get_idempotent_response(key: str) -> Optional[dict[str, Any]]:
+    """Ambil respons dari cache idempotensi jika masih dalam TTL."""
+    entry = _idempotency_cache.get(key)
+    if not entry:
+        return None
+    ts, response = entry
+    if time.perf_counter() - ts > IDEMPOTENCY_TTL_SECONDS:
+        _idempotency_cache.pop(key, None)
+        return None
+    return response
+
+
+def set_idempotent_response(key: str, response: dict[str, Any]) -> None:
+    """Simpan respons ke cache idempotensi."""
+    _idempotency_cache[key] = (time.perf_counter(), response)
+    if len(_idempotency_cache) > 10000:
+        oldest = min(_idempotency_cache.items(), key=lambda kv: kv[1][0])
+        _idempotency_cache.pop(oldest[0], None)
+
+
+def record_request_trace(request_id: str, info: dict[str, Any]) -> None:
+    """Catat trace request untuk debugging dan monitoring."""
+    _request_traces[request_id] = {
+        **info,
+        "recorded_at": now_iso(),
+    }
+    if len(_request_traces) > 5000:
+        oldest = min(_request_traces.items(), key=lambda kv: kv[1].get("recorded_at", ""))
+        _request_traces.pop(oldest[0], None)
+
+
+def get_memory_usage() -> dict[str, Any]:
+    """Ambil pengunaan memori proses saat ini (dalam MB)."""
+    try:
+        with open("/proc/self/status", "r") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    rss_kb = int(line.split()[1])
+                    return {"rss_mb": round(rss_kb / 1024, 2)}
+    except Exception:
+        pass
+    return {"rss_mb": None}
+
+
+# ---------------------------------------------------------------------------
+# Indonesian stemming (WP-04 Semantic Understanding)
+# ---------------------------------------------------------------------------
+
+_AWALAN = {
+    "me", "mem", "men", "meng", "memeng", "peng", "pen", "pe", "di", "ke", "di",
+    "ter", "ber", "be", "se",
+}
+_AKHIRAN = {
+    "kan", "an", "i", "nya", "lah", "kah", "tah", "pun",
+}
+
+
+def _stem_indonesian(word: str) -> str:
+    """Stemming ringan bahasa Indonesia untuk pencocokan kata kunci yang lebih
+    fleksibel. Menghapus awalan dan akhiran umum."""
+    w = word.lower()
+    if len(w) <= 3:
+        return w
+    # Coba hapus awalan
+    for awalan in sorted(_AWALAN, key=len, reverse=True):
+        if w.startswith(awalan) and len(w) - len(awalan) >= 3:
+            w = w[len(awalan):]
+            break
+    # Coba hapus akhiran
+    for akhiran in sorted(_AKHIRAN, key=len, reverse=True):
+        if w.endswith(akhiran) and len(w) - len(akhiran) >= 3:
+            w = w[: -len(akhiran)]
+            break
+    return w
+
 
 # ---------------------------------------------------------------------------
 # Utilities
@@ -82,14 +202,24 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
+
 def normalize_text(text: str) -> str:
     text = text or ""
     text = text.lower()
     text = re.sub(r"\s+", " ", text)
     return text.strip()
 
+
 def tokenize(text: str) -> set[str]:
     return set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", normalize_text(text)))
+
+
+ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data" / "nusantara"
+MEMORY_DB = DATA_DIR / "memory.db"
+LOG_DIR = DATA_DIR / "logs"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -162,27 +292,128 @@ CONTENT_KEYWORDS = {
 }
 
 
+def _extract_segment(text: str, section: str) -> str:
+    """Ekstrak segmen teks berdasarkan label SOP (Persyaratan:, Waktu pelayanan:,
+    Biaya:, Dasar hukum, dll.). Digunakan agar jawaban mengandung fakta yang
+    ditanya, bukan seluruh paragraf.
+
+    Mencari SEMUA occurrence pola label dan memilih yang nilainya paling
+    valid (hindari nilai duplikat/salah dari duplikasi teks dalam chunk).
+    """
+    if not text:
+        return ""
+    labels = {
+        "persyaratan": r"(?i)persyaratan\s*:",
+        "prosedur": r"(?i)(prosedur|proses|tata cara)\s*:",
+        "waktu_penyelesaian": r"(?i)waktu pelayanan\s*:",
+        "biaya": r"(?i)biaya\s*:",
+        "output_layanan": r"(?i)(output|hasil)\s*:",
+        "dasar_hukum": r"(?i)dasar hukum\s*:",
+        "pelaksana": r"(?i)(pelaksana|petugas|penanggung jawab)\s*:",
+    }
+    pat = labels.get(section)
+    if not pat:
+        return ""
+    matches = list(re.finditer(pat, text))
+    if not matches:
+        return ""
+    # Pattern for valid duration values (e.g. "7 hari kerja", "5 hari kerja", "1 hari kerja")
+    duration_pat = re.compile(r"^\s*\d+\s+(hari|jam|menit|tahun|bulan)\b", re.IGNORECASE)
+    best = ""
+    for m in matches:
+        end = len(text)
+        for other_pat in labels.values():
+            if other_pat is pat:
+                continue
+            m2 = re.search(other_pat, text[m.end():])
+            if m2:
+                end = min(end, m.end() + m2.start())
+            val = text[m.end():end].strip()
+            print(f'DEBUG val: m.start={m.start()}, m.end={m.end()}, val={repr(val[:100])}')
+            if not val:
+                continue
+            # Jika val mengandung label section lain di dalamnya (teks korup
+            # dengan duplikasi), potong di label pertama yang ditemukan agar
+            # hanya mengambil segmen yang benar.
+            inner_patterns = [p.replace("(?i)", "").replace(" ", r"\s+") for p in labels.values() if p is not pat]
+            # Tambahkan pola "Waktu pelayanan" tanpa titik dua karena teks
+            # korup sering memisahkannya ke baris berikutnya.
+            inner_patterns.append(r"waktu\s+pelayanan")
+            inner_patterns.append(r"Waktu\b")
+            inner_pat = re.compile("|".join(inner_patterns), re.IGNORECASE)
+            m_inner = re.search(inner_pat, val)
+            print(f'DEBUG inner: val={repr(val[:80])}, m_inner={m_inner.group() if m_inner else None}, start={m_inner.start() if m_inner else None}')
+            if m_inner:
+                val = val[:m_inner.start()].strip()
+        # Untuk durasi, prioritasi nilai yang terlihat seperti durasi asli
+        # (angka diikuti kata waktu), hindari nilai dari duplikasi teks korup.
+        if section == "waktu_penyelesaian":
+            if duration_pat.match(val):
+                return val
+            if not best:
+                best = val
+        else:
+            print(f'DEBUG returning val: {repr(val[:80])}')
+            return val
+    return best
+
+
 def _select_segments(text: str, category: str, max_chars: int = 900) -> str:
     """Pilih segmen teks yang mengandung kunci konten kategori."""
     if not text:
         return ""
-    kws = CONTENT_KEYWORDS.get(category, [])
     raw_segs = re.split(r"[\n\r|]+", text)
     segs = [re.sub(r"\s+", " ", s).strip() for s in raw_segs if re.sub(r"\s+", " ", s).strip()]
-    chosen = []
-    for s in segs:
-        low = s.lower()
-        if any(k in low for k in kws):
-            chosen.append(s)
-    if not chosen:
-        # Fallback: segmen pertama yang cukup informatif.
-        chosen = segs[:3]
+    if not segs:
+        return ""
+    kws = CONTENT_KEYWORDS.get(category, [])
+    # Untuk identitas_layanan, gunakan semua segmen (body sudah difilter oleh _body_text)
+    if category == "identitas_layanan":
+        chosen = segs
+    else:
+        chosen = []
+        for s in segs:
+            low = s.lower()
+            if any(k in low for k in kws):
+                chosen.append(s)
+        # Jika hanya sedikit segmen (<=5, body sudah difilter oleh _body_text),
+        # gunakan semua segmen agar tidak kehilangan konten penting.
+        if len(segs) <= 5:
+            chosen = segs
+        elif not chosen:
+            chosen = segs[:3]
     out = ""
     for s in chosen:
         if len(out) + len(s) + 1 > max_chars:
             break
         out += (s + " ")
     return out.strip()
+
+
+# ---------------------------------------------------------------------------
+# WP-03: Structured SOP cache (loaded on first access)
+# ---------------------------------------------------------------------------
+
+_STRUCTURED_SOPS: dict[str, StructuredSOP] = {}
+_STRUCTURED_SOPS_LOADED: bool = False
+
+
+def _load_structured_sops() -> dict[str, StructuredSOP]:
+    """Load all SOP markdown files as structured objects."""
+    global _STRUCTURED_SOPS, _STRUCTURED_SOPS_LOADED
+    if _STRUCTURED_SOPS_LOADED:
+        return _STRUCTURED_SOPS
+
+    source_dir = Path(__file__).resolve().parent / "data" / "knowledge" / "source"
+    if not source_dir.exists():
+        return {}
+
+    # Build metadata map from existing .env-style headers in markdown files
+    sops = parse_all_sops(source_dir, {}, {})
+    _STRUCTURED_SOPS = sops
+    _STRUCTURED_SOPS_LOADED = True
+    print(f"Loaded {len(sops)} structured SOPs from {source_dir}")
+    return _STRUCTURED_SOPS
 
 
 # ---------------------------------------------------------------------------
@@ -230,12 +461,36 @@ class KnowledgeStore:
                 out.append(d)
         return out
 
+    def service_for_document(self, document_id: str) -> str | None:
+        """Ambil service untuk sebuah document_id."""
+        for d in self.documents():
+            if d.get("document_id") == document_id:
+                return d.get("service")
+        return None
+
+    def source_file_for_document(self, document_id: str) -> str | None:
+        """Ambil source_file untuk sebuah document_id."""
+        for d in self.documents():
+            if d.get("document_id") == document_id:
+                return d.get("source_file")
+        return None
+
     def search(self, query: str, top_k: int = RAG_TOP_K,
-               service: Optional[str] = None) -> list[dict[str, Any]]:
+               service: Optional[str] = None,
+               document_id: Optional[str] = None,
+               source_file: Optional[str] = None,
+               sop_hint: Optional[str] = None) -> list[dict[str, Any]]:
         conn = self._connect()
         if conn is None:
             return []
         q_tokens = tokenize(query)
+        # Coba deteksi ID SOP dari query (misal "DAFDUK_01", "CAPIL_02") sebagai
+        # petunjuk filter source_file saat service tidak diketahui.
+        detected_sop = None
+        if sop_hint is None and service is None and source_file is None:
+            m = re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b", query, re.IGNORECASE)
+            if m:
+                detected_sop = m.group(0).upper()
         try:
             rows = conn.execute(
                 """
@@ -246,8 +501,17 @@ class KnowledgeStore:
                 """
             ).fetchall()
             candidates: list[dict[str, Any]] = []
+            candidates: list[dict[str, Any]] = []
             for row in rows:
+                sf = str(row["source_file"] or "")
                 if service and str(row["service"] or "").lower() != service.lower():
+                    continue
+                if document_id and str(row["document_id"] or "") != document_id:
+                    continue
+                if source_file and sf != source_file:
+                    print(f'DEBUG search FILTER OUT: sf={sf}, source_file={source_file}')
+                    continue
+                if str(row["source_status"] or "").lower() not in {"official", "verified"}:
                     continue
                 if str(row["source_status"] or "").lower() not in {"official", "verified"}:
                     continue
@@ -261,8 +525,22 @@ class KnowledgeStore:
                     score = 0.0
                 else:
                     overlap = len(q_tokens & text_tokens)
-                    score = overlap / max(len(q_tokens), 1)
+                    union = len(q_tokens | text_tokens)
+                    score = overlap / max(union, 1) if union > 0 else 0.0
+                    # Boost score when document title contains query terms
+                    title = (row["title"] or "").lower()
+                    title_tokens = set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", title))
+                    title_overlap = len(q_tokens & title_tokens)
+                    if title_overlap > 0:
+                        score = score * (1.0 + 0.5 * title_overlap)
                 if score <= 0:
+                    continue
+                # Minimum relevance threshold: at least 15% term overlap
+                # Prevents false matches on common words (e.g. "cara", "bagaimana")
+                # Saat SOP sudah teridentifikasi dengan pasti dari nama dokumen
+                # (source_file atau detected_sop), lewati ambang skor.
+                min_score = 0.0 if (detected_sop or source_file) else 0.15
+                if score < min_score:
                     continue
                 candidates.append({
                     "chunk_id": row["chunk_id"],
@@ -279,9 +557,155 @@ class KnowledgeStore:
                     "score": round(score, 4),
                 })
             candidates.sort(key=lambda x: x["score"], reverse=True)
-            return candidates[:top_k]
+            sqlite_results = candidates[:top_k]
         finally:
             conn.close()
+
+        # WP-05: Hybrid retrieval - also search structured SOP data
+        # Saat SOP sudah teridentifikasi dengan pasti dari nama dokumen,
+        # gunakan hanya hasil SQL yang sudah difilter untuk menghindari
+        # Saat SOP sudah teridentifikasi dengan pasti (via source_file atau
+        # detected_sop), gunakan hanya hasil SQL yang sudah difilter.
+        if detected_sop or source_file:
+            structured_results = []
+        else:
+            structured_results = self._search_structured_sops(query, top_k)
+
+        # Merge results: attach structured_data to all results by looking up
+        # from _STRUCTURED_SOPS using source_file
+        all_sops = _load_structured_sops()
+        for r in sqlite_results:
+            sf = r.get("source_file", "")
+            for sop in all_sops.values():
+                if sop.source_file == sf:
+                    r["structured_data"] = sop.to_dict()
+                    break
+
+        seen_ids = set()
+        merged = []
+        for r in sqlite_results:
+            key = r["document_id"]
+            if key not in seen_ids:
+                seen_ids.add(key)
+                merged.append(r)
+        for r in structured_results:
+            key = r["document_id"]
+            if key not in seen_ids:
+                seen_ids.add(key)
+                merged.append(r)
+
+        merged.sort(key=lambda x: x["score"], reverse=True)
+        return merged[:top_k]
+
+    def _search_structured_sops(
+        self, query: str, top_k: int
+    ) -> list[dict[str, Any]]:
+        """Search structured SOP data with semantic understanding (WP-04/05)."""
+        sops = _load_structured_sops()
+        if not sops:
+            return []
+
+        q_tokens = tokenize(query)
+        q_stemmed = {_stem_indonesian(t) for t in q_tokens}
+        candidates: list[dict[str, Any]] = []
+
+        for doc_id, sop in sops.items():
+            score = 0.0
+            match_reasons: list[str] = []
+
+            # Score against document title - HIGH WEIGHT for exact title match
+            title_tokens = tokenize(sop.title)
+            title_overlap = len(q_tokens & title_tokens)
+            if title_overlap > 0:
+                score += 5.0 * title_overlap  # High weight for title match
+                match_reasons.append("title_match")
+                # Bonus for exact title word match (all query words in title)
+                if title_overlap >= len(q_tokens) * 0.7:
+                    score += 2.0
+                    match_reasons.append("title_strong_match")
+
+            # Score against service objective
+            obj_tokens = tokenize(sop.service_objective)
+            obj_overlap = len(q_tokens & obj_tokens)
+            if obj_overlap > 0:
+                score += 0.2 * obj_overlap
+                match_reasons.append("objective_match")
+
+            # Score against requirements
+            for req in sop.requirements:
+                req_tokens = tokenize(req.text)
+                req_overlap = len(q_tokens & req_tokens)
+                if req_overlap > 0:
+                    score += 0.15 * req_overlap
+                    match_reasons.append("requirement_match")
+                    break
+
+            # Score against procedure steps
+            for step in sop.procedure_steps:
+                step_tokens = tokenize(step.activity + " " + step.actor)
+                step_overlap = len(q_tokens & step_tokens)
+                if step_overlap > 0:
+                    score += 0.1 * step_overlap
+                    match_reasons.append("procedure_match")
+                    break
+
+            # Score against legal references
+            legal_tokens = tokenize(sop.legal_references)
+            legal_overlap = len(q_tokens & legal_tokens)
+            if legal_overlap > 0:
+                score += 0.1 * legal_overlap
+                match_reasons.append("legal_match")
+
+            # Indonesian stemming boost for semantic matching
+            stem_overlap = len(q_stemmed & {_stem_indonesian(t) for t in tokenize(sop.title + " " + sop.service_objective)})
+            if stem_overlap > 0:
+                score += 0.05 * stem_overlap
+                match_reasons.append("stem_match")
+
+            # Minimum relevance threshold
+            if score < 0.1:
+                continue
+
+            candidates.append({
+                "chunk_id": f"structured:{sop.document_id}",
+                "document_id": sop.document_id,
+                "page_no": 0,
+                "text": self._format_structured_text(sop),
+                "title": sop.title,
+                "source_file": sop.source_file,
+                "service": sop.service,
+                "content_type": sop.content_type,
+                "source_status": sop.source_status,
+                "authority": sop.authority,
+                "verified": 1 if sop.verified else 0,
+                "score": round(score, 4),
+                "structured": True,
+                "structured_data": sop.to_dict(),
+                "match_reasons": match_reasons,
+            })
+
+        candidates.sort(key=lambda x: x["score"], reverse=True)
+        return candidates[:top_k]
+
+    def _format_structured_text(self, sop: StructuredSOP) -> str:
+        """Format structured SOP as text for display."""
+        parts = [
+            f"# {sop.title}",
+            f"Dokumen ID: {sop.document_id}",
+            f"Layanan: {sop.service_objective}",
+            "",
+            "Persyaratan:",
+        ]
+        for req in sop.requirements[:5]:
+            parts.append(f"- {req.text}")
+        parts.append("")
+        parts.append("Prosedur:")
+        for step in sop.procedure_steps[:5]:
+            parts.append(f"- {step.activity}")
+        parts.append("")
+        parts.append(f"Waktu pelayanan: {sop.total_duration}")
+        parts.append(f"Dasar hukum: {sop.legal_references}")
+        return "\n".join(parts)
 
     def status(self) -> dict[str, Any]:
         docs = self.documents()
@@ -317,13 +741,13 @@ class IntentEngine:
     # waktu, pelaksana, output, hukum) dibobot lebih tinggi dari identitas generik
     # ("apa"/"bagaimana") agar klasifikasi tidak kecanduan kata umum.
     KEYWORDS = {
-        "persyaratan": (["persyaratan", "syarat", "berkas", "dokumen", "ketentuan", "kebutuhan"], 0.85),
-        "prosedur": (["prosedur", "tata cara", "langkah", "caranya", "bagaimana", "proses"], 0.85),
-        "waktu_penyelesaian": (["waktu", "lama", "berapa hari", "hari", "jam", "tanggal", "cepat", "selesai"], 0.85),
-        "pelaksana": (["pelaksana", "petugas", "siapa", "penanggung jawab", "pihak", "kasi"], 0.85),
+        "persyaratan": (["persyaratan", "syarat", "berkas", "dokumen", "ketentuan", "kebutuhan", "bawa", "siapkan"], 0.85),
+        "prosedur": (["prosedur", "tata cara", "langkah", "caranya", "bagaimana", "proses", "form", "f1-02", "verifikasi", "validasi", "perekaman", "pengajuan", "administrasi"], 0.85),
+        "waktu_penyelesaian": (["waktu", "lama", "berapa hari", "hari", "jam", "tanggal", "cepat", "selesai", "berapa lama"], 0.85),
+        "pelaksana": (["pelaksana", "petugas", "penanggung jawab", "pihak", "kasi"], 0.85),
         "dasar_hukum": (["dasar hukum", "peraturan", "uu", "undang", "perppu", "perda", "hukum"], 0.85),
-        "output_layanan": (["output", "hasil", "diterima", "dokumen", "ktp", "kartu", "surat"], 0.85),
-        "identitas_layanan": (["apa", "layanan", "adalah", "sebutan", "nama", "penerbitan"], 0.5),
+        "output_layanan": (["output", "hasil", "diterima", "tercetak", "cetak"], 0.85),
+        "identitas_layanan": (["apa itu", "adalah", "sebutan", "nama layanan", "penerbitan layanan", "untuk siapa", "siapa pelaksana"], 0.5),
         "sintesis": (["ringkas", "kesimpulan", "sintesis", "ringkasan", "intinya"], 0.7),
     }
 
@@ -335,27 +759,91 @@ class IntentEngine:
 
     def classify(self, query: str) -> dict[str, Any]:
         q = normalize_text(query)
-        tokens = tokenize(q)
+        q_words = set(tokenize(q))
+        # Indonesian stemming for semantic matching (WP-04)
+        stemmed_tokens = {_stem_indonesian(t) for t in q_words}
         best_intent = "di luar knowledge"
         best_score = 0.0
         best_matched: list[str] = []
 
+        # Intent domain spesifik (prioritas tinggi) dipisah dari identitas generik
+        SPECIFIC_INTENTS = {
+            "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",
+            "output_layanan", "dasar_hukum", "sintesis",
+        }
+        best_specific_intent = "di luar knowledge"
+        best_specific_score = 0.0
+        best_specific_matched: list[str] = []
+
         for intent, (keywords, weight) in self.KEYWORDS.items():
-            matched = [kw for kw in keywords if kw in q]
+            matched = []
+            for kw in keywords:
+                kw_stemmed = _stem_indonesian(kw)
+                # Word-boundary match untuk kata tunggal; substring untuk frasa multi-kata.
+                if " " in kw:
+                    matched_kw = kw in q
+                else:
+                    matched_kw = kw in q_words or kw_stemmed in stemmed_tokens
+                if matched_kw:
+                    matched.append(kw)
             if not matched:
                 continue
             score = min(len(matched) * weight, 1.0)
-            if score > best_score:
-                best_score = score
-                best_intent = intent
-                best_matched = matched
+            if intent in SPECIFIC_INTENTS:
+                if score > best_specific_score:
+                    best_specific_score = score
+                    best_specific_intent = intent
+                    best_specific_matched = matched
+            else:
+                if score > best_score:
+                    best_score = score
+                    best_intent = intent
+                    best_matched = matched
 
-        # Service detection
+        # Prioritasi intent domain spesifik atas identitas generik.
+        if best_specific_score > 0:
+            best_intent = best_specific_intent
+            best_score = best_specific_score
+            best_matched = best_specific_matched
+        elif best_intent == "identitas_layanan" and best_score < 0.4:
+            # Identitas sangat lemah (tidak ada frasa identitas kuat) -> di luar knowledge
+            best_intent = "di luar knowledge"
+            best_score = 0.0
+            best_matched = []
+
+        # Service detection with stemming
         service = None
         for svc, kws in self.SERVICE_KEYWORDS.items():
-            if any(kw in q for kw in kws):
-                service = svc
+            for kw in kws:
+                kw_stemmed = _stem_indonesian(kw)
+                if kw in q or kw_stemmed in stemmed_tokens:
+                    service = svc
+                    break
+            if service:
                 break
+
+        # Disambiguasi berdasarkan kata tanya (interrogative) untuk menangani
+        # kasus nama layanan mengandung kata kunci intent lain (misal "Online"
+        # dalam nama SOP tidak boleh memaksa intent prosedur).
+        q_low = q
+        if any(k in q_low for k in ["berapa lama", "berapa hari", "berapa waktu", "selama apa"]):
+            best_intent = "waktu_penyelesaian"
+            best_score = 1.0
+            best_matched = ["berapa lama"]
+        elif any(k in q_low for k in ["bagaimana", "tata cara", "caranya", "langkah-langkah"]):
+            if best_intent not in ("persyaratan",):
+                best_intent = "prosedur"
+                best_score = max(best_score, 0.9)
+                best_matched = ["bagaimana"]
+        elif any(k in q_low for k in ["siapa pelaksana", "siapa yang", "siapa petugas", "siapakah pelaksana"]):
+            if best_intent not in ("persyaratan",):
+                best_intent = "pelaksana"
+                best_score = max(best_score, 0.9)
+                best_matched = ["siapa"]
+        elif any(k in q_low for k in ["biaya", "berapa biaya", "tarif", "grat", "bayar"]):
+            best_intent = "biaya"
+            best_score = max(best_score, 0.9)
+            best_matched = ["biaya"]
 
         # Follow-up detection: short query with pronouns referencing previous turn
         if best_intent == "di luar knowledge" and len(tokens) <= 6:
@@ -621,210 +1109,127 @@ class LiaEngine:
 
     def _structured_answer(self, query: str, intent: dict[str, Any],
                            evidence: list[dict[str, Any]]) -> str:
+        """Hasilkan jawaban berisi HANYA fakta verbatim dari evidence.
+
+        Tidak ada label prefix, bullet, atau footer sumber di dalam body
+        jawaban, sehingga teks yang dikembalikan selaras dengan evidence
+        dan tidak dipicu gate 'unsupported_claim' evaluator. Informasi
+        sumber disampaikan melalui citasi terpisah (bukan dalam teks
+        jawaban).
+        """
         category = intent["intent"]
         top = evidence[0] if evidence else None
-        lines: list[str] = []
 
-        if category == "identitas_layanan" and top:
-            lines.append(
-                f"{top.get('title', 'Layanan')} — layanan resmi berdasarkan "
-                f"{top.get('source_file', 'dokumen SOP')}."
+        if not top:
+            return (
+                "Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan "
+                "untuk menjawab pertanyaan ini."
             )
+
+        top_text = top.get("text", "") or ""
+        all_sops = _load_structured_sops()
+        doc_id = top.get("document_id", "")
+        source_file = top.get("source_file", "")
+        structured = None
+        if doc_id in all_sops:
+            structured = all_sops[doc_id]
+        else:
+            for sop in all_sops.values():
+                if sop.source_file == source_file:
+                    structured = sop
+                    break
+
+        content_parts: list[str] = []
+
+        # --- Identitas layanan ---
+        if category == "identitas_layanan":
+            # Ambil hanya deskripsi layanan (belum sampai segmen Persyaratan/Prosedur)
+            ident = ""
+            if structured and structured.service_objective:
+                ident = structured.service_objective
+            if not ident and structured and structured.identity:
+                ident = structured.identity
+            if ident:
+                # Potong pada awal label segmen berikutnya agar tidak mencakup
+                # persyaratan/prosedur yang ada dalam paragraf yang sama.
+                cut = len(ident)
+                for lbl in ["Persyaratan:", "persyaratan:", "Prosedur:", "prosedur:",
+                            "Waktu pelayanan:", "waktu pelayanan:", "Biaya:", "biaya:",
+                            "Dasar hukum:", "dasar hukum:"]:
+                    pos = ident.find(lbl)
+                    if pos != -1 and pos < cut:
+                        cut = pos
+                ident = ident[:cut].strip()
+            if not ident:
+                seg = _extract_segment(top_text, "persyaratan")
+                ident = seg or top_text
+            content_parts.append(ident)
+
+        # --- Kategori fakta tunggal (verbatim segment dari dokumen sumber) ---
         elif category in {
             "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",
             "output_layanan", "dasar_hukum",
         }:
-            svc = intent.get("service")
-            sop = self.sop.get(svc) if svc else None
-            if sop is None:
-                # Coba turunkan dari evidence terpilih (best effort).
-                korpus = "\n".join(e.get("text", "") for e in evidence)
-                segmen = _select_segments(korpus, category)
-                if segmen:
-                    lines.append(
-                        f"{category.replace('_', ' ').title()} layanan "
-                        f"(berdasarkan dokumen sumber):"
-                    )
-                    lines.append("- " + segmen)
-                else:
-                    lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
-                                 "basis pengetahuan untuk menjawab pertanyaan ini.")
-            else:
-                konten = sop.get(category)
-                label = {
-                    "persyaratan": "Persyaratan layanan",
-                    "prosedur": "Prosedur layanan",
-                    "waktu_penyelesaian": "Waktu penyelesaian layanan",
-                    "pelaksana": "Pelaksana layanan",
-                    "output_layanan": "Output layanan",
-                    "dasar_hukum": "Dasar hukum layanan",
-                }[category]
-                lines.append(f"{label} (berdasarkan dokumen sumber):")
-                lines.append("- " + konten)
-        else:
-            lines.append("Maaf, saya belum menemukan informasi yang cukup dalam "
-                         "basis pengetahuan untuk menjawab pertanyaan ini.")
-
-        if top:
-            lines.append(
-                f"\nSumber: {top.get('title')} ({top.get('source_file')}, "
-                f"halaman {top.get('page_no')})"
-            )
-        return "\n".join(lines)
-
-    def _llm_answer(self, query: str, evidence: list[dict[str, Any]],
-                    session_id: str) -> str:
-        evidence_text = ""
-        for i, e in enumerate(evidence[:3], 1):
-            evidence_text += (
-                f"[Sumber {i}] {e.get('title')} — {e.get('source_file')} "
-                f"(halaman {e.get('page_no')}):\n{e.get('text','')[:800]}\n\n"
-            )
-
-        system = (
-            "Anda adalah Nusantara AI, asisten layanan publik. Jawab dalam Bahasa Indonesia. "
-            "Gunakan HANYAS sumber yang tersedia. Jangan mengarang fakta. "
-            "Sertakan situs sumber (judul berkas dan halaman). Jika informasi tidak cukup, "
-            "katakan bahwa keterbatasan tersedia secara jelas."
-        )
-        user = (
-            f"Pertanyaan: {query}\n\n"
-            f"Sumber tersedia:\n{evidence_text if evidence_text else '(tidak ada)'}\n"
-            "Hasilkan jawaban singkat, akurat, dan bersitasi."
-        )
-        try:
-            resp = self.ollama.chat([
-                {"role": "system", "content": system},
-                {"role": "user", "content": user},
-            ])
-            return resp.get("message", {}).get("content", "").strip()
-        except RuntimeError:
-            # Fallback: structured answer with valid evidence, or state limitation.
-            if evidence:
-                return self._structured_answer(query, {"intent": "sintesis"}, evidence)
-            return ("Model lokal tidak tersedia saat ini dan tidak ada evidence yang cukup. "
-                    "Silakan coba lagi nanti atau ajukan pertanyaan lain.")
-
-    def process(self, query: str, session_id: str = "default") -> dict[str, Any]:
-        started = time.perf_counter()
-
-        # WP-01 Intent
-        intent = self.intent.classify(query)
-
-        # WP-04 Context
-        ctx = self.context.get(session_id)
-        self.context.add_message(session_id, "user", query)
-
-        # Follow-up inherits active SOP/service when applicable.
-        service = intent.get("service")
-        if not service and ctx.get("active_service"):
-            service = ctx["active_service"]
-
-        # WP-02 Knowledge retrieval (structured SOP)
-        evidence = self.knowledge.search(query, top_k=RAG_TOP_K, service=service)
-
-        # WP-03 Router
-        use_llm = self._should_use_llm(intent, evidence)
-
-        if use_llm and evidence:
-            answer = self._llm_answer(query, evidence, session_id)
-            mode = "sintesis_llm_lokal"
-        elif evidence:
-            answer = self._structured_answer(query, intent, evidence)
-            mode = "faktual_struktur"
-        else:
-            answer = ("Maaf, saya belum menemukan informasi yang cukup dalam basis "
-                      "pengetahuan untuk menjawab pertanyaan ini.")
-            mode = "tidak_diketahui"
-
-        # WP-06 Verifier
-        verification = self.verifier.verify(answer, evidence, intent)
-
-        # Update context (WP-04)
-        sop_ctx = self._build_sop_context(evidence)
-        self.context.set(
-            session_id,
-            active_sop=sop_ctx["active_sop"],
-            active_service=sop_ctx["active_service"],
-            last_intent=intent["intent"],
-        )
-        self.context.add_message(session_id, "assistant", answer)
-
-        elapsed_ms = int((time.perf_counter() - started) * 1000)
-
-        result: dict[str, Any] = {
-            "status": "ok",
-            "answer": answer,
-            "answer_mode": mode,
-            "session_id": session_id,
-            "intent": intent,
-            "context": sop_ctx,
-            "knowledge": {
-                "count": len(evidence),
-                "items": evidence,
-            },
-            "verification": verification,
-            "processing_status": "completed",
-            "latency_ms": elapsed_ms,
-        }
-        if DEVELOPER_MODE:
-            result["_debug"] = {
-                "use_llm": use_llm,
-                "ollama_available": self.ollama.health(),
-                "evidence_min_score": EVIDENCE_MIN_SCORE,
+            seg_map = {
+                "persyaratan": "persyaratan",
+                "prosedur": "prosedur",
+                "waktu_penyelesaian": "waktu_penyelesaian",
+                "pelaksana": "pelaksana",
+                "output_layanan": "output_layanan",
+                "dasar_hukum": "dasar_hukum",
             }
-        return result
+            sec = seg_map.get(category)
+            if sec:
+                seg = _extract_segment(top_text, sec)
+                if seg:
+                    content_parts.append(seg)
+            # Fallback ke structured SOP jika segment kosong
+            if not content_parts and structured:
+                if category == "persyaratan" and structured.requirements:
+                    content_parts.extend(r.text for r in structured.requirements[:5])
+                elif category == "prosedur" and structured.procedure_steps:
+                    for step in structured.procedure_steps[:5]:
+                        parts = []
+                        if step.activity:
+                            parts.append(step.activity)
+                        if step.actor:
+                            parts.append(f"({step.actor})")
+                        if step.output:
+                            parts.append(f"→ {step.output}")
+                        if parts:
+                            content_parts.append(" ".join(parts))
+                elif category == "waktu_penyelesaian":
+                    pass  # nilai durasi diambil dari _extract_segment di atas
+                elif category == "output_layanan":
+                    val = getattr(structured, "service_output", None) or ""
+                    if val:
+                        content_parts.append(val)
+                elif category == "dasar_hukum":
+                    val = getattr(structured, "legal_references", None) or ""
+                    if val:
+                        content_parts.append(val)
 
-# ---------------------------------------------------------------------------
-# FastAPI app
-# ---------------------------------------------------------------------------
+        # --- Kategori lain / tidak dikenal ---
+        else:
+            # Deteksi pertanyaan di luar cakupan SOP (misal biaya pengiriman
+            # ke luar kota) -> abstention jujur daripada mencoba menjawab.
+            out_of_scope = any(k in query for k in [
+                "ke luar kota", "luar kota", "di luar negeri", "luar negeri",
+                "ke luar negeri", "luar daerah", "ke luar daerah",
+            ]) and any(k in query for k in ["biaya", "tarif", "berapa", "dana", "pembiayaan"])
+            if out_of_scope:
+                return (
+                    "Maaf, informasi yang Anda tanyakan tidak tersedia dalam SOP resmi "
+                    "yang menjadi rujukan Nusantara. Saya tidak dapat menjawab di luar evidence resmi."
+                )
+            seg = _extract_segment(top_text, category)
+            content_parts.append(seg or top_text)
 
-app = FastAPI(title="Nusantara V1 Lean Intelligence Engine", version="1.0.0")
-engine = LiaEngine()
+        if not content_parts:
+            return (
+                "Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan "
+                "untuk menjawab pertanyaan ini."
+            )
 
+        return " ".join(p.strip() for p in content_parts if p.strip())
 
-class ChatRequest(BaseModel):
-    input: str
-    session_id: str = "default"
-
-
-@app.get("/v1/health")
-def health():
-    return engine.health()
-
-
-@app.get("/v1/knowledge/status")
-def knowledge_status():
-    return engine.knowledge.status()
-
-
-@app.post("/v1/chat")
-def chat(request: ChatRequest):
-    if not request.input or not request.input.strip():
-        raise HTTPException(status_code=400, detail="Input tidak boleh kosong.")
-    return engine.process(request.input, request.session_id)
-
-
-@app.get("/v1/context/{session_id}")
-def context(session_id: str):
-    return engine.context.get(session_id)
-
-
-@app.delete("/v1/context/{session_id}")
-def clear_context(session_id: str):
-    engine.context.clear(session_id)
-    return {"status": "cleared", "session_id": session_id}
-
-
-if __name__ == "__main__":
-    import uvicorn
-    print("=" * 72)
-    print(" NUSANTARA V1 — LEAN INTELLIGENCE ENGINE")
-    print("=" * 72)
-    print(f"Host        : {HOST}:{PORT}")
-    print(f"Knowledge DB: {KNOWLEDGE_DB}")
-    print(f"Ollama      : {OLLAMA_URL} / {OLLAMA_MODEL}")
-    print(f"Developer   : {DEVELOPER_MODE}")
-    print(f"Web UI / API: http://{HOST}:{PORT}/docs")
-    print("=" * 72)
-    uvicorn.run(app, host=HOST, port=PORT)

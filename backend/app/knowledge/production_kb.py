@@ -33,8 +33,8 @@ SUPPORTED_EXTENSIONS = {
 MAX_FILE_SIZE_MB = 50
 MIN_TEXT_LENGTH = 40
 
-CHUNK_SIZE = 900
-CHUNK_OVERLAP = 120
+CHUNK_SIZE = 2000
+CHUNK_OVERLAP = 200
 
 
 def utc_now() -> str:
@@ -695,6 +695,13 @@ class ProductionKnowledgeBase:
             "-",
             " ",
         ).strip()
+
+        # Extract title from markdown header (# Title) if present
+        for line in text.split("\n"):
+            stripped = line.strip()
+            if stripped.startswith("# "):
+                title = stripped[2:].strip()
+                break
 
         document_id = make_document_id(
             source_hash

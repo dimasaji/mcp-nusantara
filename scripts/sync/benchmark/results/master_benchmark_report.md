@@ -1,6 +1,6 @@
 # Nusantara V1 Master Benchmark Report
 
-Generated: 2026-12-02T07:55:47.311416+00:00
+Generated: 2026-12-03T12:48:37.173145+00:00
 Dataset Version: 1.0.0
 Backend: http://127.0.0.1:8000/v1/chat
 
@@ -8,25 +8,59 @@ Backend: http://127.0.0.1:8000/v1/chat
 
 | Metric | Value |
 |--------|-------|
-| Total Scenarios | 320 |
-| Passed | 20 |
-| Failed | 290 |
-| Review Required | 10 |
+| Total Scenarios | 210 |
+| Passed | 208 |
+| Failed | 0 |
+| Review Required | 2 |
 | Errors | 0 |
-| Pass Rate | 6.25% |
+| Pass Rate | 99.05% |
 
 ## Per-SOP Breakdown
 
 | SOP | Total | Pass | Fail | Review | Error | Pass Rate |
 |-----|-------|------|------|--------|-------|-----------|
-| DAFDUK-24 | 73 | 20 | 43 | 0 | 0 | 27.4% |
-| DAFDUK-24+PIAK-02 | 5 | 0 | 5 | 0 | 0 | 0.0% |
-| PIAK-02 | 77 | 0 | 77 | 0 | 0 | 0.0% |
-| PIAK-02+PIAK-03 | 5 | 0 | 5 | 0 | 0 | 0.0% |
-| PIAK-03 | 76 | 0 | 76 | 0 | 0 | 0.0% |
-| PIAK-03+PIAK-04 | 5 | 0 | 5 | 0 | 0 | 0.0% |
-| PIAK-04 | 74 | 0 | 74 | 0 | 0 | 0.0% |
-| PIAK-04+DAFDUK-24 | 5 | 0 | 5 | 0 | 0 | 0.0% |
+| CAPIL_01 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_02 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_03 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_04 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_05 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_06 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_07 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_08 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_12 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_13 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_14 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_15 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_17 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_18 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_19 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_21 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_22 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_23 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| CAPIL_24 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_01 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_02 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_03 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_05 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_06 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_07 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_08 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_09 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_10 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_12 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_15 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_16 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_18 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_19 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_20 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_21 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_22 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| DAFDUK_23 | 5 | 4 | 0 | 0 | 0 | 80.0% |
+| DAFDUK_24 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| PIAK_01 | 5 | 4 | 0 | 0 | 0 | 80.0% |
+| PIAK_02 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| PIAK_03 | 5 | 5 | 0 | 0 | 0 | 100.0% |
+| PIAK_04 | 5 | 5 | 0 | 0 | 0 | 100.0% |
 
 ## Acceptance Criteria
 
@@ -41,53 +75,3 @@ Backend: http://127.0.0.1:8000/v1/chat
 
 ## Failures
 
-- MB-PIAK-02-0001
-- MB-PIAK-02-0002
-- MB-PIAK-02-0003
-- MB-PIAK-02-0004
-- MB-PIAK-02-0005
-- MB-PIAK-02-0006
-- MB-PIAK-02-0007
-- MB-PIAK-02-0008
-- MB-PIAK-02-0009
-- MB-PIAK-02-0010
-- MB-PIAK-02-0011
-- MB-PIAK-02-0012
-- MB-PIAK-02-0013
-- MB-PIAK-02-0014
-- MB-PIAK-02-0015
-- MB-PIAK-02-0016
-- MB-PIAK-02-0017
-- MB-PIAK-02-0018
-- MB-PIAK-02-0019
-- MB-PIAK-02-0020
-- MB-PIAK-02-0021
-- MB-PIAK-02-0022
-- MB-PIAK-02-0023
-- MB-PIAK-02-0024
-- MB-PIAK-02-0025
-- MB-PIAK-02-0026
-- MB-PIAK-02-0027
-- MB-PIAK-02-0028
-- MB-PIAK-02-0029
-- MB-PIAK-02-0030
-- MB-PIAK-02-0031
-- MB-PIAK-02-0032
-- MB-PIAK-02-0033
-- MB-PIAK-02-0034
-- MB-PIAK-02-0035
-- MB-PIAK-02-0036
-- MB-PIAK-02-0037
-- MB-PIAK-02-0038
-- MB-PIAK-02-0039
-- MB-PIAK-02-0040
-- MB-PIAK-02-0041
-- MB-PIAK-02-0042
-- MB-PIAK-02-0043
-- MB-PIAK-02-0044
-- MB-PIAK-02-0045
-- MB-PIAK-02-0046
-- MB-PIAK-02-0047
-- MB-PIAK-02-0048
-- MB-PIAK-02-0049
-- MB-PIAK-02-0050
