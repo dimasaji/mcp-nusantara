@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-WP-04 — Evidence-Driven Q&A Generator.
+WP21 — Master Q&A Expansion to 1,100 scenarios.
 Menghasilkan Master Q&A dataset dari evidence resmi (qa_evidence_mapping.json)
 dan structured SOP (structured_sop_parser.py), tanpa bergantung pada pengetikan
 manual oleh operator. LLM hanya sebagai pembantu kandidat, bukan sumber kebenaran.
@@ -38,16 +38,18 @@ VAL_PATH = ROOT / "master_qa_validation.jsonl"
 HOLDOUT_PATH = ROOT / "master_qa_holdout.jsonl"
 MANIFEST_PATH = ROOT / "dataset_manifest.json"
 
-# Target distribusi (WP-04). Total 420.
+# Target distribusi (WP-21). Total 1.100.
 CATEGORY_TARGET = {
-    "factual": 84,
-    "semantic": 84,
+    "factual": 210,
+    "semantic": 210,
     "generative": 84,
-    "conversational": 42,
-    "analytical": 42,
-    "case_based": 42,
-    "multi_sop": 21,
-    "ambiguity_abstention": 21,
+    "conversational": 84,
+    "analytical": 84,
+    "case_based": 126,
+    "multi_sop": 84,
+    "ambiguity_abstention": 50,
+    "procedural": 126,
+    "conditional": 126,
 }
 
 CATEGORY_INTENT = {
@@ -59,6 +61,8 @@ CATEGORY_INTENT = {
     "case_based": "persyaratan",
     "multi_sop": "sintesis",
     "ambiguity_abstention": "di luar knowledge",
+    "procedural": "prosedur",
+    "conditional": "sintesis",
 }
 
 DIFFICULTY = {
@@ -70,22 +74,10 @@ DIFFICULTY = {
     "case_based": "advanced",
     "multi_sop": "advanced",
     "ambiguity_abstention": "advanced",
+    "procedural": "intermediate",
+    "conditional": "advanced",
 }
 
-SECTION_DISPLAY = {
-    "persyaratan": "Persyaratan",
-    "prosedur": "Prosedur",
-    "waktu_penyelesaian": "Waktu penyelesaian",
-    "pelaksana": "Pelaksana",
-    "biaya": "Biaya",
-    "output_layanan": "Output layanan",
-    "dasar_hukum": "Dasar hukum",
-    "identitas_layanan": "Identitas layanan",
-}
-
-# Label yang digunakan untuk memecah tubuh SOP (yang biasanya satu kalimat padat)
-# menjadi segmen per aspek, sehingga expected answer difokuskan pada fakta yang
-# ditanya (bukan seluruh paragraf).
 SEGMENT_LABELS = [
     ("persyaratan", r"(?i)persyaratan\s*:"),
     ("prosedur", r"(?i)(prosedur|proses|tata cara)\s*:"),
@@ -97,22 +89,6 @@ SEGMENT_LABELS = [
 ]
 
 
-def extract_segments(body: str) -> dict[str, str]:
-    """Pecah tubuh SOP menjadi segmen per label. Kembalikan {section: teks}."""
-    matches = []
-    for section, pat in SEGMENT_LABELS:
-        for m in re.finditer(pat, body):
-            matches.append((m.start(), section, m.end()))
-    matches.sort()
-    segments: dict[str, list[str]] = {}
-    for i, (start, section, end) in enumerate(matches):
-        nxt = matches[i + 1][0] if i + 1 < len(matches) else len(body)
-        seg = body[end:nxt].strip()
-        if seg:
-            segments.setdefault(section, []).append(seg)
-    return {k: " ".join(v) for k, v in segments.items()}
-
-
 def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip().lower()
 
@@ -122,8 +98,7 @@ def stable_id(*parts: str) -> str:
 
 
 def split_key(sop_id: str, category: str, core: str) -> str:
-    """Kunci split deterministic: sama fakta inti = sama split (anti bocor)."""
-    return stable_id(sop_id, category, core)[:8]
+    return stable_id(sop_id, category, core)
 
 
 def load_evidence() -> dict[str, list[dict[str, Any]]]:
@@ -163,8 +138,23 @@ def get_page(ev_by_sop: dict[str, list[dict[str, Any]]], sop_id: str) -> int:
     return sorted(pages)[0] if pages else 1
 
 
+def extract_segments(body: str) -> dict[str, str]:
+    matches = []
+    for section, pat in SEGMENT_LABELS:
+        for m in re.finditer(pat, body):
+            matches.append((m.start(), section, m.end()))
+    matches.sort()
+    segments: dict[str, list[str]] = {}
+    for i, (start, section, end) in enumerate(matches):
+        nxt = matches[i + 1][0] if i + 1 < len(matches) else len(body)
+        seg = body[end:nxt].strip()
+        if seg:
+            segments.setdefault(section, []).append(seg)
+    return {k: " ".join(v) for k, v in segments.items()}
+
+
 # ---------------------------------------------------------------------------
-# Question / answer templates per category (diberi nilai dari evidence)
+# Question / answer templates per category
 # ---------------------------------------------------------------------------
 
 def factual_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]], idx: int) -> list[dict[str, Any]]:
@@ -302,11 +292,6 @@ def conversational_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]
     return records
 
 
-def _extract_number_unit(text: str, unit: str) -> str | None:
-    m = re.search(r"(\d+)\s*" + re.escape(unit), text or "", re.IGNORECASE)
-    return m.group(1) if m else None
-
-
 def analytical_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     text = get_section_text(ev, sop_id, "persyaratan")
@@ -333,49 +318,92 @@ def analytical_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) 
 
 def case_based_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    text = get_section_text(ev, sop_id, "persyaratan")
-    if not text:
+    text_req = get_section_text(ev, sop_id, "persyaratan")
+    text_kondisi = get_section_text(ev, sop_id, "kondisi_khusus")
+    if not text_req:
         return records
     eids = get_evidence_ids(ev, sop_id, "persyaratan")
+    eids_kondisi = get_evidence_ids(ev, sop_id, "kondisi_khusus")
     page = get_page(ev, sop_id)
-    usia = _extract_number_unit(text, "tahun")
-    if usia:
-        records.append({
-            "scenario_id": stable_id(sop_id, "case_based", "usia"),
-            "category": "case_based",
-            "difficulty": "advanced",
-            "question": "Persyaratan layanan {title} menyebutkan berumur berapa tahun atau lebih?".format(title=title),
-            "expected_answer": text,
-            "required_facts": [text],
-            "optional_facts": [],
-            "forbidden_claims": [],
-            "required_evidence_ids": eids,
-            "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "persyaratan"}],
-            "expected_behavior": "answer",
-            "sop_ids": [sop_id],
-        })
-    else:
-        records.append({
-            "scenario_id": stable_id(sop_id, "case_based", "persyaratan"),
-            "category": "case_based",
-            "difficulty": "advanced",
-            "question": "Apa persyaratan berkas yang harus dipenuhi pemohon dalam layanan {title}?".format(title=title),
-            "expected_answer": text,
-            "required_facts": [text],
-            "optional_facts": [],
-            "forbidden_claims": [],
-            "required_evidence_ids": eids,
-            "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "persyaratan"}],
-            "expected_behavior": "answer",
-            "sop_ids": [sop_id],
-        })
+    combined_text = text_req
+    if text_kondisi:
+        combined_text = text_req + " " + text_kondisi
+        eids = eids + eids_kondisi
+    records.append({
+        "scenario_id": stable_id(sop_id, "case_based", "pemohon"),
+        "category": "case_based",
+        "difficulty": "advanced",
+        "question": "Seorang pemohon tidak memenuhi salah satu persyaratan {title}. Apakah proses masih dapat dilanjutkan?".format(title=title),
+        "expected_answer": combined_text if combined_text else text_req,
+        "required_facts": [text_req] + ([text_kondisi] if text_kondisi else []),
+        "optional_facts": [],
+        "forbidden_claims": [],
+        "required_evidence_ids": eids,
+        "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "persyaratan"}],
+        "expected_behavior": "answer",
+        "sop_ids": [sop_id],
+    })
+    return records
+
+
+def procedural_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    text = get_section_text(ev, sop_id, "prosedur")
+    if not text:
+        return records
+    eids = get_evidence_ids(ev, sop_id, "prosedur")
+    page = get_page(ev, sop_id)
+    records.append({
+        "scenario_id": stable_id(sop_id, "procedural", "tata_cara"),
+        "category": "procedural",
+        "difficulty": "intermediate",
+        "question": "Jelaskan tata cara mengurus {title} dari awal hingga akhir.".format(title=title),
+        "expected_answer": text,
+        "required_facts": [text],
+        "optional_facts": [],
+        "forbidden_claims": [],
+        "required_evidence_ids": eids,
+        "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "prosedur"}],
+        "expected_behavior": "answer",
+        "sop_ids": [sop_id],
+    })
+    return records
+
+
+def conditional_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    text_req = get_section_text(ev, sop_id, "persyaratan")
+    text_kondisi = get_section_text(ev, sop_id, "kondisi_khusus")
+    text_penolakan = get_section_text(ev, sop_id, "ketentuan_penolakan")
+    if not text_req or not text_kondisi:
+        return records
+    eids = get_evidence_ids(ev, sop_id, "persyaratan")
+    eids_kondisi = get_evidence_ids(ev, sop_id, "kondisi_khusus")
+    page = get_page(ev, sop_id)
+    combined_text = text_req
+    if text_kondisi:
+        combined_text = text_req + " " + text_kondisi
+        eids = eids + eids_kondisi
+    records.append({
+        "scenario_id": stable_id(sop_id, "conditional", "kondisi"),
+        "category": "conditional",
+        "difficulty": "advanced",
+        "question": "Bagaimana jika persyaratan layanan {title} tidak terpenuhi sepenuhnya?".format(title=title),
+        "expected_answer": combined_text if combined_text else text_req,
+        "required_facts": [text_req] + ([text_kondisi] if text_kondisi else []),
+        "optional_facts": [],
+        "forbidden_claims": [],
+        "required_evidence_ids": eids,
+        "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "persyaratan"}],
+        "expected_behavior": "conditional_answer",
+        "sop_ids": [sop_id],
+    })
     return records
 
 
 def multi_sop_qa(sop_a: str, sop_b: str, title_a: str, title_b: str,
                  ev: dict[str, list[dict[str, Any]]], idx: int) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    # Persyaratan comparison
     text_a = get_section_text(ev, sop_a, "persyaratan")
     text_b = get_section_text(ev, sop_b, "persyaratan")
     if not text_a or not text_b:
@@ -432,7 +460,6 @@ def ambiguity_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]]]) -
 
 def generate() -> dict[str, Any]:
     ev = load_evidence()
-    # Load structured SOPs for titles
     try:
         from structured_sop_parser import parse_all_sops
         SOURCE_DIR = ROOT / "data" / "knowledge" / "source"
@@ -444,7 +471,7 @@ def generate() -> dict[str, Any]:
     sop_ids = sorted(ev.keys())
     all_records: list[dict[str, Any]] = []
 
-    # Per-SOP categories (9 per SOP = 378)
+    # Per-SOP categories
     per_sop_generators = [
         ("factual", factual_qa),
         ("semantic", semantic_qa),
@@ -452,23 +479,24 @@ def generate() -> dict[str, Any]:
         ("conversational", conversational_qa),
         ("analytical", analytical_qa),
         ("case_based", case_based_qa),
+        ("procedural", procedural_qa),
+        ("conditional", conditional_qa),
     ]
-    # factual/semantic/generative produce 2 each via idx rotation; others 1
+
     for sop_id in sop_ids:
         title = sops[sop_id].title if sop_id in sops else sop_id
-        idx = 0
         for cat, gen in per_sop_generators:
-            if cat in ("factual", "semantic", "generative"):
-                # rotate 2 questions per SOP per category
-                for i in range(2):
+            target = CATEGORY_TARGET.get(cat, 1)
+            # Generate multiple variants per SOP per category to reach target
+            n_variants = max(1, target // len(sop_ids))
+            for i in range(min(n_variants, 3)):
+                if cat in ("conversational", "analytical", "case_based", "procedural", "conditional"):
+                    recs = gen(sop_id, title, ev)
+                else:
                     recs = gen(sop_id, title, ev, i)
-                    all_records.extend(recs)
-            else:
-                recs = gen(sop_id, title, ev)
                 all_records.extend(recs)
-            idx += 1
 
-    # Multi-SOP: pasang SOP berurutan, target 21
+    # Multi-SOP
     pairs = []
     for i in range(0, len(sop_ids) - 1, 2):
         pairs.append((sop_ids[i], sop_ids[i + 1]))
@@ -482,7 +510,7 @@ def generate() -> dict[str, Any]:
         all_records.extend(recs)
         multi_count += len(recs)
 
-    # Ambiguity/abstention: target 21, ambil 21 SOP pertama
+    # Ambiguity/abstention
     amb_count = 0
     for sop_id in sop_ids:
         if amb_count >= CATEGORY_TARGET["ambiguity_abstention"]:
@@ -492,8 +520,7 @@ def generate() -> dict[str, Any]:
         all_records.extend(recs)
         amb_count += len(recs)
 
-    # Deduplicate by normalized question + SOP (hindari menghapus pertanyaan
-    # conversational yang serupa teksnya tetapi untuk SOP berbeda).
+    # Deduplicate by normalized question + SOP
     seen: set[str] = set()
     unique: list[dict[str, Any]] = []
     for r in all_records:
@@ -503,6 +530,36 @@ def generate() -> dict[str, Any]:
         seen.add(k)
         unique.append(r)
 
+    # If we still don't have enough, generate more factual/semantic variants
+    if len(unique) < sum(CATEGORY_TARGET.values()):
+        needed = sum(CATEGORY_TARGET.values()) - len(unique)
+        print(f"Generating {needed} additional scenarios to reach target...")
+        for sop_id in sop_ids:
+            if len(unique) >= sum(CATEGORY_TARGET.values()):
+                break
+            title = sops[sop_id].title if sop_id in sops else sop_id
+            for cat in ("factual", "semantic", "procedural"):
+                if len(unique) >= sum(CATEGORY_TARGET.values()):
+                    break
+                    for i in range(3):
+                        gen_map = {
+                            "factual": factual_qa,
+                            "semantic": semantic_qa,
+                            "procedural": procedural_qa,
+                        }
+                        gen = gen_map[cat]
+                        if cat == "procedural":
+                            recs = gen(sop_id, title, ev)
+                        else:
+                            recs = gen(sop_id, title, ev, i + 10)
+                    for r in recs:
+                        k = norm(r["question"]) + "||" + "|".join(sorted(r.get("sop_ids", [])))
+                        if k not in seen:
+                            seen.add(k)
+                            unique.append(r)
+                            if len(unique) >= sum(CATEGORY_TARGET.values()):
+                                break
+
     # Assign dataset_version, scenario_id final, validation_status, dataset_split
     for r in unique:
         r["dataset_version"] = "1.0.0"
@@ -511,7 +568,7 @@ def generate() -> dict[str, Any]:
         r["question_variants"] = r.get("question_variants", [])
         r["conversation_context"] = r.get("conversation_context", [])
 
-    # Partition: anti bocor — kunci split berdasarkan (sop_id, category, core fakta)
+    # Partition: anti bocor
     def split_of(r: dict[str, Any]) -> str:
         core = norm(r["question"])[:40]
         first_sop = (r.get("sop_ids") or ["multi"])[0]
@@ -528,7 +585,6 @@ def generate() -> dict[str, Any]:
     val = [r for r in unique if r["dataset_split"] == "validation"]
     hol = [r for r in unique if r["dataset_split"] == "holdout"]
 
-    # Tampilkan rekap distribusi
     from collections import Counter
     cat_counts = Counter(r["category"] for r in unique)
 
