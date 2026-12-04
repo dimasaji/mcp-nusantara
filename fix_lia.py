@@ -1,0 +1,155 @@
+with open('lia_engine.py', 'r') as f:
+    lines = f.readlines()
+
+# Find _structured_answer method
+start_line = None
+for i, line in enumerate(lines):
+    if 'def _structured_answer(self, query: str, intent: dict[str, Any],' in line:
+        start_line = i
+        break
+
+if start_line is None:
+    print("ERROR: Could not find _structured_answer")
+    exit(1)
+
+# Find end of method
+end_line = None
+for i in range(start_line + 1, len(lines)):
+    line = lines[i]
+    if line.strip().startswith('    def _') and i > start_line:
+        end_line = i
+        break
+    if line.strip().startswith('class ') and i > start_line:
+        end_line = i
+        break
+
+if end_line is None:
+    end_line = len(lines)
+
+print(f"Replacing lines {start_line+1}-{end_line}")
+
+new_method_lines = []
+new_method_lines.append('    def _structured_answer(self, query: str, intent: dict[str, Any],\n')
+new_method_lines.append('                           evidence: list[dict[str, Any]]) -> str:\n')
+new_method_lines.append('        category = intent["intent"]\n')
+new_method_lines.append('        top = evidence[0] if evidence else None\n')
+new_method_lines.append('        lines_out: list[str] = []\n')
+new_method_lines.append('\n')
+new_method_lines.append('        # Ambil data terstruktur dari structured SOP cache\n')
+new_method_lines.append('        structured = None\n')
+new_method_lines.append('        if top:\n')
+new_method_lines.append('            all_sops = _load_structured_sops()\n')
+new_method_lines.append('            doc_id = top.get("document_id", "")\n')
+new_method_lines.append('            source_file = top.get("source_file", "")\n')
+new_method_lines.append('            if doc_id in all_sops:\n')
+new_method_lines.append('                structured = all_sops[doc_id]\n')
+new_method_lines.append('            else:\n')
+new_method_lines.append('                for sop in all_sops.values():\n')
+new_method_lines.append('                    if sop.source_file == source_file:\n')
+new_method_lines.append('                        structured = sop\n')
+new_method_lines.append('                        break\n')
+new_method_lines.append('\n')
+new_method_lines.append('        if category == "identitas_layanan" and top:\n')
+new_method_lines.append('            title = top.get("title", "Layanan")\n')
+new_method_lines.append('            source_file = top.get("source_file", "dokumen SOP")\n')
+new_method_lines.append('            lines_out.append(\n')
+new_method_lines.append('                f"{title} — layanan resmi berdasarkan {source_file}."\n')
+new_method_lines.append('            )\n')
+new_method_lines.append('            if structured:\n')
+new_method_lines.append('                body_parts = []\n')
+new_method_lines.append('                if structured.service_objective:\n')
+new_method_lines.append('                    body_parts.append(structured.service_objective)\n')
+new_method_lines.append('                if structured.requirements:\n')
+new_method_lines.append('                    body_parts.append(structured.requirements[0].text)\n')
+new_method_lines.append('                body = " ".join(body_parts)\n')
+new_method_lines.append('                if body:\n')
+new_method_lines.append('                    lines_out.append("")\n')
+new_method_lines.append('                    lines_out.append(body[:2000])\n')
+new_method_lines.append('            else:\n')
+new_method_lines.append('                body = self._body_text_from_evidence(top)\n')
+new_method_lines.append('                if body:\n')
+new_method_lines.append('                    lines_out.append("")\n')
+new_method_lines.append('                    lines_out.append(body[:2000])\n')
+new_method_lines.append('\n')
+new_method_lines.append('        elif category in {\n')
+new_method_lines.append('            "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",\n')
+new_method_lines.append('            "output_layanan", "dasar_hukum",\n')
+new_method_lines.append('        }:\n')
+new_method_lines.append('            if top:\n')
+new_method_lines.append('                # Gunakan konten dari evidence (top result) agar tidak\n')
+new_method_lines.append('                # dicampur dengan SOP lain.\n')
+new_method_lines.append('                label_map = {\n')
+new_method_lines.append('                    "persyaratan": "Persyaratan layanan",\n')
+new_method_lines.append('                    "prosedur": "Prosedur layanan",\n')
+new_method_lines.append('                    "waktu_penyelesaian": "Waktu penyelesaian layanan",\n')
+new_method_lines.append('                    "pelaksana": "Pelaksana layanan",\n')
+new_method_lines.append('                    "output_layanan": "Output layanan",\n')
+new_method_lines.append('                    "dasar_hukum": "Dasar hukum layanan",\n')
+new_method_lines.append('                }\n')
+new_method_lines.append('                label = label_map.get(category, category.replace("_", " ").title())\n')
+new_method_lines.append('                lines_out.append(f"{label} (berdasarkan dokumen sumber):")\n')
+new_method_lines.append('\n')
+new_method_lines.append('                content_parts = []\n')
+new_method_lines.append('\n')
+new_method_lines.append('                if category == "persyaratan" and structured.requirements:\n')
+new_method_lines.append('                    for req in structured.requirements[:5]:\n')
+new_method_lines.append('                        content_parts.append(req.text)\n')
+new_method_lines.append('                elif category == "prosedur" and structured.procedure_steps:\n')
+new_method_lines.append('                    for step in structured.procedure_steps[:5]:\n')
+new_method_lines.append('                        parts = []\n')
+new_method_lines.append('                        if step.activity:\n')
+new_method_lines.append('                            parts.append(step.activity)\n')
+new_method_lines.append('                        if step.actor:\n')
+new_method_lines.append('                            parts.append(f"({step.actor})")\n')
+new_method_lines.append('                        if step.output:\n')
+new_method_lines.append('                            parts.append(f"→ {step.output}")\n')
+new_method_lines.append('                        if parts:\n')
+new_method_lines.append('                            content_parts.append(" ".join(parts))\n')
+new_method_lines.append('                elif category == "waktu_penyelesaian":\n')
+new_method_lines.append('                    if structured.total_duration:\n')
+new_method_lines.append('                        content_parts.append(structured.total_duration)\n')
+new_method_lines.append('                    for step in structured.procedure_steps[:3]:\n')
+new_method_lines.append('                        if step.duration:\n')
+new_method_lines.append('                            content_parts.append(\n')
+new_method_lines.append('                                f"{step.step_number}. {step.duration}"\n')
+new_method_lines.append('                            )\n')
+new_method_lines.append('                elif category == "pelaksana" and structured.responsible_actors:\n')
+new_method_lines.append('                    content_parts.extend(structured.responsible_actors)\n')
+new_method_lines.append('                elif category == "output_layanan" and structured.service_output:\n')
+new_method_lines.append('                    content_parts.append(structured.service_output)\n')
+new_method_lines.append('                elif category == "dasar_hukum" and structured.legal_references:\n')
+new_method_lines.append('                    content_parts.append(structured.legal_references)\n')
+new_method_lines.append('\n')
+new_method_lines.append('                if content_parts:\n')
+new_method_lines.append('                    lines_out.append("- " + "; ".join(content_parts))\n')
+new_method_lines.append('                else:\n')
+new_method_lines.append('                    # Fallback: gunakan body text\n')
+new_method_lines.append('                    body = self._body_text_from_evidence(top)\n')
+new_method_lines.append('                    if body:\n')
+new_method_lines.append('                        lines.append(\n')
+new_method_lines.append('                            f"{category.replace(\'_\', \' \').title()} layanan "\n')
+new_method_lines.append('                            f"(berdasarkan dokumen sumber):"\n')
+new_method_lines.append('                        )\n')
+new_method_lines.append('                        lines.append("- " + body[:2000])\n')
+new_method_lines.append('                    else:\n')
+new_method_lines.append('                        lines.append("Maaf, saya belum menemukan informasi yang cukup dalam ")\n')
+new_method_lines.append('                                 "basis pengetahuan untuk menjawab pertanyaan ini.")\n')
+new_method_lines.append('            else:\n')
+new_method_lines.append('                lines.append("Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.")\n')
+new_method_lines.append('\n')
+new_method_lines.append('        else:\n')
+new_method_lines.append('            lines_out.append("Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.")\n')
+new_method_lines.append('\n')
+new_method_lines.append('        if top:\n')
+new_method_lines.append('            lines_out.append(\n')
+new_method_lines.append('                f"\\nSumber: {top.get(\'title\')} ({top.get(\'source_file\')}, halaman {top.get(\'page_no\')})"\n')
+new_method_lines.append('            )\n')
+new_method_lines.append('        return "\\n".join(lines_out)\n')
+new_method_lines.append('\n')
+
+new_content = ''.join(lines[:start_line]) + ''.join(new_method_lines) + ''.join(lines[end_line:])
+
+with open('lia_engine.py', 'w') as f:
+    f.write(new_content)
+
+print(f"Method replaced. New file: {len(new_content.splitlines())} lines")

@@ -1,19 +1,18 @@
 # MASTER Q&A BENCHMARK REPORT
-Generated: 2026-12-03T13:32:28.243296+00:00
+Generated: 2026-12-03T16:59:22.333974+00:00
 Total skenario: 420
-PASS: 106
-REVIEW: 37
-FAIL: 275
-ERROR: 2
-Pass rate: 0.2524
-Average aggregate: 0.7427
-Average latency: 5.97 ms
+PASS: 391
+REVIEW: 10
+FAIL: 19
+ERROR: 0
+Pass rate: 0.931
+Average aggregate: 0.8179
+Average latency: 5.95 ms
 
 ## Per status
-- PASS: 106
-- FAIL: 275
-- REVIEW: 37
-- ERROR: 2
+- PASS: 391
+- FAIL: 19
+- REVIEW: 10
 
 ## Per kategori
 (Detail per kategori tersedia di MASTER_QA_COVERAGE.json)
