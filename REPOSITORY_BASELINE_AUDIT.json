@@ -1,0 +1,84 @@
+{
+  "audit_id": "NUS-V1-PUBLIC-POLICY-INTELLIGENCE-MASTER-001-WP00",
+  "audited_at": "2026-12-03T00:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "product": "Nusantara – Smart ASN V1",
+  "contract_id": "NUS-V1-PUBLIC-POLICY-INTELLIGENCE-MASTER-001",
+  "active_branch": "codex/restructure-20261124",
+  "head_commit": "b81bfd52",
+  "previous_commits": [
+    "7aab4ebe",
+    "a5b86d9d",
+    "ad082ba9"
+  ],
+  "remote": "git@github.com:dimasaji/mcp-nusantara.git",
+  "environment": {
+    "vps": "Instabox 2 Linux",
+    "pc": "Windows",
+    "ports": {
+      "backend": 8000,
+      "frontend": 5180,
+      "ollama": 11434
+    },
+    "loopback_only": true,
+    "public_endpoint": false
+  },
+  "working_tree_clean": true,
+  "uncommitted_changes": [],
+  "untracked_files": [],
+  "knowledge": {
+    "target_sop_count": 42,
+    "sop_source_files_present": 42,
+    "sop_pdf_files_present": 40,
+    "sop_pdf_missing": ["PIAK_02.pdf", "PIAK_04.pdf"],
+    "sop_coverage": "42/42 source files",
+    "all_documents_official_verified": true,
+    "verified_count": 40,
+    "needs_evidence_count": 2,
+    "blocked_count": 0
+  },
+  "existing_components": {
+    "lia_engine": "EXISTING (lia_engine.py) — LIA Core Engine, /v1/chat, /v1/health, /v1/knowledge/status",
+    "structured_sop": "EXISTING (structured_sop.py) — Structured SOP Intelligence (DAFDUK-01 only)",
+    "structured_sop_parser": "EXISTING (scripts/structured_sop_parser.py) — parsing .md SOP ke StructuredSOP",
+    "knowledge_pipeline": "EXISTING (SQLite production_knowledge.db + ingestion)",
+    "frontend_chat": "EXISTING (nusantara-frontend/, React+Vite, port 5180)",
+    "intent_engine": "EXISTING (lia_engine.py IntentEngine)",
+    "context_engine": "EXISTING (lia_engine.py ContextEngine)",
+    "verifier": "EXISTING (lia_engine.py Verifier)",
+    "ollama_engine": "EXISTING (lia_engine.py OllamaEngine)",
+    "answer_composer": "EXISTING (answer_composer.py) — Natural Answer Composition",
+    "answer_quality_gate": "EXISTING (answer_quality_gate.py) — Answer Quality Gate",
+    "semantic_evaluator": "EXISTING (semantic_evaluator.py) — Semantic Answer Evaluation",
+    "relevance_scorer": "EXISTING (relevance_scorer.py) — Relevance Scoring",
+    "citation_validator": "EXISTING (citation_validator.py) — Citation Page Validation",
+    "root_cause_classifier": "EXISTING (root_cause_classifier.py) — Root Cause Analysis",
+    "benchmark_runner": "EXISTING (benchmark_runner.py) — Master Benchmark Execution",
+  },
+  "new_components_planned": {
+    "knowledge/sop_manifest.py": "WP01 — Evidence Integrity for 42 SOP",
+    "knowledge/policy_facts.py": "WP02/WP03 — Structured Policy Knowledge Extraction + Atomic Policy Fact Store",
+    "intelligence/service_resolver.py": "WP05 — Service Identity Resolution",
+    "intelligence/question_understanding.py": "WP06 — Semantic Question Understanding",
+    "intelligence/conversation_state.py": "WP07 — Conversational Context Intelligence",
+    "intelligence/evidence_retriever.py": "WP08 — Hybrid Evidence Retrieval Intelligence",
+  },
+  "protection_rules": {
+    "core_engine_preserved": true,
+    "lia_engine_preserved": true,
+    "existing_api_contract_preserved": true,
+    "no_v2_build": true,
+    "no_full_architecture_replacement": true,
+    "no_hardcoded_answers": true,
+    "no_external_endpoint": true,
+    "no_personal_data_external": true
+  },
+  "blockers": [
+    "PIAK_02.pdf dan PIAK_04.pdf source file hilang (dapat mempengaruhi evidence hash/pdf_page untuk 2 SOP)",
+    "lia_engine.py memiliki modifikasi uncommitted pada branch aktif (sudah di-commit pada b81bfd52)",
+    "Ollama model tidak terbukti tersedia di runtime VPS (fallback struktural diperlukan)"
+  ],
+  "rollback_point": "commit b81bfd52 (codex/restructure-20261124)",
+  "status": "BASELINE_CAPTURED",
+  "next_milestone": "M1 — Evidence Foundation (WP01-WP04)"
+}

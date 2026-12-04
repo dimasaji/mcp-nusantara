@@ -1,0 +1,37 @@
+{
+  "manifest_id": "NUS-V1-PUBLIC-POLICY-INTELLIGENCE-MASTER-001-WP00-ROLLBACK",
+  "created_at": "2026-12-03T00:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "active_branch": "codex/restructure-20261124",
+  "head_commit": "b81bfd52",
+  "rollback_point_commit": "b81bfd52",
+  "rollback_point_message": "feat(qa-engineering): perbaikan retrieval, answer composition, dan evaluator untuk fase C/D",
+  "previous_stable_commit": "7aab4ebe",
+  "previous_stable_message": "chore(sync): catat commit SHA aktual dan status sinkronisasi PC",
+  "reference_commit": "ad082ba9",
+  "reference_message": "fix(benchmark): fix body text extraction for structured SOP, 207/210 PASS",
+  "rollback_instructions": {
+    "step1": "git checkout codex/restructure-20261124",
+    "step2": "git reset --hard b81bfd52",
+    "step3": "git push origin codex/restructure-20261124 --force (hanya jika diizinkan operator)",
+    "step4": "Verifikasi working tree clean",
+    "step5": "Verifikasi lia_engine.py berfungsi dengan /v1/chat"
+  },
+  "conditions_for_rollback": [
+    "Critical regression setelah implementasi WP01-WP30",
+    "Master Q&A dataset rusak atau tidak dapat diverifikasi",
+    "Evaluator menghasilkan false PASS kritis",
+    "Runtime chat API error yang tidak dapat diperbaiki",
+    "Data loss pada knowledge database"
+  ],
+  "conditions_for_no_rollback": [
+    "Perbaikan incremental yang berhasil diuji",
+    "Master Q&A 420 skenario 100% VERIFIED",
+    "Evaluator anti-false-PASS lulus semua negative test",
+    "Runtime chat API berfungsi dengan baik"
+  ],
+  "pc_sync_status": "PENDING_PC_SYNC",
+  "vps_sync_status": "SYNCED",
+  "github_sync_status": "SYNCED",
+  "status": "ROLLBACK_MANIFEST_CAPTURED"
+}
