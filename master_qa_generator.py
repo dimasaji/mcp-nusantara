@@ -271,30 +271,31 @@ def conversational_qa(sop_id: str, title: str, ev: dict[str, list[dict[str, Any]
     text_req = get_section_text(ev, sop_id, "persyaratan")
     text_waktu = get_section_text(ev, sop_id, "waktu_penyelesaian")
     text_pelaksana = get_section_text(ev, sop_id, "pelaksana")
-    if not text_req:
+    if not text_req or not text_waktu:
         return records
     eids_req = get_evidence_ids(ev, sop_id, "persyaratan")
+    eids_waktu = get_evidence_ids(ev, sop_id, "waktu_penyelesaian")
     page = get_page(ev, sop_id)
     records.append({
         "scenario_id": stable_id(sop_id, "conversational", "followup"),
         "category": "conversational",
         "difficulty": "intermediate",
-        "question": "Lanjutkan percakapan — apa persyaratan layanan {title} dan siapa yang memprosesnya?".format(title=title),
+        "question": "Dan berapa lama prosesnya?".format(title=title),
         "question_variants": [
-            "Dan berapa lama prosesnya?",
-            "Siapa yang memproses layanan ini?",
-            "Bagaimana jika berkas belum lengkap?",
+            "Berapa lama waktu penyelesaiannya?",
+            "Lama prosesnya berapa?",
         ],
         "conversation_context": [
             {"role": "user", "content": "Apa persyaratan layanan {title}?".format(title=title)},
             {"role": "assistant", "content": text_req},
+            {"role": "user", "content": "Dan berapa lama prosesnya?"},
         ],
-        "expected_answer": text_waktu or ("Informasi waktu penyelesaian tidak tersedia dalam SOP ini."),
-        "required_facts": [text_waktu] if text_waktu else [],
+        "expected_answer": text_waktu,
+        "required_facts": [text_waktu],
         "optional_facts": [text_pelaksana] if text_pelaksana else [],
         "forbidden_claims": [],
-        "required_evidence_ids": eids_req + get_evidence_ids(ev, sop_id, "waktu_penyelesaian"),
-        "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "persyaratan"}],
+        "required_evidence_ids": eids_waktu,
+        "expected_citations": [{"sop_id": sop_id, "pdf_page": page, "section": "waktu_penyelesaian"}],
         "expected_behavior": "answer",
         "sop_ids": [sop_id],
     })
@@ -491,11 +492,12 @@ def generate() -> dict[str, Any]:
         all_records.extend(recs)
         amb_count += len(recs)
 
-    # Deduplicate by normalized question
+    # Deduplicate by normalized question + SOP (hindari menghapus pertanyaan
+    # conversational yang serupa teksnya tetapi untuk SOP berbeda).
     seen: set[str] = set()
     unique: list[dict[str, Any]] = []
     for r in all_records:
-        k = norm(r["question"])
+        k = norm(r["question"]) + "||" + "|".join(sorted(r.get("sop_ids", [])))
         if k in seen:
             continue
         seen.add(k)

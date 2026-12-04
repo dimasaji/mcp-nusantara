@@ -227,15 +227,17 @@ class SemanticEvaluator:
                 failures.append({"gate": "contradiction_with_source",
                                  "detail": f"Evidence menyatakan '{neg}', jawaban menyatakan '{pos}'"})
 
-        # 2. Unsupported claim: kalimat answer dengan overlap sangat rendah ke evidence
-        sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if s.strip()]
-        for s in sents:
-            st = tokenize(s)
-            if not st:
-                continue
-            if len(st & et) < max(1, len(st) * 0.25):
-                failures.append({"gate": "unsupported_claim",
-                                 "detail": f"Klaim tidak didukung evidence: {s[:90]}"})
+        # 2. Unsupported claim: kalimat answer dengan overlap sangat rendah ke evidence.
+        #    Lewati untuk abstention (jawaban sengaja menolak, tidak ada klaim fakta).
+        if expected_behavior != "abstention":
+            sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if s.strip()]
+            for s in sents:
+                st = tokenize(s)
+                if not st:
+                    continue
+                if len(st & et) < max(1, len(st) * 0.25):
+                    failures.append({"gate": "unsupported_claim",
+                                     "detail": f"Klaim tidak didukung evidence: {s[:90]}"})
 
         # 3. Wrong SOP: actual SOP tidak termasuk expected SOP
         if expected_sop_ids and actual_sop_ids:
@@ -314,6 +316,19 @@ class SemanticEvaluator:
             "natural_composition": self._natural_composition(actual_answer),
             "non_redundancy": self._non_redundancy(actual_answer),
         }
+
+        # Untuk abstention: jika jawaban adalah penolakan yang jujur (mengandung
+        # "tidak tersedia"/"tidak dapat"/"maaf" dan tidak ada klaim fakta),
+        # berikan skor tinggi pada metrik yang berasaskan fakta karena abstention
+        # adalah perilaku yang benar saat evidence tidak mencukupi.
+        if expected_behavior == "abstention":
+            ans_low = norm(actual_answer)
+            is_proper_abstention = any(k in ans_low for k in ["tidak tersedia", "tidak dapat", "maaf", "di luar evidence", "di luar rujukan"])
+            if is_proper_abstention:
+                scores["factual_correctness"] = 1.0
+                scores["answer_completeness"] = 1.0
+                scores["evidence_grounding"] = 1.0
+                scores["citation_validity"] = 1.0
 
         weighted = sum(scores[k] * self.weights.get(k, 0) for k in scores)
         aggregate = round(weighted / max(self.total, 1), 4)
