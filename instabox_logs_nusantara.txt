@@ -1,0 +1,348 @@
+﻿== nusantara (running): last 20 operations ==
+[instabox] 2026-11-27T06:00:56+07:00 resume succeeded
+[instabox] 2026-11-27T07:27:04+07:00 suspend succeeded (idle)
+[instabox] 2026-11-27T09:31:23+07:00 resume succeeded (wake)
+[instabox] 2026-11-27T09:44:29+07:00 stop succeeded
+[instabox] 2026-11-27T09:47:30+07:00 start succeeded
+[instabox] 2026-11-27T10:13:28+07:00 stop succeeded
+[instabox] 2026-11-27T10:16:30+07:00 start succeeded
+[instabox] 2026-11-27T10:16:47+07:00 suspend succeeded
+[instabox] 2026-11-27T10:16:51+07:00 resume succeeded
+[instabox] 2026-11-27T10:52:06+07:00 suspend succeeded (idle)
+[instabox] 2026-11-27T10:58:46+07:00 suspend succeeded (drain)
+[instabox] 2026-11-27T11:16:17+07:00 resume succeeded
+[instabox] 2026-11-27T11:33:11+07:00 start succeeded
+[instabox] 2026-11-27T17:19:13+07:00 resume succeeded
+[instabox] 2026-11-27T17:21:16+07:00 stop succeeded
+[instabox] 2026-11-27T17:24:58+07:00 start succeeded
+[instabox] 2026-11-27T17:25:42+07:00 stop succeeded
+[instabox] 2026-11-27T17:29:34+07:00 start succeeded
+[instabox] 2026-11-27T17:34:56+07:00 stop succeeded
+[instabox] 2026-11-27T17:37:57+07:00 start succeeded
+== console ==
+[    0.953925] clk: Disabling unused clocks
+[    0.956412] check access for rdinit=/init failed: -2, ignoring
+[    0.958406] EXT4-fs (vda): mounted filesystem b70cf98d-1b99-4861-8169-17aa214e35b7 r/w with ordered data mode. Quota mode: none.
+[    0.959815] VFS: Mounted root (ext4 filesystem) on device 254:0.
+[    0.960742] devtmpfs: mounted
+[    0.961758] Freeing unused kernel image (initmem) memory: 2108K
+[    0.962507] Write protecting the kernel read-only data: 20480k
+[    0.964358] Freeing unused kernel image (text/rodata gap) memory: 2016K
+[    0.965817] Freeing unused kernel image (rodata/data gap) memory: 1044K
+[    0.990419] Run /sbin/init as init process
+SELinux:  Could not open policy file <= /etc/selinux/default/policy/policy.35:  No such file or directory
+[!p]104[?7h[    1.130784] systemd[1]: systemd 257.13-1~deb13u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[    1.134865] systemd[1]: Detected virtualization kvm.
+[    1.135489] systemd[1]: Detected architecture x86-64.
+
+[0;1;39mWelcome to [0m[1mDebian GNU/Linux 13 (trixie)[0m[0;1;39m![0m
+
+
+[    1.140107] systemd[1]: Hostname set to <instabox-nusantara>.
+[    1.181544] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[    1.252676] systemd[1]: Queued start job for default target graphical.target.
+[    1.263645] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+
+[    1.266254] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-serial\x2dgetΓÇªslice[0m - Slice /system/serial-getty.
+
+[    1.268951] systemd[1]: Created slice system-systemd\x2dfsck.slice - Slice /system/systemd-fsck.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-systemd\x2dfsΓÇªslice[0m - Slice /system/systemd-fsck.
+
+[    1.271635] systemd[1]: Created slice user.slice - User and Session Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+
+[    1.273688] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-consoΓÇª[0mequests to Console Directory Watch.
+
+[    1.276481] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.ΓÇª[0md Requests to Wall Directory Watch.
+
+[    1.279279] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfmΓÇª[0mormats File System Automount Point.
+
+[    1.282188] systemd[1]: Expecting device dev-ttyS0.device - /dev/ttyS0...
+         Expecting device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0...
+
+[    1.284094] systemd[1]: Expecting device dev-vdb.device - /dev/vdb...
+         Expecting device [0;1;39mdev-vdb.device[0m - /dev/vdb...
+
+[    1.285885] systemd[1]: Reached target network-online.target - Network is Online.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-online.target[0m - Network is Online.
+
+[    1.288131] systemd[1]: Reached target network-pre.target - Preparation for Network.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-pre.target[0m - Preparation for Network.
+
+[    1.290404] systemd[1]: Reached target paths.target - Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+
+[    1.292504] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+
+[    1.294795] systemd[1]: Reached target slices.target - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+
+[    1.297520] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-creds.socket[0m - Credential Encryption/Decryption.
+
+[    1.300160] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-initctl.sockeΓÇª[0m- initctl Compatibility Named Pipe.
+
+[    1.302933] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-ΓÇªsocket[0m - Journal Socket (/dev/log).
+
+[    1.305702] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+
+[    1.307987] systemd[1]: systemd-pcrextend.socket - TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+[    1.309492] systemd[1]: systemd-pcrlock.socket - Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[    1.311092] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+
+[    1.313658] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+
+[    1.317269] systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+         Mounting [0;1;39mdev-hugepages.mount[0m - Huge Pages File System...
+
+[    1.320276] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+
+[    1.331176] systemd[1]: Mounting run-lock.mount - Legacy Locks Directory /run/lock...
+         Mounting [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock...
+
+[    1.333925] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+
+[    1.336155] systemd[1]: sys-kernel-tracing.mount - Kernel Trace File System skipped, unmet condition check ConditionPathExists=/sys/kernel/tracing
+[    1.337816] systemd[1]: kmod-static-nodes.service - Create List of Static Device Nodes skipped, unmet condition check ConditionPathExists=/usr/bin/kmod
+[    1.340278] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+         Starting [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs...
+
+[    1.345879] (modprobe)[641]: modprobe@configfs.service: Unable to locate executable '/sbin/modprobe': No such file or directory
+[    1.346459] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+         Starting [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm...
+
+[    1.349729] (modprobe)[642]: modprobe@drm.service: Unable to locate executable '/sbin/modprobe': No such file or directory
+[    1.351360] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+         Starting [0;1;39mmodprobe@efi_pstore.serviΓÇª[0m - Load Kernel Module efi_pstore...
+
+[    1.354164] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+[    1.354384] (modprobe)[643]: modprobe@efi_pstore.service: Unable to locate executable '/sbin/modprobe': No such file or directory
+         Starting [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse...
+
+[    1.357820] systemd[1]: systemd-fsck-root.service - File System Check on Root Device skipped, unmet condition check ConditionPathIsReadWrite=!/
+[    1.359502] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[    1.362391] (modprobe)[644]: modprobe@fuse.service: Unable to locate executable '/sbin/modprobe': No such file or directory
+[    1.364342] systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+
+[    1.367045] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+
+[    1.369072] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[    1.371317] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+         Starting [0;1;39msystemd-remount-fs.servicΓÇª[0munt Root and Kernel File Systems...
+
+[    1.374271] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+         Starting [0;1;39msystemd-tmpfiles-setup-deΓÇª[0m Device Nodes in /dev gracefully...
+
+[    1.376929] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[    1.379011] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+         Starting [0;1;39msyste[    1.380378] systemd-journald[645]: Collecting audit messages is disabled.
+md-udev-load-credentΓÇª[0mLoad udev Rules from Credentials...
+
+[    1.383005] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+
+[    1.386801] systemd[1]: Started systemd-journald.service - Journal Service.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-hugepages.mount[0m - Huge Pages File System.
+
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+
+[[0;32m  OK  [0m] Mounted [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock.
+
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs.
+
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm.
+
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+
+[    1.398827] EXT4-fs (vda): re-mounted b70cf98d-1b99-4861-8169-17aa214e35b7.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servicΓÇª[0mmount Root and Kernel File Systems.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-load-credentΓÇª[0m- Load udev Rules from Credentials.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-deΓÇª[0mic Device Nodes in /dev gracefully.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+
+         Starting [0;1;39minstabox-identity.service[0mΓÇªtity on a new machine (instabox)...
+
+         Starting [0;1;39msystemd-journal-flush.serΓÇª[0msh Journal to Persistent Storage...
+
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+
+[    1.442523] systemd-journald[645]: Received client request to flush runtime journal.
+         Starting [0;1;39msystemd-tmpfiles-setup-deΓÇª[0meate Static Device Nodes in /dev...
+
+[[0;32m  OK  [0m] Mounted [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-deΓÇª[0mCreate Static Device Nodes in /dev.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0mΓÇªPreparation for Local File Systems.
+
+         Starting [0;1;39msystemd-udevd.service[0m - RΓÇªager for Device Events and Files...
+
+[[0;32m  OK  [0m] Finished [0;1;39minstabox-identity.service[0mΓÇªentity on a new machine (instabox).
+
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed.
+
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - RuΓÇªanager for Device Events and Files.
+
+[[0;32m  OK  [0m] Found device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0.
+
+[[0;32m  OK  [0m] Found device [0;1;39mdev-vdb.device[0m - /dev/vdb.
+
+         Starting [0;1;39msystemd-fsck@dev-vdb.servΓÇª[0m - File System Check on /dev/vdb...
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-flush.serΓÇª[0mlush Journal to Persistent Storage.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-fsck@dev-vdb.service[0m - File System Check on /dev/vdb.
+
+         Mounting [0;1;39mdata.mount[0m - /data...
+
+[    2.412795] EXT4-fs (vdb): mounted filesystem 767e1115-2125-48a3-b009-049e132f7082 r/w with ordered data mode. Quota mode: none.
+[[0;32m  OK  [0m] Mounted [0;1;39mdata.mount[0m - /data.
+
+         Activating swap [0;1;39mdata-swapfile.swap[0m - /data/swapfile...
+
+[    2.431253] Adding 4194300k swap on /data/swapfile.  Priority:-2 extents:9 across:4505596k 
+[[0;32m  OK  [0m] Activated swap [0;1;39mdata-swapfile.swap[0m - /data/swapfile.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+
+         Mounting [0;1;39mtmp.mount[0m - Temporary Directory /tmp...
+
+[[0;32m  OK  [0m] Mounted [0;1;39mtmp.mount[0m - Temporary Directory /tmp.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-sysext.socket[0mΓÇª System Extension Image Management.
+
+         Starting [0;1;39minstabox-user.service[0m - CΓÇª machine's login user (instabox)...
+
+         Starting [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+
+         Starting [0;1;39msystemd-tmpfiles-setup.seΓÇª[0mate System Files and Directories...
+
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.mΓÇª[0mcutable File Formats File System...
+
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.moΓÇª[0mxecutable File Formats File System.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.seΓÇª[0mreate System Files and Directories.
+
+[[0;32m  OK  [0m] Finished [0;1;39minstabox-user.service[0m - CΓÇªhe machine's login user (instabox).
+
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+
+[[0;32m  OK  [0m] Started [0;1;39msystemd-tmpfiles-clean.timΓÇª[0my Cleanup of Temporary Directories.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mtimers.target[0m - Timer Units.
+
+[[0;32m  OK  [0m] Listening on [0;1;39mdbus.socket[0m - D-Bus System Message Bus Socket.
+
+         Starting [0;1;39mdocker.socket[0m - Docker Socket for the API...
+
+[[0;32m  OK  [0m] Listening on [0;1;39msshd-unix-local.sockeΓÇª[0mtemd-ssh-generator, AF_UNIX Local).
+
+[[0;32m  OK  [0m] Listening on [0;1;39msshd-vsock.socket[0m - OΓÇª (systemd-ssh-generator, AF_VSOCK).
+
+[[0;32m  OK  [0m] Reached target [0;1;39mssh-access.target[0m - SSH Access Available.
+
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-hostnamed.socket[0m - Hostname Service Socket.
+
+[[0;32m  OK  [0m] Listening on [0;1;39mdocker.socket[0m - Docker Socket for the API.
+
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+
+         Starting [0;1;39mdbus.service[0m - D-Bus System Message Bus...
+
+         Starting [0;1;39minstabox-data-init.servicΓÇª[0machine user, UID 1000 (instabox)...
+
+[[0;32m  OK  [0m] Started [0;1;39minstabox-guest-agent.serviΓÇª[0m instabox guest agent (vsock 1024).
+
+[[0;32m  OK  [0m] Started [0;1;39mollama.service[0m - Ollama Service.
+
+         Starting [0;1;39msystemd-logind.service[0m - User Login Management...
+
+         Starting [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions...
+
+         Starting [0;1;39mtailscaled.service[0m - Tailscale node agent...
+
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions.
+
+[[0;32m  OK  [0m] Started [0;1;39mserial-getty@ttyS0.service[0m - Serial Getty on ttyS0.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mgetty.target[0m - Login Prompts.
+
+[[0;32m  OK  [0m] Started [0;1;39mdbus.service[0m - D-Bus System Message Bus.
+
+         Starting [0;1;39mcontainerd.service[0m - containerd container runtime...
+
+[[0;32m  OK  [0m] Created slice [0;1;39muser-1000.slice[0m - User Slice of UID 1000.
+
+[[0;32m  OK  [0m] Started [0;1;39msystemd-logind.service[0m - User Login Management.
+
+         Starting [0;1;39muser-runtime-dir@1000.serΓÇª[0mRuntime Directory /run/user/1000...
+
+[[0;32m  OK  [0m] Finished [0;1;39muser-runtime-dir@1000.serΓÇª[0mr Runtime Directory /run/user/1000.
+
+[[0;32m  OK  [0m] Finished [0;1;39minstabox-data-init.servicΓÇª[0m machine user, UID 1000 (instabox).
+
+         Starting [0;1;39mssh.service[0m - OpenBSD Secure Shell server...
+
+         Starting [0;1;39muser@1000.service[0m - User Manager for UID 1000...
+
+[[0;1;31mFAILED[0m] Failed to start [0;1;39mssh.service[0m - OpenBSD Secure Shell server.
+
+See 'systemctl status ssh.service' for details.
+
+[[0;32m  OK  [0m] Started [0;1;39muser@1000.service[0m - User Manager for UID 1000.
+
+[[0;32m  OK  [0m] Started [0;1;39mtailscaled.service[0m - Tailscale node agent.
+
+[[0;32m  OK  [0m] Started [0;1;39mcontainerd.service[0m - containerd container runtime.
+
+         Starting [0;1;39mdocker.service[0m - Docker Application Container Engine...
+
+[[0;32m  OK  [0m] Started [0;1;39mdocker.service[0m - Docker Application Container Engine.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mmulti-user.target[0m - Multi-User System.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mgraphical.target[0m - Graphical Interface.
+
+[!p]104[?7h[6n[32766;32766H[6n[!p]104[?7h[6n[32766;32766H[6n
+
+Debian GNU/Linux 13 instabox-nusantara ttyS0
+
+instabox-nusantara login: 
