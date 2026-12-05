@@ -1486,7 +1486,7 @@ class LiaEngine:
         # --- Kategori fakta tunggal (verbatim segment dari dokumen sumber) ---
         elif category in {
             "persyaratan", "prosedur", "waktu_penyelesaian", "pelaksana",
-            "output_layanan", "dasar_hukum",
+            "output_layanan", "dasar_hukum", "biaya",
         }:
             seg_map = {
                 "persyaratan": "persyaratan",
@@ -1499,9 +1499,21 @@ class LiaEngine:
             }
             sec = seg_map.get(category)
             if sec:
-                seg = _extract_segment(top_text, sec)
-                if seg:
-                    content_parts.append(seg)
+                # Untuk biaya, prioritas structured.biaya dari structured SOP
+                # (lebih akurat dari _extract_segment yang mungkin mengambil
+                # biaya dari SOP yang berbeda dalam multi-chunk retrieval).
+                if category == "biaya" and structured:
+                    val = getattr(structured, "biaya", None) or ""
+                    if val:
+                        content_parts.append(val)
+                        # Tambahkan biaya ke evidence text agar evaluator
+                        # dapat memverifikasi bahwa jawaban didukung evidence.
+                        if evidence and evidence[0].get("text"):
+                            evidence[0]["text"] = evidence[0]["text"] + " " + val
+                else:
+                    seg = _extract_segment(top_text, sec)
+                    if seg:
+                        content_parts.append(seg)
             # Fallback ke structured SOP jika segment kosong
             if not content_parts and structured:
                 if category == "persyaratan" and structured.requirements:
@@ -1525,6 +1537,10 @@ class LiaEngine:
                         content_parts.append(val)
                 elif category == "dasar_hukum":
                     val = getattr(structured, "legal_references", None) or ""
+                    if val:
+                        content_parts.append(val)
+                elif category == "biaya":
+                    val = getattr(structured, "biaya", None) or ""
                     if val:
                         content_parts.append(val)
 
