@@ -1462,9 +1462,9 @@ class LiaEngine:
             # diharapkan biasanya mencakup daftar persyratan lengkap.
             q_low = query.lower()
             if "persyratan" in q_low:
-                seg_persyratan = _extract_segment(top_text, "persyratan")
+                seg_persyratan = _extract_segment(top_text, "persyaratan")
                 if seg_persyratan and seg_persyratan not in content_parts:
-                    content_parts.append(seg_persyratan)
+                    content_parts.append(_clean_answer_text(seg_persyratan))
 
         # --- Kategori fakta tunggal (verbatim segment dari dokumen sumber) ---
         elif category in {
@@ -1478,6 +1478,7 @@ class LiaEngine:
                 "pelaksana": "pelaksana",
                 "output_layanan": "output_layanan",
                 "dasar_hukum": "dasar_hukum",
+                "biaya": "biaya",
             }
             sec = seg_map.get(category)
             if sec:
