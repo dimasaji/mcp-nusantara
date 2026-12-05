@@ -1,13 +1,13 @@
 {
   "deployment_id": "NUS-V1-LIA-DEPLOYMENT-001",
-  "executed_at": "2026-12-05T07:29:27.280607+00:00",
-  "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "executed_at": "2026-12-05T07:55:26.828527+00:00",
+  "runtime_commit": "90d1f10a65098220190bcc2bbd94f33ac42dfdca",
   "checks": {
     "git_status": {
       "branch": "codex/restructure-20261124",
-      "commit": "a69ee1d259463174bf7a2f2288143cca2b9bd3bd",
-      "commit_expected": "989fc9ea353ac810277d909197bd9a6837de2ff8",
-      "commit_match": false,
+      "commit": "90d1f10a65098220190bcc2bbd94f33ac42dfdca",
+      "commit_expected": "90d1f10a65098220190bcc2bbd94f33ac42dfdca",
+      "commit_match": true,
       "working_tree_dirty": true
     },
     "ports": {
@@ -58,31 +58,258 @@
       "pinned": true,
       "package_count": 98
     },
-    "smoke_test": {
+    "smoke_test_in_process": {
       "smoke_tests": [
         {
-          "question": "Biaya KTP-el?",
-          "answer": "sesuai tarif.",
-          "expected_keyword": "gratis",
-          "passed": true,
+          "mode": "in-process",
+          "question": "Berapa lama waktu pembuatan akta kelahiran?",
+          "answer": "3 hari kerja.",
+          "expected_facts": [
+            "3 hari kerja"
+          ],
+          "forbidden_facts": [],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "actual_citations": [
+            {
+              "sop_id": "CAPIL_01",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Penerbitan Akta Kelahiran bagi WNI Via Aplikasi Tangerang Live",
+              "source_file": "CAPIL_01.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_02",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Akta Kelahiran Online Rumah Sakit/Klinik/Bidan bagi WNI",
+              "source_file": "CAPIL_02.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_03",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan CAK3P Akta Kelahiran Online Kelurahan bagi WNI",
+              "source_file": "CAPIL_03.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_05",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Kutipan ke II dan seterusnya Akta Kelahiran bagi WNI",
+              "source_file": "CAPIL_05.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_04",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Pelaporan Kelahiran Luar Negeri Via Loket",
+              "source_file": "CAPIL_04.md",
+              "service": "ktp_el"
+            }
+          ],
+          "facts_ok": true,
+          "forbidden_ok": true,
+          "citations_ok": true,
           "verified": true,
-          "latency_ms": 6.18
+          "passed": true,
+          "latency_ms": 9.52,
+          "request_id": "smoke-inproc-1796457326",
+          "trace_id": "bee58bfbd7721568f21fac9cfce97ece"
+        },
+        {
+          "mode": "in-process",
+          "question": "Biaya pembuatan akta kelahiran?",
+          "answer": "gratis.",
+          "expected_facts": [
+            "gratis"
+          ],
+          "forbidden_facts": [
+            "berbayar",
+            "tarif",
+            "biaya",
+            "sesuai tarif"
+          ],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "actual_citations": [
+            {
+              "sop_id": "CAPIL_01",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Penerbitan Akta Kelahiran bagi WNI Via Aplikasi Tangerang Live",
+              "source_file": "CAPIL_01.md",
+              "service": "ktp_el"
+            }
+          ],
+          "facts_ok": true,
+          "forbidden_ok": true,
+          "citations_ok": true,
+          "verified": true,
+          "passed": true,
+          "latency_ms": 1.07,
+          "request_id": "smoke-inproc-1796457326",
+          "trace_id": "7c444af6ab23c36da7d45f3d49a07075"
+        },
+        {
+          "mode": "in-process",
+          "question": "Apa persyaratan pembuatan akta kelahiran?",
+          "answer": "- Pelayanan penerbitan akta kelahiran bagi WNI melalui aplikasi Tangerang Live. Persyaratan: KTP\n- el orang tua\n- Kartu Keluarga\n- Akta Perkawinan\n- email dan nomor telepon Kepala Keluarga. Proses: me",
+          "expected_facts": [
+            "KTP-el",
+            "Kartu Keluarga"
+          ],
+          "forbidden_facts": [],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "actual_citations": [
+            {
+              "sop_id": "CAPIL_01",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Penerbitan Akta Kelahiran bagi WNI Via Aplikasi Tangerang Live",
+              "source_file": "CAPIL_01.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_03",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan CAK3P Akta Kelahiran Online Kelurahan bagi WNI",
+              "source_file": "CAPIL_03.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_05",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Kutipan ke II dan seterusnya Akta Kelahiran bagi WNI",
+              "source_file": "CAPIL_05.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_02",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Akta Kelahiran Online Rumah Sakit/Klinik/Bidan bagi WNI",
+              "source_file": "CAPIL_02.md",
+              "service": "ktp_el"
+            },
+            {
+              "sop_id": "CAPIL_04",
+              "pdf_page": 1,
+              "section": "requirements",
+              "title": "Pelayanan Pelaporan Kelahiran Luar Negeri Via Loket",
+              "source_file": "CAPIL_04.md",
+              "service": "ktp_el"
+            }
+          ],
+          "facts_ok": false,
+          "forbidden_ok": true,
+          "citations_ok": true,
+          "verified": true,
+          "passed": false,
+          "latency_ms": 4.13,
+          "request_id": "smoke-inproc-1796457326",
+          "trace_id": "a904263e87005b1b0ee92012c2f73abf"
         }
       ],
-      "all_passed": true
+      "all_passed": false
+    },
+    "smoke_test_http": {
+      "smoke_tests": [
+        {
+          "mode": "http",
+          "question": "Berapa lama waktu pembuatan akta kelahiran?",
+          "http_status": null,
+          "response_body": null,
+          "error": "Connection error: <urlopen error [Errno 111] Connection refused>",
+          "expected_facts": [
+            "3 hari kerja"
+          ],
+          "forbidden_facts": [],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "facts_ok": false,
+          "forbidden_ok": true,
+          "citations_ok": false,
+          "verified": false,
+          "passed": false,
+          "request_id": "smoke-http-1796457326",
+          "session_id": "smoke-http-session"
+        },
+        {
+          "mode": "http",
+          "question": "Biaya pembuatan akta kelahiran?",
+          "http_status": null,
+          "response_body": null,
+          "error": "Connection error: <urlopen error [Errno 111] Connection refused>",
+          "expected_facts": [
+            "gratis"
+          ],
+          "forbidden_facts": [
+            "berbayar",
+            "tarif",
+            "biaya",
+            "sesuai tarif"
+          ],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "facts_ok": false,
+          "forbidden_ok": true,
+          "citations_ok": false,
+          "verified": false,
+          "passed": false,
+          "request_id": "smoke-http-1796457326",
+          "session_id": "smoke-http-session"
+        },
+        {
+          "mode": "http",
+          "question": "Apa persyaratan pembuatan akta kelahiran?",
+          "http_status": null,
+          "response_body": null,
+          "error": "Connection error: <urlopen error [Errno 111] Connection refused>",
+          "expected_facts": [
+            "KTP-el",
+            "Kartu Keluarga"
+          ],
+          "forbidden_facts": [],
+          "expected_citations": [
+            "CAPIL_01"
+          ],
+          "facts_ok": false,
+          "forbidden_ok": true,
+          "citations_ok": false,
+          "verified": false,
+          "passed": false,
+          "request_id": "smoke-http-1796457326",
+          "session_id": "smoke-http-session"
+        }
+      ],
+      "all_passed": false
     },
     "rollback_verification": {
       "rollback_commits_available": true,
       "recent_commits": [
+        "90d1f10a feat(lia): WP-05/07/09/12/18/19/20/21 evaluation artifacts, Ragas adapter, judge, quality gate, security, reporting, deployment",
         "a69ee1d2 feat(lia): WP-13 multi-turn conversation context — follow-up resolution via active SOP context",
         "fc4933e2 feat(lia): WP-00/01/04/11 baseline audit, pytest smoke, OpenTelemetry tracing, LIA chat orchestration + bug fixes; produce evaluation artifacts",
         "989fc9ea Add benchmark result artifacts and baseline files",
-        "d2aa2abe Article 05: Fix evidence pipeline, SOP identity mapping, and multi-SOP composition",
-        "c7a0ecca feat(qp-engineering): WP21 Master Q&A expansion to 525 scenarios"
+        "d2aa2abe Article 05: Fix evidence pipeline, SOP identity mapping, and multi-SOP composition"
       ],
       "rollback_point": "ad082ba9 (208/210 PASS, core engine intact)"
     }
   },
   "all_passed": false,
-  "deployment_ready": false
+  "deployment_ready": false,
+  "http_backend_available": false
 }
