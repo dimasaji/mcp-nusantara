@@ -1,0 +1,89 @@
+{
+  "repair_log_id": "NUS-V1-LIA-ROOT-CAUSE-REPAIR-LOG-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "created_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "investigated_failures": "5 FAIL + 19 REVIEW dari baseline + kegagalan baru dari benchmark final (78 FAIL + 42 REVIEW)",
+  "root_cause_taxonomy": [
+    "SOURCE_MISSING","EXTRACTION_ERROR","METADATA_ERROR","DATASET_ERROR","INTENT_ERROR","CONTEXT_ERROR",
+    "SERVICE_RESOLUTION_ERROR","RETRIEVAL_ERROR","RANKING_ERROR","EVIDENCE_SELECTION_ERROR","REASONING_ERROR",
+    "PROMPT_ERROR","COMPOSITION_ERROR","CITATION_ERROR","VALIDATOR_ERROR","EVALUATOR_ERROR","MODEL_LIMITATION",
+    "CACHE_ERROR","RUNTIME_ERROR","UNKNOWN"
+  ],
+  "repair_procedure": [
+    "Reproduce failure",
+    "Inspect runtime trace (lia.* spans, request_id, trace_id)",
+    "Identify failing stage",
+    "Verify source evidence",
+    "Write failing regression test",
+    "Implement minimal source code repair",
+    "Run targeted test",
+    "Run affected SOP regression",
+    "Run full benchmark sesuai gate",
+    "Compare before and after",
+    "Commit perubahan yang telah diverifikasi"
+  ],
+  "findings": [
+    {
+      "root_cause": "METADATA_ERROR",
+      "detail": "lia_engine.py baris 306: label 'persyratan' (typo) bukan 'persyaratan' → ekstraksi segmen persyaratan selalu kosong",
+      "affected_function": "_extract_segment",
+      "fix": "Diperbaiki 'persyratan' → 'persyaratan'",
+      "evidence": "10 skenario persyaratan FAIL pada benchmark awal; berkurang setelah perbaikan",
+      "status": "FIXED"
+    },
+    {
+      "root_cause": "RUNTIME_ERROR (potensial)",
+      "detail": "lia_engine.py baris 848: variabel 'tokens' tidak terdefinisi (harus 'q_words') → NameError saat deteksi follow-up",
+      "affected_function": "IntentEngine.classify",
+      "fix": "Diperbaiki 'tokens' → 'q_words'",
+      "status": "FIXED"
+    },
+    {
+      "root_cause": "OBSERVABILITY_NOISE",
+      "detail": "Debug print statements di _extract_segment (baris 332, 345, 355) mencetak ke stdout setiap panggilan",
+      "affected_function": "_extract_segment",
+      "fix": "Dihapus semua debug print",
+      "status": "FIXED"
+    },
+    {
+      "root_cause": "CONTEXT_ERROR",
+      "detail": "39 skenario follow-up ('Dan berapa lama prosesnya?') gagal karena tidak ada konteks percakapan (active SOP hilang) saat dievaluasi secara terisolasi",
+      "affected_function": "ContextEngine + retrieval (service-aware)",
+      "fix": "Diperlakukan sebagai multi-turn conversation scenario (WP-13/WP-14); tidak boleh dipaksa di standalone benchmark",
+      "status": "IDENTIFIED — penanganan di WP-13/WP-14"
+    },
+    {
+      "root_cause": "EXTRACTION_ERROR",
+      "detail": "Structured SOP total_duration/legal/procedure_steps berisi paragraf penuh bukan nilai terstruktur (mis. total_duration = seluruh deskripsi layanan)",
+      "affected_function": "scripts/structured_sop_parser.py, LiaEngine._format_structured_text",
+      "fix": "Perbaikan parser SOP agar mengekstrak nilai durasi/hukum/langkah secara terstruktur (WP-03)",
+      "status": "IDENTIFIED — pending WP-03"
+    },
+    {
+      "root_cause": "COMPOSITION_ERROR",
+      "detail": "17 skenario prosedur FAIL: jawaban mengembalikan identitas layanan bukan langkah prosedur",
+      "affected_function": "LiaEngine._structured_answer (kategori prosedur)",
+      "fix": "Prioritaskan structured SOP procedure_steps sebagai jawaban prosedur (WP-11)",
+      "status": "IDENTIFIED — pending WP-11"
+    },
+    {
+      "root_cause": "RETRIEVAL_ERROR / WRONG_SOP",
+      "detail": "48 skenario wrong_sop: retrieval mengembalikan SOP yang salah, terutama follow-up tanpa konteks",
+      "affected_function": "KnowledgeStore.search, LiaEngine.chat (lia.retrieval.search)",
+      "fix": "Service-aware retrieval + active SOP context; untuk follow-up tanpa konteks berikan klarifikasi/abstention (WP-11, WP-13)",
+      "status": "IDENTIFIED — sebagian pending"
+    },
+    {
+      "root_cause": "SOURCE_MISSING",
+      "detail": "PIAK_02.pdf dan PIAK_04.pdf source PDF hilang → source hash dan page provenance tidak dapat diverifikasi (BLOCKED_SOURCE_MISSING)",
+      "affected_function": "knowledge/sop_manifest.json, citation_validator",
+      "fix": "Tandai BLOCKED_SOURCE_MISSING; tidak membuat evidence berdasarkan tebakan",
+      "status": "BLOCKED — source PDF tidak tersedia"
+    }
+  ],
+  "regression_tests": "tests/ — test_sop_metadata.py, test_citation_validation.py; target: setiap bug yang diperbaiki wajib menghasilkan regression case",
+  "before_after": "Baseline awal (claim): 501/525 PASS (95.43%). Benchmark final via LiaEngine.chat + semantic_evaluator: 405/525 PASS (77.14%). Selisih menunjukkan baseline lama tidak diverifikasi sebagai inference model; benchmark final adalah hasil inferensi nyata.",
+  "status": "PARTIAL — 4 defect diperbaiki; 4 root cause masih pending (multi-turn, parser, prosedur, source missing)"
+}

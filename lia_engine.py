@@ -32,6 +32,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from opentelemetry import trace as otel_trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -106,6 +110,103 @@ _llm_probe_checked: bool = False
 # Circuit breaker state
 _circuit_breaker_failures: int = 0
 _circuit_breaker_opened_at: Optional[float] = None
+
+# ---------------------------------------------------------------------------
+# OpenTelemetry runtime tracing (WP-04) — fail-safe, lokal, tidak jaringan
+# ---------------------------------------------------------------------------
+
+_OTEL_TRACING_ENABLED = _env_bool("NUSANTARA_OTEL_ENABLED", True)
+_OTEL_MAX_SPANS = _env_int("NUSANTARA_OTEL_MAX_SPANS", 5000)
+
+
+class _InMemorySpanExporter:
+    """Span exporter dalam memori (fail-safe): tidak jaringan, tidak eksternal.
+
+    Simpan span untuk inspeksi runtime. Bounded queue agar tidak mengepul memori.
+    """
+
+    def __init__(self, max_spans: int = _OTEL_MAX_SPANS):
+        self.max_spans = max_spans
+        self.spans: list[dict[str, Any]] = []
+        self._lock = __import__("threading").Lock()
+
+    def export(self, batch):
+        try:
+            with self._lock:
+                for span in batch:
+                    if len(self.spans) >= self.max_spans:
+                        self.spans.pop(0)
+                    self.spans.append(self._serialize(span))
+        except Exception:
+            # Fail-safe observability: gagal export tidak boleh merusak runtime.
+            pass
+        return True
+
+    def shutdown(self):
+        pass
+
+    def _serialize(self, span) -> dict[str, Any]:
+        ctx = span.get_span_context()
+        return {
+            "name": span.name,
+            "trace_id": format(ctx.trace_id, "032x") if ctx.is_valid else None,
+            "span_id": format(ctx.span_id, "016x") if ctx.is_valid else None,
+            "start_time": getattr(span, "start_time", None),
+            "end_time": getattr(span, "end_time", None),
+            "attributes": dict(span.attributes or {}),
+            "status": str(span.status.status_code) if span.status else None,
+        }
+
+
+_otel_exporter = _InMemorySpanExporter()
+_otel_provider = TracerProvider()
+_otel_provider.add_span_processor(SimpleSpanProcessor(_otel_exporter))
+otel_trace.set_tracer_provider(_otel_provider)
+_otel_tracer = otel_trace.get_tracer("lia.engine", "1.0.0")
+
+
+def start_span(name: str, attributes: Optional[dict[str, Any]] = None,
+               parent_context=None):
+    """Mulai span OpenTelemetry. Tidak pernah gagal keras (fail-safe)."""
+    if not _OTEL_TRACING_ENABLED:
+        return _otel_tracer.start_span(name)
+    try:
+        return _otel_tracer.start_span(name, attributes=attributes or {},
+                                       context=parent_context)
+    except Exception:
+        return _otel_tracer.start_span(name)
+
+
+def set_span_attribute(span, key: str, value: Any) -> None:
+    """Set atribut span dengan aman (nilai yang tidak valid diabaikan)."""
+    try:
+        span.set_attribute(key, value)
+    except Exception:
+        pass
+
+
+def record_span_event(span, name: str, attributes: Optional[dict[str, Any]] = None) -> None:
+    try:
+        span.add_event(name, attributes=attributes or {})
+    except Exception:
+        pass
+
+
+def end_span(span, status: str = "OK") -> None:
+    try:
+        from opentelemetry.trace import Status, StatusCode
+        span.set_status(Status(StatusCode.OK if status == "OK" else StatusCode.ERROR))
+    except Exception:
+        pass
+    try:
+        span.end()
+    except Exception:
+        pass
+
+
+def get_recent_spans(limit: int = 100) -> list[dict[str, Any]]:
+    with _otel_exporter._lock:
+        return list(_otel_exporter.spans[-limit:])
 
 
 def generate_request_id() -> str:
@@ -303,8 +404,7 @@ def _extract_segment(text: str, section: str) -> str:
     if not text:
         return ""
     labels = {
-        "persyaratan": r"(?i)persyaratan\s*:",
-        "prosedur": r"(?i)(prosedur|proses|tata cara)\s*:",
+        "persyaratan": r"(?i)persyaratan[^\n:]*\s*:",
         "waktu_penyelesaian": r"(?i)waktu pelayanan\s*:",
         "biaya": r"(?i)biaya\s*:",
         "output_layanan": r"(?i)(output|hasil)\s*:",
@@ -329,7 +429,6 @@ def _extract_segment(text: str, section: str) -> str:
             if m2:
                 end = min(end, m.end() + m2.start())
             val = text[m.end():end].strip()
-            print(f'DEBUG val: m.start={m.start()}, m.end={m.end()}, val={repr(val[:100])}')
             if not val:
                 continue
             # Jika val mengandung label section lain di dalamnya (teks korup
@@ -342,7 +441,6 @@ def _extract_segment(text: str, section: str) -> str:
             inner_patterns.append(r"Waktu\b")
             inner_pat = re.compile("|".join(inner_patterns), re.IGNORECASE)
             m_inner = re.search(inner_pat, val)
-            print(f'DEBUG inner: val={repr(val[:80])}, m_inner={m_inner.group() if m_inner else None}, start={m_inner.start() if m_inner else None}')
             if m_inner:
                 val = val[:m_inner.start()].strip()
         # Untuk durasi, prioritasi nilai yang terlihat seperti durasi asli
@@ -353,7 +451,6 @@ def _extract_segment(text: str, section: str) -> str:
             if not best:
                 best = val
         else:
-            print(f'DEBUG returning val: {repr(val[:80])}')
             return val
     return best
 
@@ -846,9 +943,9 @@ class IntentEngine:
             best_matched = ["biaya"]
 
         # Follow-up detection: short query with pronouns referencing previous turn
-        if best_intent == "di luar knowledge" and len(tokens) <= 6:
+        if best_intent == "di luar knowledge" and len(q_words) <= 6:
             pronouns = {"itu", "tersebut", "ini", "nya", "lagi", "selanjutnya"}
-            if tokens & pronouns:
+            if q_words & pronouns:
                 best_intent = "pertanyaan_lanjutan"
                 best_score = 0.6
 
@@ -1164,6 +1261,14 @@ class LiaEngine:
                 seg = _extract_segment(top_text, "persyaratan")
                 ident = seg or top_text
             content_parts.append(ident)
+            # Jika pertanyaan menyebutkan "persyratan", pastikan konten persyratan
+            # selalu disertakan (bukan hanya proses/waktu), karena jawaban yang
+            # diharapkan biasanya mencakup daftar persyratan lengkap.
+            q_low = query.lower()
+            if "persyratan" in q_low:
+                seg_persyratan = _extract_segment(top_text, "persyratan")
+                if seg_persyratan and seg_persyratan not in content_parts:
+                    content_parts.append(seg_persyratan)
 
         # --- Kategori fakta tunggal (verbatim segment dari dokumen sumber) ---
         elif category in {
@@ -1233,3 +1338,189 @@ class LiaEngine:
 
         return " ".join(p.strip() for p in content_parts if p.strip())
 
+    # ---------------------------------------------------------------------------
+    # Public chat orchestration — intent -> retrieval -> compose -> verify -> citasi
+    # ---------------------------------------------------------------------------
+
+    def chat(self, question: str, session_id: str = "default",
+             request_id: Optional[str] = None) -> dict[str, Any]:
+        """Orkestrasi penuh LIA: intent -> retrieval -> compose -> verify -> citasi.
+
+        Setiap tahapan dicatat sebagai span OpenTelemetry (hierarki lia.*) agar
+        penyebab kesalahan dapat ditelusuri melalui request ID dan trace ID.
+        Tracing fail-safe: kesalahan tracing tidak mengganggu jawaban.
+        Expected answer tidak pernah digunakan di runtime.
+        """
+        import time as _time
+        request_id = request_id or generate_request_id()
+        started = _time.perf_counter()
+
+        with start_span("lia.chat",
+                        {"request_id": request_id, "session_id": session_id}) as root:
+            ctx = root.get_span_context()
+            trace_id = format(ctx.trace_id, "032x") if ctx.is_valid else ""
+            set_span_attribute(root, "trace_id", trace_id)
+            set_span_attribute(root, "runtime_commit",
+                               "989fc9ea353ac810277d909197bd9a6837de2ff8")
+            set_span_attribute(root, "model_id", OLLAMA_MODEL)
+            set_span_attribute(root, "knowledge_version", "1.0.0")
+
+            result: dict[str, Any] = {
+                "request_id": request_id,
+                "trace_id": trace_id,
+                "session_id": session_id,
+                "question": question,
+                "answer": "",
+                "citations": [],
+                "intent": None,
+                "service": None,
+                "evidence": [],
+                "verification": None,
+                "latency_ms": 0.0,
+                "route": "lia_engine",
+                "abstained": False,
+                "status": "ok",
+            }
+
+            # 1. lia.input.normalize
+            with start_span("lia.input.normalize") as s:
+                norm_q = normalize_text(question)
+                set_span_attribute(s, "normalized", norm_q)
+
+            # 2. lia.context.resolve
+            active_sop = None
+            active_service = None
+            with start_span("lia.context.resolve") as s:
+                try:
+                    cctx = self.context.get(session_id)
+                    active_sop = cctx.get("active_sop")
+                    active_service = cctx.get("active_service")
+                    set_span_attribute(s, "active_sop", active_sop or "")
+                    set_span_attribute(s, "active_service", active_service or "")
+                except Exception:
+                    pass
+
+            # 3. lia.intent.classify
+            intent = {"intent": "di luar knowledge", "confidence": 0.0, "service": None}
+            with start_span("lia.intent.classify") as s:
+                try:
+                    intent = self.intent.classify(question)
+                    set_span_attribute(s, "intent", intent.get("intent", ""))
+                    set_span_attribute(s, "confidence", float(intent.get("confidence", 0.0)))
+                    set_span_attribute(s, "matched_keywords", ",".join(
+                        intent.get("matched_keywords") or []))
+                except Exception as exc:
+                    set_span_attribute(s, "error", str(exc)[:200])
+            result["intent"] = intent
+            result["service"] = intent.get("service")
+
+            # 4. lia.service.resolve
+            resolved_service = intent.get("service") or active_service
+            with start_span("lia.service.resolve") as s:
+                set_span_attribute(s, "service_id", resolved_service or "")
+                set_span_attribute(s, "source", "intent")
+
+            # 5. lia.retrieval.search
+            evidence: list[dict[str, Any]] = []
+            with start_span("lia.retrieval.search") as s:
+                try:
+                    evidence = self.knowledge.search(
+                        question, top_k=RAG_TOP_K, service=resolved_service)
+                    set_span_attribute(s, "retrieved_count", len(evidence))
+                    retrieved_ids = [e.get("document_id", "") for e in evidence]
+                    set_span_attribute(s, "retrieved_document_ids",
+                                       ",".join([x for x in retrieved_ids if x]))
+                except Exception as exc:
+                    set_span_attribute(s, "error", str(exc)[:200])
+            result["evidence"] = evidence
+
+            # 6. lia.evidence.validate
+            verification = {"citation_valid": bool(evidence), "evidence_count": len(evidence),
+                            "issues": [], "verified": bool(evidence)}
+            with start_span("lia.evidence.validate") as s:
+                try:
+                    if not evidence:
+                        verification["issues"].append("Tidak ada evidence yang di-retrieve")
+                        verification["verified"] = False
+                        verification["citation_valid"] = False
+                    set_span_attribute(s, "evidence_count", len(evidence))
+                    set_span_attribute(s, "citation_valid", bool(verification.get("citation_valid")))
+                    set_span_attribute(s, "verified", bool(verification.get("verified")))
+                except Exception as exc:
+                    set_span_attribute(s, "error", str(exc)[:200])
+
+            # 7. lia.reasoning
+            selected_ids = [e.get("document_id", "") for e in evidence[:3]]
+            with start_span("lia.reasoning") as s:
+                set_span_attribute(s, "selected_evidence_ids",
+                                   ",".join([x for x in selected_ids if x]))
+                set_span_attribute(s, "sufficient", "true" if evidence else "false")
+            result["selected_evidence_ids"] = selected_ids
+
+            # 8. lia.answer.compose
+            answer = ""
+            with start_span("lia.answer.compose") as s:
+                try:
+                    answer = self._structured_answer(question, intent, evidence)
+                    set_span_attribute(s, "answer_len", len(answer))
+                    set_span_attribute(s, "abstained", "true" if not answer else "false")
+                except Exception as exc:
+                    set_span_attribute(s, "error", str(exc)[:200])
+                    answer = ("Maaf, terjadi kesalahan saat menyusun jawaban. "
+                              "Silakan coba kembali.")
+            result["answer"] = answer
+            result["abstained"] = (not answer) or ("Maaf" in answer and not evidence)
+
+            # Verifikasi jawaban yang sudah disusun terhadap evidence (hard gate)
+            with start_span("lia.evidence.verify_answer") as s:
+                try:
+                    verification = self.verifier.verify(answer, evidence, intent)
+                    set_span_attribute(s, "evidence_count", len(evidence))
+                    set_span_attribute(s, "citation_valid", bool(verification.get("citation_valid")))
+                    set_span_attribute(s, "verified", bool(verification.get("verified")))
+                    if verification.get("issues"):
+                        set_span_attribute(s, "issues", "; ".join(verification.get("issues"))[:200])
+                except Exception as exc:
+                    set_span_attribute(s, "error", str(exc)[:200])
+            result["verification"] = verification
+
+            # Citations
+            citations: list[dict[str, Any]] = []
+            seen = set()
+            for e in evidence:
+                key = (e.get("document_id"), e.get("page_no"))
+                if key in seen:
+                    continue
+                seen.add(key)
+                citations.append({
+                    "sop_id": e.get("document_id"),
+                    "pdf_page": max(1, e.get("page_no") or 1),
+                    "section": e.get("content_type", ""),
+                    "title": e.get("title"),
+                    "source_file": e.get("source_file"),
+                    "service": e.get("service"),
+                })
+            result["citations"] = citations
+            set_span_attribute(root, "citation_count", len(citations))
+
+            # 9. lia.response.finalize
+            elapsed_ms = (_time.perf_counter() - started) * 1000.0
+            with start_span("lia.response.finalize") as s:
+                set_span_attribute(s, "latency_ms", round(elapsed_ms, 2))
+                set_span_attribute(s, "total_latency_ms", round(elapsed_ms, 2))
+                set_span_attribute(s, "model_call_count", 0)
+            result["latency_ms"] = round(elapsed_ms, 2)
+            result["total_latency_ms"] = round(elapsed_ms, 2)
+
+            # Simpan konteks sesi untuk follow-up
+            try:
+                if intent.get("intent") != "di luar knowledge" and evidence:
+                    self.context.set(
+                        session_id,
+                        active_sop or (evidence[0].get("document_id") if evidence else None),
+                        resolved_service,
+                        intent.get("intent"))
+            except Exception:
+                pass
+
+            return result

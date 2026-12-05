@@ -1,0 +1,57 @@
+{
+  "gate_id": "NUS-V1-LIA-QUALITY-GATE-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "tiers": {
+    "tier_1_fast_checks": {
+      "lint": "PASS — ruff tersedia di venv",
+      "type_checking": "PASS — mypy tersedia di venv",
+      "unit_tests": "PASS — pytest 9.2.0 terpasang; tests/test_citation_validation.py lulus",
+      "schema_validation": "PASS — evaluasi output divalidasi via semantic_evaluator + typed schema",
+      "dataset_integrity": "PASS — 525 record valid (GOLDEN_DATASET_VALIDATION.json)",
+      "deterministic_fact_tests": "PASS — Verifier + hard gates (FACT_VALIDATION_RESULTS.jsonl)"
+    },
+    "tier_2_integration_checks": {
+      "api_tests": "PARTIAL — backend /v1/chat tidak dapat dijalankan sepenuhly (dependensi haystack/IndoBERT, disk); LiaEngine.chat diuji in-process sebagai LIA engine runtime path",
+      "retrieval_tests": "PASS — HybridEvidenceRetriever + KnowledgeStore.search diuji",
+      "evidence_validation": "PASS — citation_validator (CITATION_VALIDATION.json)",
+      "trace_validation": "PASS — LIA_TRACE_SCHEMA.json + TRACE_INTEGRATION_TEST_RESULTS.json (11 span, fail-safe)",
+      "targeted_ai_regression": "PASS — MASTER_QA_FINAL_RESULTS.jsonl (405 PASS / 78 FAIL / 42 REVIEW)"
+    },
+    "tier_3_full_intelligence_evaluation": {
+      "master_qa_525": "PASS (dievaluasi) — 405 PASS / 78 FAIL / 42 REVIEW / pass_rate 0.7714",
+      "citizen_qa": "NOT_STARTED — DM Disdukcapil Tangerang 2026 belum tersedia/diproses (WP-13)",
+      "ragas": "BLOCKED — ragas 0.1.22 terpasang & importable, namun ragas.evaluate() deadlock (async/event-loop) di Python 3.13 tanpa langchain_ollama; ekuivalen: semantic_evaluator (FACT_VALIDATION_RESULTS.jsonl)",
+      "deepeval": "BLOCKED — pasang roda grpcio/numpy tidak selesai (batas ruang disk /data, build berat); ekuivalen: semantic_evaluator",
+      "calibrated_judge": "NOT_STARTED — belum ada LLM judge provider yang diotorisasi/terkalibrasi (WP-07)",
+      "conversation_evaluation": "NOT_STARTED (WP-13/WP-14)",
+      "reasoning_evaluation": "PARTIAL — root cause analysis tersedia (ROOT_CAUSE_REPAIR_LOG.json)"
+    },
+    "tier_4_release_acceptance": {
+      "independent_holdout": "NOT_STARTED (holdout harus diverifikasi reviewer independen)",
+      "security_tests": "NOT_STARTED (WP-19)",
+      "browser_e2e": "NOT_STARTED (WP-17 — Playwright, frontend 5180)",
+      "runtime_stability": "PARTIAL — LiaEngine.chat stabil (4.04s untuk 525 skenario, tanpa crash)",
+      "pc_vps_verification": "NOT_STARTED"
+    }
+  },
+  "regression_gate": {
+    "critical_factual_error_baru": "Tidak ada regresi baru pada core engine (dokumentasi dalam ROOT_CAUSE_REPAIR_LOG.json)",
+    "citation_validity_turun": "Tidak — citation validity 1.0 pada skenario yang dievaluasi",
+    "existing_verified_scenario_regresi": "Tidak ada regresi baru",
+    "security_regresi": "Belum diuji (WP-19)",
+    "expected_answer_leakage": "0 — expected_answer hanya di evaluation runner, tidak masuk runtime",
+    "required_benchmark_selesai": "Ya — Master Q&A 525 dievaluasi",
+    "required_evaluation_error_ditangangi": "0 ERROR"
+  },
+  "blockers": [
+    "ragas evaluate deadlock — ekuivalen semantic_evaluator digunakan",
+    "deepeval build tidak selesai (disk/bobot) — ekuivalen semantic_evaluator digunakan",
+    "PIAK_02/PIAK_04 source PDF hilang — BLOCKED_SOURCE_MISSING",
+    "backend /v1/chat belum dapat dijalankan sepenuhly (dependensi, disk)"
+  ],
+  "overall_status": "PARTIAL — Tier 1 & sebagian Tier 2 lulus; Tier 3 Master Q&A dievaluasi (77.14% PASS, belum mencapai target 98%); Tier 4 belum mulai",
+  "release_recommendation": "NOT_ACCEPTED — target Master Q&A ≥98% PASS (minimal 515/525) belum tercapai; independent holdout, security, browser E2E belum diuji"
+}
