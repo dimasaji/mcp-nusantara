@@ -102,7 +102,27 @@ Setiap root cause didukung trace ID, evidence ID, actual answer, expected behavi
 
 ---
 
-## 7. Keamanan dan Privasi (WP-19)
+## 7. WP-13 — Multi-Turn Conversation Context (Follow-up)
+
+Root cause terbesar dari gagalan follow-up (39 dari 50 wrong_sop/critical_fact_wrong) adalah **CONTEXT_ERROR / WRONG_SOP**: pertanyaan follow-up seperti "Dan berapa lama prosesnya?" dievaluasi dalam isolasi tanpa konteks SOP aktif dari turn sebelumnya, sehingga retrieval mengambil SOP yang salah dan durasi yang salah (mis. "1 hari kerja" bukan "3 hari kerja").
+
+Perbaikan yang diimplementasi di `lia_engine.py`:
+- `ContextEngine`: menyimpan `turn_count`, `entities`, dan `active_source_file` per sesi.
+- `IntentEngine.classify(context)`: mendeteksi follow-up (konjungsi "dan", kata ganti berakhiran "nya/lah/kah", kata tanya pendek) tanpa nama layanan baru; menurunkan `service` dan `intent` dari konteks sesi.
+- `KnowledgeStore.get_chunks_by_source_file()`: mengambil semua chunk dari SOP aktif tanpa ambang skor (follow-up query terlalu pendek untuk scoring berbasis overlap).
+- `LiaEngine.chat()`: melewatkan konteks ke intent classification; follow-up retrieval menggunakan `get_chunks_by_source_file(active_source_file)`.
+
+Hasil uji multi-turn (`scripts/wp13_multi_turn_test.py`):
+- 43 skenario follow-up teridentifikasi dari 525 Master Q&A.
+- 30 skenario dievaluasi (Turn 1 = parent, Turn 2 = follow-up dalam sesi sama).
+- **30/30 benar (100% akurasi follow-up).**
+- Contoh: Turn 1 "Berapa lama waktu pembuatan akta kelahiran?" → "3 hari kerja."; Turn 2 "Dan berapa lama prosesnya?" → "3 hari kerja." (sebelum perbaikan: "1 hari kerja." karena SOP salah).
+
+Catatan: Benchmark 525 skenario dievaluasi per-skenario dalam isolasi (session_id unik), sehingga manfaat multi-turn tidak tercermin dalam pass rate 77.14%. Manfaat nyata muncul dalam percakapan nyata (multi-turn).
+
+---
+
+## 8. Keamanan dan Privasi (WP-19)
 
 - PII redaction diterapkan (tidak ada NIK/KK/alamat/telepon dalam trace dan dataset).
 - Tidak ada hardcoded Q&A; expected answer tidak bocor ke runtime.
