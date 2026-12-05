@@ -1,0 +1,30 @@
+{
+  "comparison_id": "NUS-V1-LIA-REGRESSION-001",
+  "executed_at": "2026-12-05T07:25:03.633071+00:00",
+  "baseline": {
+    "total_scenarios": 525,
+    "passed": 501,
+    "failed": 5,
+    "review_required": 19,
+    "pass_rate": 0.9543,
+    "average_aggregate": 0.8276,
+    "verified_as_inference": false
+  },
+  "candidate": {
+    "total_scenarios": 525,
+    "passed": 405,
+    "failed": 78,
+    "review_required": 42,
+    "pass_rate": 0.7714,
+    "average_aggregate": 0.7929,
+    "verified_as_inference": true
+  },
+  "pass_rate_delta": -0.1829,
+  "blocks": [
+    "Critical: passed scenarios decreased vs baseline",
+    "Critical: pass rate 0.7714 < target 0.98",
+    "Info: candidate verified as inference, baseline was not"
+  ],
+  "gate_passed": false,
+  "verdict": "NOT_ACCEPTED"
+}

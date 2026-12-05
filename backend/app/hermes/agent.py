@@ -866,6 +866,7 @@ class HermesAgent:
             model_used=provider.model;latency_ms=int((time.perf_counter()-started)*1000)
 
         elif (previous.get('last_answer') and scoped_document_ids
+              and callable(getattr(_knowledge, 'reuse_prior_citation', None))
               and _contextual_scope_followup(request.user_input, turn)
               and (_CITATION_REQUEST.search(request.user_input)
                    or _SIMPLIFY_REQUEST.search(request.user_input))):
@@ -932,12 +933,37 @@ class HermesAgent:
 
             fast_evidence_response = None
             fast_grounding_evidence = evidence
+
             if intent_name == 'ask_document_requirements':
-                from app.knowledge.grounding import extract_requirement_statement
+                import re as _re
+                query_tokens = set(_re.findall(r'\w+', request.user_input.casefold()))
+                _dbg_inline = open('C:/Users/dmaza/mcp-starter/debug_inline.txt', 'a')
+                _dbg_inline.write(f'INLINE: intent={intent_name} evidence_count={len(evidence) if evidence else 0}\n')
+                _dbg_inline.close()
                 for candidate in evidence:
-                    quote = extract_requirement_statement(request.user_input, [candidate])
-                    if quote:
-                        fast_evidence_response = quote
+                    text = getattr(candidate, 'chunk', '') or ''
+                    md = getattr(candidate, 'metadata', {}) or {}
+                    fdt = md.get('full_document_text', '') or ''
+                    if not text or 'Konteks bagian terpilih' in text:
+                        text = getattr(candidate, 'source', '') or ''
+                    if not text or 'Konteks bagian terpilih' in text or len(text) < 300:
+                        text = fdt
+                    _dbg_inline2 = open('C:/Users/dmaza/mcp-starter/debug_inline2.txt', 'a')
+                    _dbg_inline2.write(f'CANDIDATE: title={getattr(candidate,"title",None)[:40]!r} chunk_len={len(text) if text else 0} fdt_len={len(fdt) if fdt else 0} text_preview={text[:80]!r}\n')
+                    # Find Persyaratan lines in text
+                    _pers_lines = [l.strip() for l in str(text).splitlines() if 'persyaratan' in l.casefold()]
+                    if _pers_lines:
+                        _dbg_inline2.write(f'  PERSYARATAN LINES: {_pers_lines[:3]}\n')
+                    _dbg_inline2.close()
+                    for line in str(text).splitlines():
+                        match = _re.fullmatch(r'Persyaratan\s+([^:\n]{3,120}):\s*(\S.{0,1500})', line.strip(), re.IGNORECASE)
+                        if not match:
+                            continue
+                        scope = set(_re.findall(r'\w+', match[1].casefold())) - {'untuk', 'layanan', 'dan'}
+                        if len(scope) < 2 or not (scope & query_tokens):
+                            continue
+                        title = getattr(candidate, 'title', '') or ''
+                        fast_evidence_response = line.strip() + (f'\nSumber: {title}' if title else '')
                         fast_grounding_evidence = [candidate]
                         break
                 # Fallback: use SOP Field Composer for documents with structured

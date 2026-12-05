@@ -1,4 +1,4 @@
-import {createRootRoute,createRoute,createRouter} from '@tanstack/react-router';
+import {redirect, createRootRoute,createRoute,createRouter} from '@tanstack/react-router';
 import {Shell,Page} from './ui';
 import {HumanPage,ExecutionReview} from './human';
 import {VerificationPage} from './verification';
@@ -12,6 +12,7 @@ const root=createRootRoute({component:Shell});
 function ChatPage(){const {token,setToken}=useAdminAuth();return <UserChat token={token} setToken={setToken}/>;}
 const index=createRoute({getParentRoute:()=>root,path:'/',component:ChatPage});
 const uiAlias=createRoute({getParentRoute:()=>root,path:'/ui',component:ChatPage});
+const liaChatAlias=createRoute({getParentRoute:()=>root,path:'/lia-chat',beforeLoad:()=>{throw redirect({to:'/',replace:true});}});
 const assistantAlias=createRoute({getParentRoute:()=>root,path:'/assistant',component:ChatPage});
 const consoleRoute=createRoute({getParentRoute:()=>root,path:'/console',component:OperatorConsole});
 const dashboard=createRoute({getParentRoute:()=>root,path:'/dashboard',component:OperatorHome});
@@ -41,5 +42,5 @@ const operatorRoutes=[
  createRoute({getParentRoute:()=>root,path:'/settings/workspace',component:WorkspacePage}),
  createRoute({getParentRoute:()=>root,path:'/technical',component:()=> <TechnicalView><TechnicalPage/></TechnicalView>}),
 ];
-export const router=createRouter({routeTree:root.addChildren([...operatorRoutes,executionReview,index,uiAlias,assistantAlias,consoleRoute,dashboard,overview,system,evidence,humanTest,review,decision,engineeringOverview,roadmap,architecture,engineering,governance,verification,runtime,knowledge])});
+export const router=createRouter({routeTree:root.addChildren([...operatorRoutes,executionReview,index,uiAlias,liaChatAlias,assistantAlias,consoleRoute,dashboard,overview,system,evidence,humanTest,review,decision,engineeringOverview,roadmap,architecture,engineering,governance,verification,runtime,knowledge])});
 declare module '@tanstack/react-router'{interface Register{router:typeof router}}

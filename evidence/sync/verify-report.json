@@ -1,0 +1,70 @@
+﻿{
+    "error":  null,
+    "timestamp":  "2026-12-02T10:45:10.3911364+07:00",
+    "phase_name":  "VERIFY_SYNC",
+    "overall":  "FAILED",
+    "checks":  [
+                   {
+                       "detail":  "Branch: codex/restructure-20261124",
+                       "checked_at":  "2026-12-02T10:45:10.6032224+07:00",
+                       "name":  "Repository Worktree Bersih",
+                       "passed":  false
+                   },
+                   {
+                       "detail":  "Lokal: f7e74f947f6db14cafda00ecd447948862e5c01f, Remote: f7e74f947f6db14cafda00ecd447948862e5c01f",
+                       "checked_at":  "2026-12-02T10:45:10.6919105+07:00",
+                       "name":  "Commit Lokal Sama dengan Remote",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "chat.db dan production_knowledge.db",
+                       "checked_at":  "2026-12-02T10:45:10.7034535+07:00",
+                       "name":  "Database Lokal Utuh",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "Ditemukan: 42 file",
+                       "checked_at":  "2026-12-02T10:45:10.7234370+07:00",
+                       "name":  "42 PDF SOP Utuh",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "Path: C:\\Users\\dmaza\\mcp-starter\\evidence\\sync",
+                       "checked_at":  "2026-12-02T10:45:10.7234370+07:00",
+                       "name":  "Master Q\u0026A Tersedia",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "lia_engine.py",
+                       "checked_at":  "2026-12-02T10:45:10.7390860+07:00",
+                       "name":  "Backend Entry Point",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "Path: C:\\Users\\dmaza\\mcp-starter\\frontend",
+                       "checked_at":  "2026-12-02T10:45:10.7390860+07:00",
+                       "name":  "Frontend Tersedia",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  ".env ada dalam .gitignore: True",
+                       "checked_at":  "2026-12-02T10:45:10.7548020+07:00",
+                       "name":  ".env Terlindungi (gitignored)",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "File ter-track dengan secret: False",
+                       "checked_at":  "2026-12-02T10:45:10.8038318+07:00",
+                       "name":  "Tidak Ada Keterbocoran Credentials",
+                       "passed":  true
+                   },
+                   {
+                       "detail":  "Direktori: C:\\Users\\dmaza\\mcp-starter\\scripts\\sync",
+                       "checked_at":  "2026-12-02T10:45:10.8038318+07:00",
+                       "name":  "Semua Script Sync Agent Tersedia",
+                       "passed":  true
+                   }
+               ],
+    "phase":  3,
+    "duration_seconds":  0.4126954
+}

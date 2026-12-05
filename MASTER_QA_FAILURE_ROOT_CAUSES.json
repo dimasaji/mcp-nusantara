@@ -1,0 +1,243 @@
+{
+  "generated_at": "2026-12-05T00:07:09.501297",
+  "total_scenarios": 525,
+  "passed": 501,
+  "failed": 5,
+  "review": 19,
+  "pass_rate": 0.9543,
+  "root_cause_summary": {
+    "Retrieval failure": 1,
+    "Answer composition failure": 3,
+    "Unsupported factual claim": 1
+  },
+  "failures": [
+    {
+      "scenario_id": "QA-c034369b7001fc71",
+      "question": "Apa itu layanan Pelayanan Catatan Pinggir Perubahan Nama Via Loket dan untuk siapa layanan ini?",
+      "expected_answer": "Pelayanan catatan pinggir perubahan nama pada akta kelahiran melalui loket. Persyaratan: KTP-el pemohon, Kartu Keluarga, akta kelahiran asli, putusan pengadilan tentang perubahan nama. Waktu pelayanan: 5 hari kerja.",
+      "actual_answer": "Pelayanan catatan pinggir perubahan nama pada akta kelahiran melalui loket.",
+      "root_cause": "COMPOSITION_ERROR",
+      "category": "Answer composition failure",
+      "sop_ids": [
+        "CAPIL_08"
+      ],
+      "hard_gate_failures": [],
+      "missing_facts": [
+        "Pelayanan catatan pinggir perubahan nama pada akta kelahiran melalui loket. Persyaratan: KTP-el pemohon, Kartu Keluarga, akta kelahiran asli, putusan pengadilan tentang perubahan nama. Waktu pelayanan: 5 hari kerja."
+      ],
+      "unsupported_claims": [],
+      "aggregate": 0.597,
+      "latency_ms": 0,
+      "evidence_count": 1,
+      "technical_evidence": {
+        "actual_citations": [
+          {
+            "sop_id": "DOC-D5C59B57BD4ACC1D",
+            "pdf_page": 1,
+            "section": "requirements",
+            "title": "Pelayanan Catatan Pinggir Perubahan Nama Via Loket",
+            "source_file": "CAPIL_08.md"
+          }
+        ],
+        "retrieved_evidence_count": 1,
+        "quality_scores": {
+          "factual_correctness": 0.4167,
+          "answer_completeness": 0.0,
+          "intent_alignment": 0.6667,
+          "evidence_grounding": 1.0,
+          "citation_validity": 1.0,
+          "relevance": 0.8571,
+          "natural_composition": 1.0,
+          "non_redundancy": 1.0
+        }
+      },
+      "recommendation": "Perbaiki _structured_answer di LiaEngine untuk menangani segmen yang hilang (mis. waktu pelayanan, biaya) dalam identitas_layanan."
+    },
+    {
+      "scenario_id": "QA-78f5c31e5030f35f",
+      "question": "Apa itu layanan Penerbitan Surat Keterangan Tempat Tinggal Terbatas (SKTT) Bagi WNA dan untuk siapa layanan ini?",
+      "expected_answer": "Penerbitan SKTT bagi WNA. Waktu pelayanan: 3 hari kerja.",
+      "actual_answer": "Penerbitan SKTT bagi WNA.",
+      "root_cause": "COMPOSITION_ERROR",
+      "category": "Answer composition failure",
+      "sop_ids": [
+        "DAFDUK_22"
+      ],
+      "hard_gate_failures": [],
+      "missing_facts": [
+        "Penerbitan SKTT bagi WNA. Waktu pelayanan: 3 hari kerja."
+      ],
+      "unsupported_claims": [],
+      "aggregate": 0.5611,
+      "latency_ms": 0,
+      "evidence_count": 1,
+      "technical_evidence": {
+        "actual_citations": [
+          {
+            "sop_id": "DOC-795A6EEE48CCE2F3",
+            "pdf_page": 1,
+            "section": "requirements",
+            "title": "Penerbitan Surat Keterangan Tempat Tinggal Terbatas (SKTT) Bagi WNA",
+            "source_file": "DAFDUK_22.md"
+          }
+        ],
+        "retrieved_evidence_count": 1,
+        "quality_scores": {
+          "factual_correctness": 0.4444,
+          "answer_completeness": 0.0,
+          "intent_alignment": 0.5,
+          "evidence_grounding": 1.0,
+          "citation_validity": 1.0,
+          "relevance": 0.5,
+          "natural_composition": 1.0,
+          "non_redundancy": 1.0
+        }
+      },
+      "recommendation": "Perbaiki _structured_answer di LiaEngine untuk menangani segmen yang hilang (mis. waktu pelayanan, biaya) dalam identitas_layanan."
+    },
+    {
+      "scenario_id": "QA-c07c00db941cc3e7",
+      "question": "Jelaskan tata cara mengurus DAFDUK_24_new24 dari awal hingga akhir.",
+      "expected_answer": "anggota keluarga, petugas kelurahan, organisasi disabilitas atau instansi terkait melakukan permohonan kepada Dukcapil.",
+      "actual_answer": "Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab pertanyaan ini.",
+      "root_cause": "UNSUPPORTED_CLAIM",
+      "category": "Unsupported factual claim",
+      "sop_ids": [
+        "DAFDUK_24_new24"
+      ],
+      "hard_gate_failures": [
+        {
+          "gate": "unsupported_claim",
+          "detail": "Klaim tidak didukung evidence: Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab per"
+        },
+        {
+          "gate": "unsupported_claim",
+          "detail": "Klaim tidak didukung evidence: Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab per"
+        },
+        {
+          "gate": "unsupported_claim",
+          "detail": "Klaim tidak didukung evidence: Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab per"
+        },
+        {
+          "gate": "unsupported_claim",
+          "detail": "Klaim tidak didukung evidence: Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan untuk menjawab per"
+        },
+        {
+          "gate": "required_fact_missing",
+          "detail": "Required fact tidak dijawab: anggota keluarga, petugas kelurahan, organisasi disabilitas atau instansi terkai"
+        }
+      ],
+      "missing_facts": [
+        "anggota keluarga, petugas kelurahan, organisasi disabilitas atau instansi terkait melakukan permohonan kepada Dukcapil."
+      ],
+      "unsupported_claims": [],
+      "aggregate": 0.1,
+      "latency_ms": 0,
+      "evidence_count": 0,
+      "technical_evidence": {
+        "actual_citations": [],
+        "retrieved_evidence_count": 0,
+        "quality_scores": {
+          "factual_correctness": 0.0,
+          "answer_completeness": 0.0,
+          "intent_alignment": 0.0,
+          "evidence_grounding": 0.0,
+          "citation_validity": 0.0,
+          "relevance": 0.0,
+          "natural_composition": 1.0,
+          "non_redundancy": 1.0
+        }
+      },
+      "recommendation": "Verifikasi apakah evidence ditemukan untuk SOP tersebut; jika tidak, perbaiki retrieval atau terima abstention."
+    },
+    {
+      "scenario_id": "QA-212ab348530a68d7",
+      "question": "Seorang pemohon tidak memenuhi salah satu persyaratan Persyaratan permohonan data informasi administrasi kependudukan untuk individu. Apakah proses masih dapat dilanjutkan?",
+      "expected_answer": "Persyaratan permohonan data informasi administrasi kependudukan untuk individu: Formulir Permohonan Data, Surat Permohonan, Surat Pernyataan Tidak Akan Menyalahgunakan Isi data. Langkah 2: petugas memverifikasi persyaratan.",
+      "actual_answer": "mengisi Form Permohonan Data. Langkah 2: petugas memverifikasi persyaratan.",
+      "root_cause": "COMPOSITION_ERROR",
+      "category": "Answer composition failure",
+      "sop_ids": [
+        "PIAK_02"
+      ],
+      "hard_gate_failures": [],
+      "missing_facts": [
+        "Persyaratan permohonan data informasi administrasi kependudukan untuk individu: Formulir Permohonan Data, Surat Permohonan, Surat Pernyataan Tidak Akan Menyalahgunakan Isi data. Langkah 2: petugas memverifikasi persyaratan."
+      ],
+      "unsupported_claims": [],
+      "aggregate": 0.4939,
+      "latency_ms": 0,
+      "evidence_count": 1,
+      "technical_evidence": {
+        "actual_citations": [
+          {
+            "sop_id": "DOC-5074E40278900A55",
+            "pdf_page": 1,
+            "section": "requirements",
+            "title": "Persyaratan permohonan data informasi administrasi kependudukan untuk individu",
+            "source_file": "PIAK_02.md"
+          }
+        ],
+        "retrieved_evidence_count": 1,
+        "quality_scores": {
+          "factual_correctness": 0.3684,
+          "answer_completeness": 0.0,
+          "intent_alignment": 0.24,
+          "evidence_grounding": 1.0,
+          "citation_validity": 1.0,
+          "relevance": 0.3158,
+          "natural_composition": 1.0,
+          "non_redundancy": 1.0
+        }
+      },
+      "recommendation": "Perbaiki _structured_answer di LiaEngine untuk menangani segmen yang hilang (mis. waktu pelayanan, biaya) dalam identitas_layanan."
+    },
+    {
+      "scenario_id": "QA-86d054c6fcf6c03d",
+      "question": "Apa itu layanan Persyaratan permohonan data pribadi untuk individu dan untuk siapa layanan ini?",
+      "expected_answer": "Waktu pelayanan: 1 hari kerja.",
+      "actual_answer": "Persyaratan permohonan data pribadi: Formulir Permohonan Data Surat Permohonan KTP Pemohon Kartu Keluarga. Proses: pengajuan formulir verifikasi dokumen oleh petugas",
+      "root_cause": "RETRIEVAL_ERROR",
+      "category": "Retrieval failure",
+      "sop_ids": [
+        "PIAK_03"
+      ],
+      "hard_gate_failures": [
+        {
+          "gate": "required_fact_missing",
+          "detail": "Required fact tidak dijawab: Waktu pelayanan: 1 hari kerja."
+        }
+      ],
+      "missing_facts": [
+        "Waktu pelayanan: 1 hari kerja."
+      ],
+      "unsupported_claims": [],
+      "aggregate": 0.4333,
+      "latency_ms": 0,
+      "evidence_count": 1,
+      "technical_evidence": {
+        "actual_citations": [
+          {
+            "sop_id": "DOC-8DA82ED35AFF7774",
+            "pdf_page": 1,
+            "section": "requirements",
+            "title": "Persyaratan permohonan data pribadi untuk individu",
+            "source_file": "PIAK_03.md"
+          }
+        ],
+        "retrieved_evidence_count": 1,
+        "quality_scores": {
+          "factual_correctness": 0.0,
+          "answer_completeness": 0.0,
+          "intent_alignment": 0.3333,
+          "evidence_grounding": 1.0,
+          "citation_validity": 1.0,
+          "relevance": 0.6667,
+          "natural_composition": 1.0,
+          "non_redundancy": 1.0
+        }
+      },
+      "recommendation": "Perluas cek retrieval dengan service=None sebagai fallback; verifikasi apakah document_id di chunks DB cocok dengan manifest."
+    }
+  ]
+}
