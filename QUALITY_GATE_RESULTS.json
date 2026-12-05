@@ -1,6 +1,6 @@
 {
   "gate_id": "NUS-V1-LIA-QUALITY-GATE-001",
-  "executed_at": "2026-12-05T07:25:03.633071+00:00",
+  "executed_at": "2026-12-05T07:50:56.377518+00:00",
   "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
   "tiers": [
     {
@@ -9,8 +9,15 @@
       "passed": false,
       "checks": {
         "lint": false,
+        "lint_returncode": 1,
+        "lint_stdout_tail": "port block is un-sorted or un-formatted\n  --> ragas_adapter.py:81:9\n   |\n79 |           stop=None, callbacks=None, **kwargs,\n80 |       ):\n81 | /         from ragas.llms.prompt import PromptValue\n82 | |         from ragas.llms.base import LLMResult, Generation\n   | |_________________________________________________________^\n83 |           text = await asyncio.to_thread(\n84 |               self._chat, prompt.to_string() if hasattr(prompt, \"to_string\") else str(prompt), temperature\n   |\nhelp: Organize imports\n   |\n80 |     ):\n81 +         from ragas.llms.base import Generation, LLMResult\n82 |         from ragas.llms.prompt import PromptValue\n   -         from ragas.llms.base import LLMResult, Generation\n83 |         text = await asyncio.to_thread(\n   |\n\nF401 [*] `ragas.llms.prompt.PromptValue` imported but unused\n  --> ragas_adapter.py:81:39\n   |\n79 |         stop=None, callbacks=None, **kwargs,\n80 |     ):\n81 |         from ragas.llms.prompt import PromptValue\n   |                                       ^^^^^^^^^^^\n82 |         from ragas.llms.base import LLMResult, Generation\n83 |         text = await asyncio.to_thread(\n   |\nhelp: Remove unused import: `ragas.llms.prompt.PromptValue`\n   |\n80 |     ):\n   -         from ragas.llms.prompt import PromptValue\n81 |         from ragas.llms.base import LLMResult, Generation\n   |\n\nI001 [*] Import block is un-sorted or un-formatted\n  --> ragas_adapter.py:93:9\n   |\n91 |         stop=None, callbacks=None, **kwargs,\n92 |     ):\n93 |         from ragas.llms.base import LLMResult, Generation\n   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n94 |         text = self._chat(prompt.to_string() if hasattr(prompt, \"to_string\") else str(prompt), temperature)\n95 |         generations = [[Generation(text=text) for _ in range(max(1, n))]]\n   |\nhelp: Organize imports\n   |\n92 |     ):\n   -         from ragas.llms.base import LLMResult, Generation\n93 +         from ragas.llms.base import Generation, LLMResult\n94 |         text = self._chat(prompt.to_string() if hasattr(prompt, \"to_string\") else str(prompt), temperature)\n   |\n\nF841 Local variable `evidence_text` is assigned to but never used\n   --> ragas_adapter.py:187:9\n    |\n185 |         model_id: str = \"llama3.2:1b\",\n186 |     ) -> dict[str, Any]:\n187 |         evidence_text = clean_evidence_text(\n    |         ^^^^^^^^^^^^^\n188 |             \" \".join(e.get(\"source_text\", \"\") or e.get(\"text\", \"\") or \"\" for e in retrieved_evidence)\n189 |         )\n    |\nhelp: Remove assignment to unused variable `evidence_text`\n    |\n186 |     ) -> dict[str, Any]:\n    -         evidence_text = clean_evidence_text(\n187 +         clean_evidence_text(\n188 |             \" \".join(e.get(\"source_text\", \"\") or e.get(\"text\", \"\") or \"\" for e in retrieved_evidence)\n    |\nnote: This is an unsafe fix and may change runtime behavior\n\nUP009 [*] UTF-8 encoding declaration is unnecessary\n --> security_engineering.py:2:1\n  |\n1 | #!/usr/bin/env python3\n2 | # -*- coding: utf-8 -*-\n  | ^^^^^^^^^^^^^^^^^^^^^^^\n3 | \"\"\"\n4 | WP-19 — Security & Privacy Engineering.\n  |\nhelp: Remove unnecessary coding comment\n  |\n1 | #!/usr/bin/env python3\n  - # -*- coding: utf-8 -*-\n2 | \"\"\"\n  |\n\nUP017 [*] Use `datetime.UTC` alias\n   --> security_engineering.py:221:28\n    |\n220 | def run_all() -> dict[str, Any]:\n221 |     started = datetime.now(timezone.utc)\n    |                            ^^^^^^^^^^^^\n222 |     results = {\n223 |         \"security_id\": \"NUS-V1-LIA-SECURITY-001\",\n    |\nhelp: Convert to `datetime.UTC` alias\n    |\n24  | import sys\n    - from datetime import datetime, timezone\n25  + from datetime import datetime, timezone, UTC\n26  | from pathlib import Path\n--------------------------------------------------------------------------------\n220 | def run_all() -> dict[str, Any]:\n    -     started = datetime.now(timezone.utc)\n221 +     started = datetime.now(UTC)\n222 |     results = {\n    |\n\nFound 31 errors.\n[*] 18 fixable with `--fix` (6 unsafe fixes available with `--fix --unsafe-fixes`).\n",
+        "lint_stderr_tail": "",
         "type_checking": false,
+        "type_checking_returncode": 1,
+        "type_checking_stderr_tail": "/data/home/nusantara-vps/venv/bin/python: No module named mypy\n",
         "unit_tests": false,
+        "unit_tests_returncode": 5,
+        "unit_tests_stdout_tail": "============================= test session starts ==============================\nplatform linux -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0\nrootdir: /data/home/nusantara-vps\nconfigfile: pyproject.toml\nplugins: asyncio-1.5.0, anyio-4.16.0\nasyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 0 items\n\n=============================== warnings summary ===============================\nvenv/lib/python3.13/site-packages/fitz/__init__.py:17\n  /data/home/nusantara-vps/venv/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n    warnings.warn(\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n============================== 1 warning in 0.11s ==============================\n",
         "schema_validation": true,
         "dataset_integrity": true,
         "dataset_record_count": 525,
@@ -23,9 +30,12 @@
       "passed": false,
       "checks": {
         "api_import": true,
+        "api_has_trace": true,
+        "api_has_request_id": true,
         "retrieval_tests": true,
         "retrieval_count": 3,
-        "evidence_validation": true,
+        "evidence_validation": false,
+        "citation_validity_rate": 0.0,
         "trace_validation": true,
         "trace_span_count": 5,
         "targeted_ai_regression": false,
@@ -37,18 +47,21 @@
       "name": "Full intelligence evaluation",
       "passed": false,
       "checks": {
-        "master_qa_525": false,
+        "master_qa_525_exists": true,
+        "master_qa_non_empty": true,
+        "master_qa_sha_match": true,
         "master_qa_pass_rate": 0.7714,
+        "master_qa_passed_ge_98pct": false,
         "master_qa_total": 525,
         "master_qa_passed": 405,
         "master_qa_failed": 78,
         "master_qa_review": 42,
-        "citizen_qa": false,
-        "ragas": true,
-        "deepeval": false,
-        "calibrated_judge": false,
-        "conversation_evaluation": false,
-        "reasoning_evaluation": false
+        "citizen_qa_exists": false,
+        "ragas_exists": true,
+        "deepeval_exists": false,
+        "calibrated_judge_exists": false,
+        "conversation_evaluation_exists": false,
+        "reasoning_evaluation_exists": false
       }
     },
     {
@@ -56,11 +69,12 @@
       "name": "Release acceptance",
       "passed": false,
       "checks": {
-        "independent_holdout": false,
-        "security_tests": false,
-        "browser_e2e": false,
-        "runtime_stability": false,
-        "pc_vps_verification": true
+        "independent_holdout_exists": false,
+        "security_tests_exists": true,
+        "security_all_passed": true,
+        "browser_e2e_exists": false,
+        "runtime_stability_exists": false,
+        "pc_vps_verification_exists": true
       }
     }
   ],
@@ -86,7 +100,7 @@
     "blocks": [
       "Critical: passed scenarios decreased vs baseline",
       "Critical: pass rate 0.7714 < target 0.98",
-      "Info: candidate verified as inference, baseline was not"
+      "Critical: pass rate decreased vs baseline"
     ],
     "pass_rate_delta": -0.1829,
     "gate_passed": false

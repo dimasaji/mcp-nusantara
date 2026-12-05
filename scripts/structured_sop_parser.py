@@ -84,6 +84,9 @@ class StructuredSOP:
     total_duration: str = ""
     step_durations: dict[str, str] = field(default_factory=dict)
 
+    # Service cost
+    biaya: str = ""
+
     # Decision conditions
     decision_conditions: list[str] = field(default_factory=list)
 
@@ -144,6 +147,7 @@ class StructuredSOP:
             "responsible_actors": self.responsible_actors,
             "total_duration": self.total_duration,
             "step_durations": self.step_durations,
+            "biaya": self.biaya,
             "decision_conditions": self.decision_conditions,
             "alternative_paths": self.alternative_paths,
             "exceptions": self.exceptions,
@@ -256,26 +260,50 @@ def _extract_procedure_steps(text: str) -> list[ProcedureStep]:
 
 
 def _extract_legal_references(text: str) -> str:
-    """Extract legal references from text."""
-    segments = _extract_field_from_text(text, "dasar_hukum")
-    if segments:
-        return segments[0][:500]
+    """Extract legal references from text.
+
+    Pattern: "Dasar hukum: <value>." - captures just the value after the label,
+    stopping at the next period or end of text.
+    """
+    m = re.search(r"(?i)dasar hukum\s*:\s*([^.]+)", text)
+    if m:
+        return m.group(1).strip()
     return ""
 
 
 def _extract_service_objective(text: str) -> str:
-    """Extract service objective from text."""
-    segments = _extract_field_from_text(text, "pelayanan")
-    if segments:
-        return segments[0][:300]
+    """Extract service objective from text.
+
+    Captures the first descriptive sentence before the Persyaratan section.
+    """
+    m = re.search(r"(?i)(?:layanan|penerbitan|pencatatan|pelaporan|pengajuan)[^.]*\.", text)
+    if m:
+        return m.group(0).strip()[:300]
     return ""
 
 
 def _extract_duration(text: str) -> str:
-    """Extract service duration from text."""
-    segments = _extract_field_from_text(text, "waktu")
-    if segments:
-        return segments[0][:200]
+    """Extract service duration from text.
+
+    Pattern: "Waktu pelayanan: <value>." - captures just the duration value.
+    """
+    m = re.search(r"(?i)waktu pelayanan\s*:\s*([^.]+)", text)
+    if m:
+        return m.group(1).strip()
+    m = re.search(r"(?i)waktu\s*:\s*([^.]+)", text)
+    if m:
+        return m.group(1).strip()
+    return ""
+
+
+def _extract_biaya(text: str) -> str:
+    """Extract service cost from text.
+
+    Pattern: "Biaya: <value>." - captures just the cost value.
+    """
+    m = re.search(r"(?i)biaya\s*:\s*([^.]+)", text)
+    if m:
+        return m.group(1).strip()
     return ""
 
 
@@ -355,6 +383,7 @@ def parse_sop_markdown(
     sop.procedure_steps = _extract_procedure_steps(body)
     sop.total_duration = _extract_duration(body)
     sop.legal_references = _extract_legal_references(body)
+    sop.biaya = _extract_biaya(body)
 
     # Extract responsible actors from procedure steps
     sop.responsible_actors = list(

@@ -1702,16 +1702,26 @@ class LiaEngine:
             citations: list[dict[str, Any]] = []
             seen = set()
             for e in evidence:
-                key = (e.get("document_id"), e.get("page_no"))
+                # document_id di DB adalah hash; gunakan source_file (tanpa .md)
+                # sebagai sop_id untuk citasi yang dapat ditelusuri ke PDF.
+                raw_doc_id = e.get("document_id", "") or ""
+                source_file = e.get("source_file", "") or ""
+                if source_file and source_file.endswith(".md"):
+                    sop_id = source_file[:-3]  # strip .md
+                elif raw_doc_id and not raw_doc_id.startswith("DOC-"):
+                    sop_id = raw_doc_id
+                else:
+                    sop_id = source_file or raw_doc_id
+                key = (sop_id, e.get("page_no"))
                 if key in seen:
                     continue
                 seen.add(key)
                 citations.append({
-                    "sop_id": e.get("document_id"),
+                    "sop_id": sop_id,
                     "pdf_page": max(1, e.get("page_no") or 1),
                     "section": e.get("content_type", ""),
                     "title": e.get("title"),
-                    "source_file": e.get("source_file"),
+                    "source_file": source_file,
                     "service": e.get("service"),
                 })
             result["citations"] = citations

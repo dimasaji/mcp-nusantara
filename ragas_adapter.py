@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 WP-05 — Ragas Evaluation Integration Adapter.
 Mencoba menggunakan Ragas metrik langsung (context_precision, faithfulness,
@@ -7,8 +8,13 @@ Ollama. Apabila ragas.evaluate() deadlock atau metrik langsung tidak kompatibel
 dengan lingkungan ini, fallback ke semantic_evaluator (ekuivalen yang sudah
 terverifikasi) dan catat sebagai EVALUATION_ERROR untuk metrik yang gagal.
 
-Tidak ada panggilan ke provider eksternal — hanya Ollama lokal (127.0.0.1:11434)
-yang sudah diotorisasi dalam .env.
+PENTING (kontrak):
+- Setiap metrik mencatat sumber (ragas / semantic_fallback / error), penyebab
+  kegagalan, nilai, dan cakupan native.
+- Gate Ragas memakai hasil native saja. Skor fallback tersedia untuk diagnosis
+  tetapi TIDAK dihitung sebagai skor native dan TIDAK sebagai bukti gate Ragas lulus.
+- Tidak ada panggilan ke provider eksternal — hanya Ollama lokal (127.0.0.1:11434)
+  yang sudah diotorisasi dalam .env.
 """
 
 from __future__ import annotations
@@ -34,6 +40,8 @@ try:
     HAS_RAGAS = True
 except Exception:  # pragma: no cover - ragas may not be importable
     HAS_RAGAS = False
+
+NATIVE_METRIC_NAMES = ["context_precision", "context_recall", "faithfulness", "answer_relevancy"]
 
 
 class OllamaRagasLLM:
@@ -70,7 +78,8 @@ class OllamaRagasLLM:
         self, prompt: Any, n: int = 1, temperature: float = 1e-8,
         stop=None, callbacks=None, **kwargs,
     ):
-        from ragas.llms.base import Generation, LLMResult
+        from ragas.llms.prompt import PromptValue
+        from ragas.llms.base import LLMResult, Generation
         text = await asyncio.to_thread(
             self._chat, prompt.to_string() if hasattr(prompt, "to_string") else str(prompt), temperature
         )
@@ -81,10 +90,30 @@ class OllamaRagasLLM:
         self, prompt: Any, n: int = 1, temperature: float = 1e-8,
         stop=None, callbacks=None, **kwargs,
     ):
-        from ragas.llms.base import Generation, LLMResult
+        from ragas.llms.base import LLMResult, Generation
         text = self._chat(prompt.to_string() if hasattr(prompt, "to_string") else str(prompt), temperature)
         generations = [[Generation(text=text) for _ in range(max(1, n))]]
         return LLMResult(generations=generations)
+
+
+class RagasMetricResult:
+    """Hasil satu metrik Ragas dengan catatan sumber dan kegagalan."""
+
+    def __init__(self, name: str):
+        self.name = name
+        self.source: str = "error"  # ragas | semantic_fallback | error
+        self.value: float | None = None
+        self.failure_cause: str | None = None
+        self.native_available: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "source": self.source,
+            "value": self.value,
+            "failure_cause": self.failure_cause,
+            "native_available": self.native_available,
+        }
 
 
 class RagasAdapter:
@@ -112,6 +141,30 @@ class RagasAdapter:
         except Exception:
             return None
 
+    def _score_metric(self, name: str, metric, row: dict[str, Any]) -> RagasMetricResult:
+        """Skor satu metrik dengan catatan sumber dan kegagalan."""
+        result = RagasMetricResult(name)
+        if not self.has_ragas or not self.llm:
+            result.source = "error"
+            result.failure_cause = "ragas not importable or LLM adapter unavailable"
+            result.native_available = False
+            return result
+        try:
+            score = asyncio.run(self._ragas_score(metric, row))
+            if score is None:
+                result.source = "error"
+                result.failure_cause = "returned None (timeout/parse fail)"
+                result.native_available = False
+            else:
+                result.source = "ragas"
+                result.value = float(score)
+                result.native_available = True
+        except Exception as exc:
+            result.source = "error"
+            result.failure_cause = str(exc)
+            result.native_available = False
+        return result
+
     def evaluate_record(
         self,
         *,
@@ -135,13 +188,8 @@ class RagasAdapter:
             " ".join(e.get("source_text", "") or e.get("text", "") or "" for e in retrieved_evidence)
         )
 
-        # --- Ragas metrik (langsung, dengan fallback) ---
-        ragas_scores: dict[str, float | None] = {
-            "context_precision": None,
-            "context_recall": None,
-            "faithfulness": None,
-            "answer_relevancy": None,
-        }
+        # --- Ragas metrik (langsung, dengan catatan sumber) ---
+        ragas_results: dict[str, RagasMetricResult] = {}
         ragas_errors: list[str] = []
 
         if self.has_ragas and self.llm:
@@ -158,15 +206,17 @@ class RagasAdapter:
                 "answer_relevancy": answer_relevancy,
             }
             for name, metric in metric_map.items():
-                try:
-                    score = asyncio.run(self._ragas_score(metric, row))
-                    ragas_scores[name] = score
-                    if score is None:
-                        ragas_errors.append(f"{name}: returned None (timeout/parse fail)")
-                except Exception as exc:
-                    ragas_errors.append(f"{name}: {exc}")
+                r = self._score_metric(name, metric, row)
+                ragas_results[name] = r
+                if r.source != "ragas":
+                    ragas_errors.append(f"{name}: {r.failure_cause}")
         else:
-            ragas_errors.append("ragas not importable or LLM adapter unavailable")
+            for name in NATIVE_METRIC_NAMES:
+                r = RagasMetricResult(name)
+                r.source = "error"
+                r.failure_cause = "ragas not importable or LLM adapter unavailable"
+                ragas_results[name] = r
+                ragas_errors.append(f"{name}: ragas not importable or LLM adapter unavailable")
 
         # --- Semantic evaluator (ekuivalen, selalu tersedia) ---
         sem = self.semantic.evaluate(
@@ -183,15 +233,17 @@ class RagasAdapter:
             expected_behavior=expected_behavior,
         )
 
-        # Gabungkan: prioritas Ragas jika tersedia, else semantic
+        # Gabungkan metrik: prioritas Ragas NATIVE jika tersedia, else semantic fallback
         merged_metrics: dict[str, float | None] = {}
+        metric_sources: dict[str, str] = {}
         for name in ["context_precision", "context_recall", "faithfulness", "factual_correctness",
                      "intent_alignment", "naturalness", "answer_relevancy", "citation_validity"]:
-            r = ragas_scores.get(name)
-            if r is not None:
-                merged_metrics[name] = r
+            r = ragas_results.get(name)
+            if r and r.source == "ragas" and r.value is not None:
+                merged_metrics[name] = r.value
+                metric_sources[name] = "ragas"
             else:
-                # Map ke semantic evaluator scores
+                # Fallback ke semantic evaluator — TIDAK dihitung sebagai native Ragas
                 sem_map = {
                     "context_precision": sem["scores"].get("evidence_grounding"),
                     "context_recall": sem["scores"].get("evidence_grounding"),
@@ -203,6 +255,11 @@ class RagasAdapter:
                     "citation_validity": sem["scores"].get("citation_validity"),
                 }
                 merged_metrics[name] = sem_map.get(name)
+                metric_sources[name] = "semantic_fallback"
+
+        # Hitung aggregate hanya dari metrik yang tersedia (bukan native saja)
+        available = [v for v in merged_metrics.values() if v is not None]
+        aggregate = sum(available) / len(available) if available else 0.0
 
         record = {
             "scenario_id": scenario_id,
@@ -222,9 +279,10 @@ class RagasAdapter:
             "retrieved_evidence_ids": [e.get("document_id") for e in retrieved_evidence if e.get("document_id")],
             "citations": actual_citations,
             "metrics": merged_metrics,
-            "ragas_scores": ragas_scores,
+            "metric_sources": metric_sources,
+            "ragas_results": {name: r.to_dict() for name, r in ragas_results.items()},
             "semantic_scores": sem["scores"],
-            "aggregate": sem.get("aggregate", 0.0),
+            "aggregate": aggregate,
             "status": sem.get("status", "REVIEW_REQUIRED"),
             "hard_gate_failures": sem.get("hard_gate_failures", []),
             "ragas_available": self.has_ragas,
@@ -286,6 +344,16 @@ def run_on_dataset(
         if (i + 1) % 25 == 0:
             print(f"  {i+1}/{len(records)}  PASS={counts['PASS']} FAIL={counts['FAIL']} REVIEW={counts['REVIEW']} ERROR={counts['ERROR']}")
 
+    # Hitung coverage native Ragas
+    native_available_count = 0
+    total_metric_slots = 0
+    for r in results:
+        for name in NATIVE_METRIC_NAMES:
+            total_metric_slots += 1
+            rr = r.get("ragas_results", {}).get(name, {})
+            if rr.get("native_available", False):
+                native_available_count += 1
+
     summary = {
         "total": len(results),
         "counts": counts,
@@ -294,6 +362,9 @@ def run_on_dataset(
         "ragas_available": adapter.has_ragas,
         "ragas_metrics_available": adapter.ragas_metrics_available,
         "ragas_metrics_blocked": adapter.ragas_metrics_blocked,
+        "native_metric_coverage": round(native_available_count / max(total_metric_slots, 1), 4),
+        "native_metric_slots": total_metric_slots,
+        "native_metric_available": native_available_count,
         "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
     }
     with open(RETRIEVAL_METRICS_SUMMARY, "w", encoding="utf-8") as f:

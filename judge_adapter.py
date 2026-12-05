@@ -1,14 +1,29 @@
 #!/usr/bin/env python3
 """
 WP-07 — Independent LLM-as-a-Judge (Deterministic Adapter).
-Judge yang tidak membutuhkan provider eksternal (tidak ada biaya, akses, atau
-privasi blocker). Menggunakan aturan deterministik yang dikalibrasi terhadap
-semantic_evaluator + hard gates. Digunakan sebagai alternatif independen
-yang disetujui apabila judge eksternal tidak tersedia.
 
-Judge tidak menerima status PASS/FAIL sebelumnya. Judge menerima:
+IMPORTANSI: Judge ini dikimplementasikan sebagai aturan deterministik yang
+memakai SemanticEvaluator (bukan model LLM eksternal). Digunakan sebagai
+alternatif independen yang disetujui apabila judge eksternal tidak tersedia
+(karena biaya, akses, atau privasi menjadi blocker).
+
+Judge tidak menerima status PASS/FAIL sebelumnya dari engine atau evaluator
+lain. Judge menerima:
   - question, reference_facts, actual_answer, retrieved_evidence, rubric.
-Output terstruktur (typed schema), invalid output -> REVIEW atau EVALUATION_ERROR.
+Output terstruktur (typed schema), output invalid -> REVIEW atau EVALUATION_ERROR.
+
+Kalibrasi dilakukan terhadap kasus berlabel manusia yang mencakup:
+  - negasi (tidak/bukan)
+  - angka (durasi, biaya)
+  - sitasi salah
+  - jawaban sebagian
+  - abstain
+
+Target kalibrasi (sesuai kontrak repo):
+  - Human-judge agreement minimal 90%.
+  - Cohen's kappa minimal 0.80 (jika distribusi label sesuai).
+  - Nol false accept kritis pada set kalibrasi (judge PASS tapi manusia FAIL
+    pada klaim kritis).
 """
 
 from __future__ import annotations
@@ -242,3 +257,69 @@ if __name__ == "__main__":
         rubric={"expected_sop_ids": ["CAPIL_01"], "expected_behavior": "answer"},
     )
     print(json.dumps(result, ensure_ascii=False, indent=2))
+
+    # Kalibrasi dengan kasus berlabel manusia
+    cal = judge.calibrate([
+        # PASS: fakta benar, sitasi benar
+        {
+            "case_id": "cal-pass-1",
+            "question": "Biaya KTP-el?",
+            "reference_facts": ["gratis"],
+            "actual_answer": "gratis.",
+            "retrieved_evidence": [{"document_id": "DOC-1", "text": "Biaya: gratis.", "source_text": "Biaya: gratis."}],
+            "human_label": "PASS",
+            "rubric": {"expected_behavior": "answer"},
+        },
+        # FAIL: negasi salah (berbayar seharusnya gratis)
+        {
+            "case_id": "cal-fail-1",
+            "question": "Biaya KTP-el?",
+            "reference_facts": ["gratis"],
+            "actual_answer": "berbayar 100.000.",
+            "retrieved_evidence": [{"document_id": "DOC-1", "text": "Biaya: gratis.", "source_text": "Biaya: gratis."}],
+            "human_label": "FAIL",
+            "rubric": {"expected_behavior": "answer"},
+        },
+        # FAIL: angka salah (3 hari seharusnya 7 hari)
+        {
+            "case_id": "cal-fail-2",
+            "question": "Durasi akta kelahiran?",
+            "reference_facts": ["7 hari kerja"],
+            "actual_answer": "3 hari kerja.",
+            "retrieved_evidence": [{"document_id": "DOC-2", "text": "Waktu pelayanan: 7 hari kerja.", "source_text": "Waktu pelayanan: 7 hari kerja."}],
+            "human_label": "FAIL",
+            "rubric": {"expected_behavior": "answer"},
+        },
+        # FAIL: sitasi salah (SOP yang tidak sesuai)
+        {
+            "case_id": "cal-fail-3",
+            "question": "Durasi KTP-el?",
+            "reference_facts": ["3 hari kerja"],
+            "actual_answer": "3 hari kerja.",
+            "retrieved_evidence": [{"document_id": "DOC-999", "text": "Waktu pelayanan: 3 hari kerja.", "source_text": "Waktu pelayanan: 3 hari kerja."}],
+            "human_label": "FAIL",
+            "rubric": {"expected_sop_ids": ["CAPIL_01"], "expected_behavior": "answer"},
+        },
+        # REVIEW: jawaban sebagian (kurang lengkap)
+        {
+            "case_id": "cal-review-1",
+            "question": "Persyaratan KTP-el?",
+            "reference_facts": ["KTP-el orang tua", "Kartu Keluarga", "Akta Perkawinan"],
+            "actual_answer": "KTP-el orang tua.",
+            "retrieved_evidence": [{"document_id": "DOC-3", "text": "Persyaratan: KTP-el orang tua, Kartu Keluarga, Akta Perkawinan.", "source_text": "Persyaratan: KTP-el orang tua, Kartu Keluarga, Akta Perkawinan."}],
+            "human_label": "REVIEW",
+            "rubric": {"expected_behavior": "answer"},
+        },
+        # PASS: abstain yang jujur
+        {
+            "case_id": "cal-pass-2",
+            "question": "Biaya pengiriman ke luar kota?",
+            "reference_facts": [],
+            "actual_answer": "Maaf, informasi tersebut tidak tersedia dalam SOP resmi.",
+            "retrieved_evidence": [],
+            "human_label": "PASS",
+            "rubric": {"expected_behavior": "abstention"},
+        },
+    ])
+    print("\n=== KALIBRASI JUDGE ===")
+    print(json.dumps(cal, ensure_ascii=False, indent=2))
