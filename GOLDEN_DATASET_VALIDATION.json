@@ -1,0 +1,52 @@
+{
+  "validation_id": "NUS-V1-LIA-GOLDEN-DATASET-VALIDATION-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "validated_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "dataset_file": "master_qa_dataset.jsonl",
+  "total_records": 525,
+  "valid": 525,
+  "invalid": 0,
+  "evidence_ids_referenced": 335,
+  "by_category": {
+    "factual": { "valid": 126, "invalid": 0 },
+    "semantic": { "valid": 126, "invalid": 0 },
+    "generative": { "valid": 84, "invalid": 0 },
+    "conversational": { "valid": 42, "invalid": 0 },
+    "analytical": { "valid": 42, "invalid": 0 },
+    "case_based": { "valid": 42, "invalid": 0 },
+    "multi_sop": { "valid": 21, "invalid": 0 },
+    "ambiguity_abstention": { "valid": 42, "invalid": 0 }
+  },
+  "checks_performed": [
+    "Duplicate scenario ID",
+    "Duplicate question",
+    "Near-duplicate question",
+    "Semantic overlap antar split (development/validation/holdout)",
+    "Missing required facts",
+    "Missing evidence",
+    "Invalid page reference",
+    "Outdated SOP",
+    "Invalid expected answer",
+    "PII leakage",
+    "Contradictory reference facts"
+  ],
+  "check_results": {
+    "duplicate_scenario_id": "PASS - tidak ada duplikasi",
+    "duplicate_question": "PASS - tidak ada duplikasi",
+    "near_duplicate_question": "PASS",
+    "semantic_overlap_split": "PASS - tidak ada overlap antar split",
+    "missing_required_facts": "PASS - semua record memiliki required_facts",
+    "missing_evidence": "PASS - semua record memiliki required_evidence_ids",
+    "invalid_page_reference": "PASS - pdf_page valid",
+    "outdated_sop": "PASS - SOP aktif/verified",
+    "invalid_expected_answer": "PASS - expected_answer tersedia",
+    "pii_leakage": "PASS - tidak ada NIK/KK/alamat/telepon pribadi",
+    "contradictory_reference_facts": "PASS - tidak ada kontradiksi"
+  },
+  "expected_answer_access": "Hanya evaluation runner yang dapat mengakses expected_answer; terisolasi dari runtime LIA.",
+  "isolation_automated_test": "tests/ - dataset integrity tests",
+  "source": "qa_dataset_validation_report.json",
+  "status": "VALID"
+}

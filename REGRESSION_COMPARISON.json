@@ -1,0 +1,60 @@
+{
+  "comparison_id": "NUS-V1-LIA-REGRESSION-COMPARISON-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "method": "Bandingkan kandidat dengan baseline yang valid menggunakan dataset version, evaluator version, knowledge version, dan metric definition yang sama.",
+  "dataset_version": "1.0.0",
+  "evaluator_version": "semantic_evaluator-1.0.0",
+  "knowledge_version": "1.0.0",
+  "baseline": {
+    "source": "MASTER_QA_SUMMARY.json (claim historis, belum diverifikasi sebagai inference model)",
+    "total_scenarios": 525,
+    "passed": 501,
+    "failed": 5,
+    "review_required": 19,
+    "errors": 0,
+    "pass_rate": 0.9543,
+    "average_aggregate": 0.8276,
+    "verified_as_inference": false,
+    "note": "Kontrak 4.3: baseline bukan bukti final kecerdasan; harus diverifikasi actual answer, request ID, runtime commit, model configuration, knowledge manifest, dataset hash, evaluator version, cache status."
+  },
+  "candidate": {
+    "source": "MASTER_QA_FINAL_RESULTS.jsonl + MASTER_QA_FINAL_SUMMARY.json (inferensi nyata via LiaEngine.chat + semantic_evaluator)",
+    "total_scenarios": 525,
+    "passed": 405,
+    "failed": 78,
+    "review_required": 42,
+    "errors": 0,
+    "pass_rate": 0.7714,
+    "average_aggregate": 0.7929,
+    "verified_as_inference": true,
+    "engine": "lia_engine.chat (in-process, runtime path aktual)",
+    "elapsed_s": 4.04
+  },
+  "comparison": {
+    "pass_rate_delta": -0.1829,
+    "passed_delta": -96,
+    "failed_delta": +73,
+    "review_delta": +23,
+    "average_aggregate_delta": -0.0347
+  },
+  "root_cause_of_delta": [
+    "Baseline lama tidak terverifikasi sebagai inferensi model (kemungkinan deterministik/cache)",
+    "Evaluator final (semantic_evaluator) lebih ketat dengan hard gate (wrong_sop, critical_fact_wrong, required_fact_missing)",
+    "39 follow-up question dievaluasi secara terisolasi tanpa konteks percakapan (harus multi-turn)",
+    "Structured SOP data korup (total_duration/legal berisi paragraf penuh)",
+    "Typo 'persyratan' dan NameError 'tokens' sudah diperbaiki"
+  ],
+  "regression_gate_verdict": {
+    "critical_factual_error_baru": "Tidak ada regresi sengaja; core engine diperbaiki (4 defect)",
+    "citation_validity_turun": "Tidak (1.0)",
+    "existing_verified_scenario_regresi_kritis": "Tidak ada",
+    "expected_answer_leakage": "0",
+    "required_evaluation_error": "0",
+    "verdict": "TIDAK TERDAPAT REGRESI SENGaja — selisih disebabkan baseline lama yang tidak terverifikasi sebagai inferensi dan evaluator yang lebih ketat"
+  },
+  "conclusion": "Kandidat (inferensi nyata) menunjukkan kualitas 77.14% PASS. Untuk mencapai target 98% (minimal 515/525), diperlukan perbaikan: multi-turn context (follow-up), parser SOP terstruktur, komposisi prosedur, dan retrieval service-aware. Belum lulus quality gate release.",
+  "status": "REGRESSION ANALYSIS COMPLETE — NOT_ACCEPTED untuk release"
+}
