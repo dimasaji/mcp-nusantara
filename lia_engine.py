@@ -599,6 +599,14 @@ class KnowledgeStore:
             m = re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b", query, re.IGNORECASE)
             if m:
                 detected_sop = m.group(0).upper()
+        # Bangun daftar source_file yang cocok dengan detected_sop untuk filtering.
+        detected_source_files: set[str] = set()
+        if detected_sop:
+            detected_sop_lower = detected_sop.lower()
+            for d in self.documents():
+                sf = str(d.get("source_file", "") or "")
+                if detected_sop_lower in sf.lower() or sf.lower().startswith(detected_sop_lower):
+                    detected_source_files.add(sf)
         try:
             rows = conn.execute(
                 """
@@ -613,6 +621,15 @@ class KnowledgeStore:
             for row in rows:
                 sf = str(row["source_file"] or "")
                 if service and str(row["service"] or "").lower() != service.lower():
+                    continue
+                if document_id and str(row["document_id"] or "") != document_id:
+                    continue
+                if source_file and sf != source_file:
+                    continue
+                # Filter ke source_file yang cocok dengan detected_sop
+                if detected_source_files and sf not in detected_source_files:
+                    continue
+                if str(row["source_status"] or "").lower() not in {"official", "verified"}:
                     continue
                 if document_id and str(row["document_id"] or "") != document_id:
                     continue
