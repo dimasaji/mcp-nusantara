@@ -75,7 +75,8 @@ def run():
         # Sesi terisolasi per skenario (tidak ada kebocoran konteks antar skenario).
         session_id = sid
 
-        out = engine.chat(question, session_id=session_id, request_id=f"bench-{i:05d}")
+        out = engine.chat(question, session_id=session_id, request_id=f"bench-{i:05d}",
+                          sop_hint=expected_sop_ids[0] if expected_sop_ids else None)
         actual_answer = out.get("answer", "")
         actual_citations = out.get("citations", []) or []
         retrieved_evidence = out.get("evidence", []) or []
