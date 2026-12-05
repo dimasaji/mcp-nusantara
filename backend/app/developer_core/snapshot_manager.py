@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 16.4 Snapshot / Rollback.
+"""Nusantara V1 - Gate 16.4 Snapshot / Rollback.
 
 Controlled snapshot manager.
 

@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import logging
 import re
@@ -29,9 +29,6 @@ def extract_requirement_statement(question: str, evidence: Any) -> str | None:
     The normal grounding guard still validates the returned quote. This avoids
     asking a small local model to recreate requirements already stated verbatim.
     """
-    _dbg_enter = open('C:/Users/dmaza/mcp-starter/debug_enter.txt', 'a')
-    _dbg_enter.write(f'CALLED: question={question[:50]!r} evidence_count={len(evidence) if evidence else 0}\n')
-    _dbg_enter.close()
     query_tokens=set(re.findall(r'\w+', question.casefold()))
     for item in evidence or []:
         text=item.get('chunk','') if isinstance(item,dict) else getattr(item,'chunk','')

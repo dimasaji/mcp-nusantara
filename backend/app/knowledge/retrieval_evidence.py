@@ -1,4 +1,4 @@
-﻿"""Persistent local storage for effective RAG receipts.
+"""Persistent local storage for effective RAG receipts.
 
 Stores receipt metadata, not the user's raw query or retrieved text.
 Each line is independently SHA-256 verifiable.

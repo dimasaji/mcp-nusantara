@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 16.2 Execution Boundary.
+"""Nusantara V1 - Gate 16.2 Execution Boundary.
 
 Execution Boundary adalah pagar keamanan sebelum execution.
 

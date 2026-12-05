@@ -1,4 +1,4 @@
-﻿import threading
+import threading
 
 _LOCK = threading.RLock()
 _CACHE = {}

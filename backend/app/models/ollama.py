@@ -45,6 +45,7 @@ class OllamaProvider(LLMProvider):
         nusantara_config: NusantaraConfig | None = None,
         model_source: str | None = None,
         http_client: httpx.AsyncClient | None = None,
+        follow_redirects: bool = True,
     ):
         # Omitted values use the snapshot; explicit values always win, including
         # values equal to the old defaults. No provider registry is duplicated.
@@ -70,6 +71,7 @@ class OllamaProvider(LLMProvider):
         # An explicitly injected diagnostic client is owned/closed by this instance.
         self._client: Optional[httpx.AsyncClient] = http_client
         self._injected_client = http_client is not None
+        self._follow_redirects = follow_redirects
 
     def _capture_identity(self):
         return capture_model_identity(provider_id=self.name, selected_model=self.model,
@@ -115,7 +117,7 @@ class OllamaProvider(LLMProvider):
             self._client = httpx.AsyncClient(
                 base_url=self.base_url,
                 timeout=httpx.Timeout(self.timeout),
-                follow_redirects=True,
+                follow_redirects=self._follow_redirects,
                 # Local-only provider: never inherit ambient proxy env vars.
                 # A NO_PROXY entry like '[::1]' otherwise makes httpx build an
                 # invalid URLPattern mount and raise InvalidURL (NUS-V1-LLAMA-RAG-001).

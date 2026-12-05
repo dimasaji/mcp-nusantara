@@ -83,9 +83,6 @@ class KnowledgeEngine:
         return scope
 
     def search_knowledge(self, query: str, top_k: int | None = None, filter: Optional[dict] = None):
-        _dbg_eng = open('C:/Users/dmaza/mcp-starter/debug_eng.txt', 'a')
-        _dbg_eng.write(f'ENGINE called: query={query[:40]!r}\n')
-        _dbg_eng.close()
         scope = self.document_scope(filter)
         result = self.rag.query(query_text=query, top_k=top_k,
                                 **({'document_ids': scope} if scope is not None else {}))
