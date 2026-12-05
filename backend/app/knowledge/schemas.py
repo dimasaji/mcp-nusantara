@@ -1,4 +1,4 @@
-﻿"""
+"""
 Knowledge & RAG Engine Schemas.
 Evidence dari document, chunking, embedding, retrieval, reranking.
 """

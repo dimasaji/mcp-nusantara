@@ -6,11 +6,13 @@ import re
 import time
 import threading
 
+from collections import OrderedDict, deque
 from datetime import datetime, timezone
 from typing import Any, Dict, Literal
+from urllib.parse import urlsplit
 from uuid import uuid4
 
-from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.knowledge_pipeline import create_knowledge_pipeline_router
@@ -23,7 +25,7 @@ from app.core.config import settings
 from app.core.runtime_identity import BUILD_ID
 from app.observability import metrics
 from app.exceptions import ProviderUnavailableError, internal_error
-from app.security.auth import require_admin
+from app.security.auth import require_admin, require_admin_header
 from app.security.v1_knowledge import CHAT_SESSION_PATTERN, V1KnowledgeBoundary, v1_session_id, valid_chat_session
 from app.core.gate_integration import GateIntegration
 from app.developer_core.graph_bridge import GraphifyBridge
@@ -32,7 +34,6 @@ from app.knowledge.grounding import EvidenceGroundingGuard
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
 from app.models.ollama import OllamaProvider
-from app.models.openrouter import OpenRouterProvider
 from app.problem.classifier import ProblemClassifier
 from app.problem.detector import ProblemDetector
 from app.problem.engine import ProblemEngine
@@ -78,27 +79,35 @@ if (_language.semantic_intent_engine is not None
     _knowledge.rag._embedding_adapter.client = _language.semantic_intent_engine.client
 _sync_slots = threading.BoundedSemaphore(10)
 
-# Simple per-session rate limiter (S-02 fix)
+# Bound both the request history per client and the number of tracked clients.
 _rate_limit_lock = threading.Lock()
-_rate_limit_windows: dict[str, list[float]] = {}
-_RATE_LIMIT_MAX = 30  # max requests per window
-_RATE_LIMIT_WINDOW_S = 60.0  # window in seconds
+_rate_limit_windows: OrderedDict[tuple[str, bool], deque[float]] = OrderedDict()
+_RATE_LIMIT_MAX = 30
+_RATE_LIMIT_WINDOW_S = 60.0
+_RATE_LIMIT_MAX_CLIENTS = 2048
 
 
-def _check_rate_limit(session_key: str) -> bool:
-    """Return True if request is allowed, False if rate limited."""
-    now = time.time()
+def _check_rate_limit(client_key: tuple[str, bool]) -> bool:
+    now = time.monotonic()
+    cutoff = now - _RATE_LIMIT_WINDOW_S
     with _rate_limit_lock:
-        if session_key not in _rate_limit_windows:
-            _rate_limit_windows[session_key] = []
-        # Remove expired entries
-        _rate_limit_windows[session_key] = [
-            t for t in _rate_limit_windows[session_key]
-            if now - t < _RATE_LIMIT_WINDOW_S
-        ]
-        if len(_rate_limit_windows[session_key]) >= _RATE_LIMIT_MAX:
+        while _rate_limit_windows:
+            oldest = next(iter(_rate_limit_windows.values()))
+            if oldest[-1] > cutoff:
+                break
+            _rate_limit_windows.popitem(last=False)
+
+        window = _rate_limit_windows.get(client_key)
+        if window is None:
+            if len(_rate_limit_windows) >= _RATE_LIMIT_MAX_CLIENTS:
+                return False
+            window = _rate_limit_windows[client_key] = deque()
+        while window and window[0] <= cutoff:
+            window.popleft()
+        if len(window) >= _RATE_LIMIT_MAX:
             return False
-        _rate_limit_windows[session_key].append(now)
+        window.append(now)
+        _rate_limit_windows.move_to_end(client_key)
         return True
 
 
@@ -151,6 +160,8 @@ _workflows = WorkflowEngine()
 
 
 class ChatRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     sop_version: str | None = Field(default=None, pattern=r'^[a-f0-9]{64}$')
     sop_case: Literal['requirements', 'procedure', 'time_cost', 'followup', 'missing'] | None = None
     session_id: str = Field(
@@ -222,7 +233,7 @@ class _PublicChatResponse(_PublicChatModel):
     timestamp: str = Field(max_length=64)
 
 
-def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
+def _project_v1_chat_response(payload: dict, *, intent_name: str, operator: bool = False) -> dict:
     """Build public data explicitly; never serialize internal context recursively.
 
     Trust values remain the existing assessment. Citation projection does not
@@ -269,10 +280,9 @@ def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
         problem=_PublicChatProblem(goal=goal),
         evidence=[_PublicChatEvidence(
             document_id=item["document_id"], title=item["title"],
-            # Include chunk content truncated to a safe length for grounded answers.
-            # The full source text remains in the knowledge engine; this projection
-            # only exposes enough context for the model to cite and ground answers.
-            chunk=(item.get("chunk") or "")[:2000], score=item["score"],
+            # Public citations contain metadata only. Operators retain the preview.
+            chunk=(item.get("chunk") or "")[:2000] if operator else "",
+            score=item["score"],
             pages=item.get('pages', []), block_ids=item.get('block_ids', []),
         ) for item in payload["evidence"]],
         timestamp=payload["timestamp"],
@@ -989,7 +999,7 @@ async def health_check():
     return HealthResponse()
 
 
-@router.get("/health/detail")
+@router.get("/health/detail", dependencies=[Depends(require_admin_header)])
 async def health_detail():
 
     provider = OllamaProvider(
@@ -1106,6 +1116,7 @@ def _record_chat_result(session_id, question, *, request_id=None, **result):
 @router.post("/chat")
 async def chat(
     request: ChatRequest,
+    http_request: Request,
     x_admin_token: str | None = Header(default=None),
 ):
     from app.core.hardening import InputRejected, sanitize_text
@@ -1118,8 +1129,8 @@ async def chat(
     operator = isinstance(x_admin_token, str) and bool(x_admin_token)
     if operator:
         require_admin(x_admin_token)
-    # Rate limiting per session
-    if not _check_rate_limit(request.session_id):
+    client_host = http_request.client.host if http_request.client else "unknown"
+    if not _check_rate_limit((client_host, operator)):
         raise HTTPException(status_code=429, detail="RATE_LIMIT_EXCEEDED")
     from app.knowledge.sop_review import SOPReview
     review = SOPReview(_knowledge) if operator else None
@@ -1172,6 +1183,12 @@ async def chat(
                         request.user_input, answer, 'shared-admin-token')
                 except ValueError as exc:
                     raise HTTPException(409, str(exc)) from None
+            if not operator:
+                # Older persisted responses can still contain evidence excerpts.
+                answer = {
+                    **answer,
+                    'evidence': [{**item, 'chunk': ''} for item in answer.get('evidence', [])],
+                }
             return {**answer, 'session_id': request.session_id}
         finally:
             stream_observer.reset(observer)
@@ -1224,12 +1241,29 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
     Response
     """
 
-    provider: OllamaProvider | OpenRouterProvider | None = None
+    provider: OllamaProvider | None = None
     request_id = request.request_id
 
     try:
 
         configuration, revision = settings.configuration_snapshot()
+        try:
+            destination = urlsplit(configuration.llm.base_url)
+            _ = destination.port
+            local_provider = (
+                configuration.llm.provider == "ollama"
+                and destination.scheme in ("http", "https")
+                and destination.hostname in ("localhost", "127.0.0.1", "::1")
+                and destination.username is None
+                and destination.password is None
+                and not destination.query
+                and not destination.fragment
+            )
+        except ValueError:
+            local_provider = False
+        if not local_provider:
+            raise HTTPException(503, "LOCAL_CHAT_PROVIDER_REQUIRED")
+
         knowledge = V1KnowledgeBoundary(_knowledge, operator=operator,
                                         provider=configuration.llm.provider,
                                         sop_version=getattr(request, 'sop_version', None),
@@ -1277,30 +1311,7 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
 
         if request.model and request.model != configuration.llm.model:
             raise HTTPException(409, 'Model dikendalikan operator; perbarui status model aktif.')
-        if configuration.llm.provider == "openrouter":
-            from app.models.cost_ledger import CostLedger
-            from app.models.openrouter_cost_policy import estimate_openrouter_cost
-
-            # Separate operational ledger; never reuse test database.
-            ledger = CostLedger(
-                "data/openrouter_cost_v1.db",
-                budget_usd="1.00",
-                per_request_cap_usd="0.05",
-            )
-
-            def cost_estimator(payload):
-                return estimate_openrouter_cost(
-                    payload,
-                    pricing_file="data/config/openrouter-pricing-v1.json",
-                )
-
-            provider = OpenRouterProvider(
-                nusantara_config=configuration,
-                cost_ledger=ledger,
-                cost_estimator=cost_estimator,
-            )
-        else:
-            provider = OllamaProvider(nusantara_config=configuration)
+        provider = OllamaProvider(nusantara_config=configuration, follow_redirects=False)
 
         # LangGraph Chat path (feature-flagged, default OFF)
         _langgraph_enabled = getattr(settings, 'nus_langgraph_enabled', False)
@@ -1354,7 +1365,7 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 '_build_user_prompt': _build_user_prompt,
                 '_model_dump': _model_dump,
             })
-        public = _project_v1_chat_response(core.payload, intent_name=core.intent_name)
+        public = _project_v1_chat_response(core.payload, intent_name=core.intent_name, operator=operator)
         knowledge.validate_response(public)
         if request.sop_version and not public['response'].strip():
             raise HTTPException(502, 'Model tidak menghasilkan jawaban untuk SOP terpilih. Sumber dan sitasi tersedia, tetapi belum ada jawaban yang dapat ditampilkan.')
@@ -1416,7 +1427,7 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
 # ============================================================================
 
 
-@router.post("/problem/analyze")
+@router.post("/problem/analyze", dependencies=[Depends(require_admin_header)])
 async def analyze_problem(
     request: ProblemAnalyzeRequest,
 ):
@@ -1456,7 +1467,7 @@ async def analyze_problem(
 # ============================================================================
 
 
-@router.post("/workflow/create")
+@router.post("/workflow/create", dependencies=[Depends(require_admin_header)])
 async def create_workflow(
     request: WorkflowCreateRequest,
 ):
@@ -1646,7 +1657,7 @@ async def request_handoff(
 # ============================================================================
 
 
-@router.get("/metrics")
+@router.get("/metrics", dependencies=[Depends(require_admin_header)])
 async def get_metrics(
     request: Request,
 ):
@@ -1677,7 +1688,7 @@ __all__ = [
 ]
 
 
-@router.get("/developer-core")
+@router.get("/developer-core", dependencies=[Depends(require_admin_header)])
 async def developer_core_status():
     """Read-only Developer Core / Graphify runtime inspection."""
     return _developer_core.inspect()

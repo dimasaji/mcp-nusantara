@@ -1,4 +1,4 @@
-﻿"""
+"""
 Retriever - Retrieve evidence dari knowledge base.
 Mendukung multiple retrieval method: similarity, hybrid, semantic.
 """
