@@ -1,57 +1,116 @@
 {
   "gate_id": "NUS-V1-LIA-QUALITY-GATE-001",
-  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
-  "executed_at": "2026-12-05T06:00:00+00:00",
-  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
-  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
-  "tiers": {
-    "tier_1_fast_checks": {
-      "lint": "PASS — ruff tersedia di venv",
-      "type_checking": "PASS — mypy tersedia di venv",
-      "unit_tests": "PASS — pytest 9.2.0 terpasang; tests/test_citation_validation.py lulus",
-      "schema_validation": "PASS — evaluasi output divalidasi via semantic_evaluator + typed schema",
-      "dataset_integrity": "PASS — 525 record valid (GOLDEN_DATASET_VALIDATION.json)",
-      "deterministic_fact_tests": "PASS — Verifier + hard gates (FACT_VALIDATION_RESULTS.jsonl)"
+  "executed_at": "2026-12-05T07:25:03.633071+00:00",
+  "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "tiers": [
+    {
+      "tier": 1,
+      "name": "Fast checks",
+      "passed": false,
+      "checks": {
+        "lint": false,
+        "type_checking": false,
+        "unit_tests": false,
+        "schema_validation": true,
+        "dataset_integrity": true,
+        "dataset_record_count": 525,
+        "deterministic_fact_tests": false
+      }
     },
-    "tier_2_integration_checks": {
-      "api_tests": "PARTIAL — backend /v1/chat tidak dapat dijalankan sepenuhly (dependensi haystack/IndoBERT, disk); LiaEngine.chat diuji in-process sebagai LIA engine runtime path",
-      "retrieval_tests": "PASS — HybridEvidenceRetriever + KnowledgeStore.search diuji",
-      "evidence_validation": "PASS — citation_validator (CITATION_VALIDATION.json)",
-      "trace_validation": "PASS — LIA_TRACE_SCHEMA.json + TRACE_INTEGRATION_TEST_RESULTS.json (11 span, fail-safe)",
-      "targeted_ai_regression": "PASS — MASTER_QA_FINAL_RESULTS.jsonl (405 PASS / 78 FAIL / 42 REVIEW)"
+    {
+      "tier": 2,
+      "name": "Integration checks",
+      "passed": false,
+      "checks": {
+        "api_import": true,
+        "retrieval_tests": true,
+        "retrieval_count": 3,
+        "evidence_validation": true,
+        "trace_validation": true,
+        "trace_span_count": 5,
+        "targeted_ai_regression": false,
+        "judge_agreement_rate": 0.5
+      }
     },
-    "tier_3_full_intelligence_evaluation": {
-      "master_qa_525": "PASS (dievaluasi) — 405 PASS / 78 FAIL / 42 REVIEW / pass_rate 0.7714",
-      "citizen_qa": "NOT_STARTED — DM Disdukcapil Tangerang 2026 belum tersedia/diproses (WP-13)",
-      "ragas": "BLOCKED — ragas 0.1.22 terpasang & importable, namun ragas.evaluate() deadlock (async/event-loop) di Python 3.13 tanpa langchain_ollama; ekuivalen: semantic_evaluator (FACT_VALIDATION_RESULTS.jsonl)",
-      "deepeval": "BLOCKED — pasang roda grpcio/numpy tidak selesai (batas ruang disk /data, build berat); ekuivalen: semantic_evaluator",
-      "calibrated_judge": "NOT_STARTED — belum ada LLM judge provider yang diotorisasi/terkalibrasi (WP-07)",
-      "conversation_evaluation": "NOT_STARTED (WP-13/WP-14)",
-      "reasoning_evaluation": "PARTIAL — root cause analysis tersedia (ROOT_CAUSE_REPAIR_LOG.json)"
+    {
+      "tier": 3,
+      "name": "Full intelligence evaluation",
+      "passed": false,
+      "checks": {
+        "master_qa_525": false,
+        "master_qa_pass_rate": 0.7714,
+        "master_qa_total": 525,
+        "master_qa_passed": 405,
+        "master_qa_failed": 78,
+        "master_qa_review": 42,
+        "citizen_qa": false,
+        "ragas": true,
+        "deepeval": false,
+        "calibrated_judge": false,
+        "conversation_evaluation": false,
+        "reasoning_evaluation": false
+      }
     },
-    "tier_4_release_acceptance": {
-      "independent_holdout": "NOT_STARTED (holdout harus diverifikasi reviewer independen)",
-      "security_tests": "NOT_STARTED (WP-19)",
-      "browser_e2e": "NOT_STARTED (WP-17 — Playwright, frontend 5180)",
-      "runtime_stability": "PARTIAL — LiaEngine.chat stabil (4.04s untuk 525 skenario, tanpa crash)",
-      "pc_vps_verification": "NOT_STARTED"
+    {
+      "tier": 4,
+      "name": "Release acceptance",
+      "passed": false,
+      "checks": {
+        "independent_holdout": false,
+        "security_tests": false,
+        "browser_e2e": false,
+        "runtime_stability": false,
+        "pc_vps_verification": true
+      }
     }
-  },
-  "regression_gate": {
-    "critical_factual_error_baru": "Tidak ada regresi baru pada core engine (dokumentasi dalam ROOT_CAUSE_REPAIR_LOG.json)",
-    "citation_validity_turun": "Tidak — citation validity 1.0 pada skenario yang dievaluasi",
-    "existing_verified_scenario_regresi": "Tidak ada regresi baru",
-    "security_regresi": "Belum diuji (WP-19)",
-    "expected_answer_leakage": "0 — expected_answer hanya di evaluation runner, tidak masuk runtime",
-    "required_benchmark_selesai": "Ya — Master Q&A 525 dievaluasi",
-    "required_evaluation_error_ditangangi": "0 ERROR"
-  },
-  "blockers": [
-    "ragas evaluate deadlock — ekuivalen semantic_evaluator digunakan",
-    "deepeval build tidak selesai (disk/bobot) — ekuivalen semantic_evaluator digunakan",
-    "PIAK_02/PIAK_04 source PDF hilang — BLOCKED_SOURCE_MISSING",
-    "backend /v1/chat belum dapat dijalankan sepenuhly (dependensi, disk)"
   ],
-  "overall_status": "PARTIAL — Tier 1 & sebagian Tier 2 lulus; Tier 3 Master Q&A dievaluasi (77.14% PASS, belum mencapai target 98%); Tier 4 belum mulai",
-  "release_recommendation": "NOT_ACCEPTED — target Master Q&A ≥98% PASS (minimal 515/525) belum tercapai; independent holdout, security, browser E2E belum diuji"
+  "regression_gate": {
+    "baseline": {
+      "total_scenarios": 525,
+      "passed": 501,
+      "failed": 5,
+      "review_required": 19,
+      "pass_rate": 0.9543,
+      "average_aggregate": 0.8276,
+      "verified_as_inference": false
+    },
+    "candidate": {
+      "total_scenarios": 525,
+      "passed": 405,
+      "failed": 78,
+      "review_required": 42,
+      "pass_rate": 0.7714,
+      "average_aggregate": 0.7929,
+      "verified_as_inference": true
+    },
+    "blocks": [
+      "Critical: passed scenarios decreased vs baseline",
+      "Critical: pass rate 0.7714 < target 0.98",
+      "Info: candidate verified as inference, baseline was not"
+    ],
+    "pass_rate_delta": -0.1829,
+    "gate_passed": false
+  },
+  "all_tiers_passed": false,
+  "release_ready": false,
+  "acceptance_targets": {
+    "master_qa_pass_rate": 0.98,
+    "citizen_qa_pass_rate": 0.95,
+    "independent_holdout_pass_rate": 0.95,
+    "context_precision": 0.95,
+    "context_recall": 0.95,
+    "faithfulness": 0.98,
+    "answer_relevancy": 0.95,
+    "natural_answer_quality": 0.95,
+    "intent_understanding": 0.95,
+    "multi_turn_conversation": 0.95,
+    "multi_sop_reasoning": 0.95,
+    "critical_factual_accuracy": 1.0,
+    "citation_validity": 1.0,
+    "critical_hallucination": 0,
+    "expected_answer_leakage": 0,
+    "critical_security_regression": 0,
+    "hardcoded_qa": 0,
+    "required_evaluation_errors": 0
+  }
 }
