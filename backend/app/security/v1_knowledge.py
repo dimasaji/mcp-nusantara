@@ -138,9 +138,6 @@ class V1KnowledgeBoundary:
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt
         # assembly. Document IDs supplied by a caller cannot grant access.
-        import sys as _sys
-        _sys.stderr.write(f'DEBUG: V1KnowledgeBoundary.search_knowledge called with query={query[:40]!r}\n')
-        _sys.stderr.flush()
         if not self._operator:
             return []
         if self._provider != 'ollama':
@@ -182,14 +179,6 @@ class V1KnowledgeBoundary:
         for offset in range(0, len(eligible), 20):
             evidence.extend(self._engine.search_knowledge(query, top_k=window,
                 filter={'document_ids': eligible[offset:offset + 20]}))
-        _dbg_vk = open('C:/Users/dmaza/mcp-starter/debug_vk.txt', 'a')
-        _dbg_vk.write(f'SEARCH: query={query[:40]!r} eligible_count={len(eligible)} evidence_count={len(evidence)}\n')
-        for _e in evidence[:4]:
-            _chunk = getattr(_e, 'chunk', '')
-            _md = getattr(_e, 'metadata', {}) or {}
-            _fdt = _md.get('full_document_text', '')
-            _dbg_vk.write(f'  item: chunk_len={len(_chunk)} chunk_preview={_chunk[:60]!r} fdt_len={len(_fdt)} fdt_preview={_fdt[:60]!r}\n')
-        _dbg_vk.close()
         evidence = sorted(evidence,
                           key=lambda item: ((item.metadata or {}).get('retrieval_rank_score', item.score),
                                             (item.metadata or {}).get('hybrid_score', item.score)),
@@ -209,13 +198,5 @@ class V1KnowledgeBoundary:
                 # review.evidence() replaces chunk with truncated context-block
                 # text that may not contain requirement keywords due to OCR.
                 result.append(item)
-        _dbg_vk2 = open('C:/Users/dmaza/mcp-starter/debug_vk2.txt', 'a')
-        _dbg_vk2.write(f'RETURN: result_count={len(result)}\n')
-        for _r in result[:4]:
-            _chunk = getattr(_r, 'chunk', '')
-            _md = getattr(_r, 'metadata', {}) or {}
-            _fdt = _md.get('full_document_text', '')
-            _dbg_vk2.write(f'  result: chunk_len={len(_chunk)} chunk_preview={_chunk[:60]!r} fdt_len={len(_fdt)} fdt_preview={_fdt[:60]!r}\n')
-        _dbg_vk2.close()
         return self._remember(result, review)
 

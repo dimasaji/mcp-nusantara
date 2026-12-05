@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from app.reasoning.engine import ReasoningEngine
-from app.policy.engine import PolicyEngine
+from app.policy.policy_engine import PolicyEngine
 from app.memory.engine import MemoryEngine
 from app.action.engine import ActionEngine
 

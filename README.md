@@ -25,7 +25,7 @@ API docs: `http://127.0.0.1:8000/docs`
 
 Endpoint `POST /v2/dev` dan `POST /v1/documents/ingest` membutuhkan
 `NUSANTARA_ADMIN_TOKEN` di environment server dan header `X-Admin-Token`
-yang cocok. Gunakan nilai acak yang kuat; tanpa konfigurasi token, akses ditolak.
+yang cocok. Gunakan nilai acak minimal 32 karakter; tanpa konfigurasi token, akses ditolak.
 Jangan menyimpan token di source atau dokumentasi.
 
 Konten ingest teks adalah teks literal, termasuk string yang menyerupai path.
@@ -49,6 +49,8 @@ LLM_PROVIDER=ollama
 LLM_BASE_URL=http://127.0.0.1:11434
 LLM_MODEL=llama3.2:1b
 ```
+
+Chat V1 menerima Ollama pada alamat loopback mesin backend. Konfigurasi provider eksternal untuk chat atau alamat Ollama non-loopback menghasilkan HTTP 503.
 
 Tanpa Ollama, dashboard/API tetap hidup dan menampilkan status `Ollama OFFLINE`; fitur LLM akan aktif setelah Ollama tersedia.
 

@@ -5,7 +5,7 @@ import os
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,6 +30,7 @@ if not _READ_ONLY_EVIDENCE:
 from app.api.control_plane import router as control_plane_router
 from app.observability import configure_logging, request_context, metrics
 from app.exceptions import register_exception_handlers
+from app.security.auth import require_admin_header
 from app.core.runtime_identity import BUILD_ID
 from app.core.runtime_attestation import install_runtime_attestation
 
@@ -124,7 +125,7 @@ async def health_check():
     return {"status": "ok", "version": "0.1.0", "build_id": BUILD_ID}
 
 
-@app.get("/v1/metrics")
+@app.get("/v1/metrics", dependencies=[Depends(require_admin_header)])
 async def v1_metrics():
     """In-process counters and latency, projected into the V1 contract shape.
 

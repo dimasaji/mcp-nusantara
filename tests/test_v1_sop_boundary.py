@@ -11,13 +11,15 @@ import re
 import socket
 import threading
 import time
+from collections import OrderedDict, deque
+from urllib.parse import urlsplit
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Dict, Literal
 from uuid import uuid4
 
 import pytest
-from fastapi import APIRouter, FastAPI, Header, HTTPException
+from fastapi import APIRouter, FastAPI, Header, HTTPException, Request
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -70,7 +72,7 @@ def api(monkeypatch, tmp_path):
     # declarations across as well, otherwise the compiled chat() raises
     # NameError instead of exercising the real limiter.
     rate_state = {'_rate_limit_lock', '_rate_limit_windows',
-                  '_RATE_LIMIT_MAX', '_RATE_LIMIT_WINDOW_S'}
+                  '_RATE_LIMIT_MAX', '_RATE_LIMIT_WINDOW_S', '_RATE_LIMIT_MAX_CLIENTS'}
     state = [n for n in tree.body
              if (isinstance(n, ast.AnnAssign) and getattr(n.target, 'id', None) in rate_state)
              or (isinstance(n, ast.Assign)
@@ -79,11 +81,12 @@ def api(monkeypatch, tmp_path):
               Dict=Dict, Literal=Literal, Header=Header, HTTPException=HTTPException,
               router=APIRouter(prefix='/v1'), asyncio=asyncio, re=re,
               capture_retrieval=capture_retrieval, uuid4=uuid4,
-              threading=threading, time=time)
+              threading=threading, time=time, Request=Request,
+              OrderedDict=OrderedDict, deque=deque, urlsplit=urlsplit)
     exec(compile(ast.Module(body=imports + state + nodes, type_ignores=[]),
                  'offline-v1-route', 'exec'), ns)
     calls = {'search': 0, 'model': 0, 'construct': 0, 'auth': 0}
-    configuration = SimpleNamespace(llm=SimpleNamespace(provider='ollama', model='fixture-local'))
+    configuration = SimpleNamespace(llm=SimpleNamespace(provider='ollama', model='fixture-local', base_url='http://127.0.0.1:11434'))
     ns['settings'] = SimpleNamespace(configuration_snapshot=lambda: (configuration, 1),
                                      record_v1_execution=lambda **_: None)
     ns['_gate_integration'] = SimpleNamespace(memory=MemoryEngine())
@@ -151,7 +154,7 @@ def api(monkeypatch, tmp_path):
 def send(api, text='Halo', *, operator=False, stream=False, request_id=None, document_ids=None):
     request = api.ns['ChatRequest'](session_id=SESSION, user_input=text, stream=stream,
                                   request_id=request_id, document_ids=document_ids or [])
-    return asyncio.run(api.ns['chat'](request, x_admin_token='operator-fixture' if operator else None))
+    return asyncio.run(api.ns['chat'](request, SimpleNamespace(client=None), x_admin_token='operator-fixture' if operator else None))
 
 
 def test_ordinary_active_pilot_receives_the_same_version_bound_model_path(api, tmp_path):
@@ -205,7 +208,7 @@ def test_stream_does_not_publish_tokens_before_final_projection(api):
 def test_invalid_operator_token_denied_before_any_work(api):
     request = api.ns['ChatRequest'](session_id=SESSION, user_input='Halo')
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(api.ns['chat'](request, x_admin_token='invalid-fixture'))
+        asyncio.run(api.ns['chat'](request, SimpleNamespace(client=None), x_admin_token='invalid-fixture'))
     assert exc.value.status_code == 403
     assert api.calls['construct'] == api.calls['search'] == api.calls['model'] == 0
 
@@ -237,7 +240,8 @@ def test_operator_external_denied_before_cost_or_model_construction(api, monkeyp
     api.configuration.llm.provider = 'openrouter'
     with pytest.raises(HTTPException) as exc:
         send(api, operator=True)
-    assert exc.value.status_code == 409
+    assert exc.value.status_code == 503
+    assert exc.value.detail == "LOCAL_CHAT_PROVIDER_REQUIRED"
     assert api.calls['construct'] == api.calls['search'] == api.calls['model'] == 0
 
 
@@ -355,17 +359,13 @@ def test_omitted_session_never_uses_a_shared_public_default(api):
     assert re.fullmatch(r'web-[a-f0-9-]{36}', first.session_id)
 
 
-def test_external_public_chat_never_retrieves_internal_evidence(api, monkeypatch):
-    import sys
-    # The adapter/ledger are fakes; no external transport or disk ledger exists.
-    monkeypatch.setitem(sys.modules, 'app.models.cost_ledger',
-                        SimpleNamespace(CostLedger=lambda *_args, **_kwargs: object()))
-    monkeypatch.setitem(sys.modules, 'app.models.openrouter_cost_policy',
-                        SimpleNamespace(estimate_openrouter_cost=lambda *_args, **_kwargs: None))
+def test_external_public_chat_is_rejected_before_model_or_retrieval(api):
     api.configuration.llm.provider = 'openrouter'
-    result = send(api, 'General conversation')
-    assert result['evidence'] == []
-    assert api.calls['search'] == 0
+    with pytest.raises(HTTPException) as exc:
+        send(api, 'General conversation')
+    assert exc.value.status_code == 503
+    assert exc.value.detail == 'LOCAL_CHAT_PROVIDER_REQUIRED'
+    assert api.calls['search'] == api.calls['construct'] == api.calls['model'] == 0
 
 
 def test_operator_http_search_still_works_with_explicit_authorization(api):

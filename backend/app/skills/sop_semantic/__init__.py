@@ -1,4 +1,4 @@
-﻿from .engine import NusantaraSOPSemanticEngine
+from .engine import NusantaraSOPSemanticEngine
 
 __all__ = [
     "NusantaraSOPSemanticEngine"

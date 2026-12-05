@@ -1,4 +1,4 @@
-﻿"""safe_call: kegagalan satu komponen tidak menjatuhkan seluruh sistem."""
+"""safe_call: kegagalan satu komponen tidak menjatuhkan seluruh sistem."""
 from __future__ import annotations
 
 import asyncio

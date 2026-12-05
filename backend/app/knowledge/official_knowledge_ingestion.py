@@ -1,4 +1,4 @@
-﻿"""
+"""
 Nusantara AI
 Phase 19.4 - Official Knowledge Ingestion Foundation
 
