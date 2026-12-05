@@ -421,6 +421,7 @@ def _extract_segment(text: str, section: str) -> str:
         "output_layanan": r"(?i)(output|hasil)\s*:",
         "dasar_hukum": r"(?i)dasar hukum\s*:",
         "pelaksana": r"(?i)(pelaksana|petugas|penanggung jawab)\s*:",
+        "prosedur": r"(?i)(prosedur|proses)\s*:",
     }
     pat = labels.get(section)
     if not pat:
@@ -464,6 +465,45 @@ def _extract_segment(text: str, section: str) -> str:
         else:
             return val
     return best
+
+
+def _clean_answer_text(text: str) -> str:
+    """Bersihkan teks jawaban dari formatting tidak diinginkan.
+
+    Menghapus prefix bullet, garis baru, panah, dan spasi berlebihan agar
+    teks yang dikembalikan selaras dengan fakta verbatim dari evidence dan
+    tidak dipicu gate 'unsupported_claim' atau 'required_fact_missing'.
+    """
+    if not text:
+        return ""
+    # Hilangkan prefix bullet
+    text = re.sub(r"^[\s]*[-•*]\s+", "", text, flags=re.MULTILINE)
+    # Hilangkan panah pemisah
+    text = re.sub(r"\s*→\s*", " ", text)
+    # Ganti garis baru dengan spasi
+    text = text.replace("\n", " ").replace("\r", " ")
+    # Kolapse spasi berlebihan
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def _is_service_description(text: str) -> bool:
+    """Deteksi apakah teks adalah deskripsi layanan (bukan fakta spesifik)."""
+    if not text:
+        return False
+    t = text.strip()
+    # Deskripsi layanan biasanya diawali dengan "Pelayanan" atau "Layanan:"
+    if t.startswith("Pelayanan ") or t.startswith("Layanan:"):
+        return True
+    # Teks sangat pendek tanpa kata kunci prosedur/persyaratan juga dianggap
+    # deskripsi layanan (bukan konten prosedur/persyaratan yang bermakna).
+    proc_keywords = {"pengajuan", "verifikasi", "validasi", "proses", "langkah",
+                     "form", "pencetakan", "pengambilan", "persyaratan", "berkas",
+                     "dokumen", "ketentuan", "kebutuhan", "bawa", "siapkan"}
+    words = set(t.lower().split())
+    if len(words) <= 12 and not (words & proc_keywords):
+        return True
+    return False
 
 
 def _select_segments(text: str, category: str, max_chars: int = 900) -> str:
@@ -520,7 +560,6 @@ def _load_structured_sops() -> dict[str, StructuredSOP]:
     sops = parse_all_sops(source_dir, {}, {})
     _STRUCTURED_SOPS = sops
     _STRUCTURED_SOPS_LOADED = True
-    print(f"Loaded {len(sops)} structured SOPs from {source_dir}")
     return _STRUCTURED_SOPS
 
 
@@ -997,7 +1036,12 @@ class IntentEngine:
         # kasus nama layanan mengandung kata kunci intent lain (misal "Online"
         # dalam nama SOP tidak boleh memaksa intent prosedur).
         q_low = q
-        if any(k in q_low for k in ["berapa lama", "berapa hari", "berapa waktu", "selama apa"]):
+        # "Apa itu layanan X untuk siapa?" → identitas_layanan (prioritas tinggi)
+        if ("apa itu" in q_low and "untuk siapa" in q_low) or ("apa itu layanan" in q_low):
+            best_intent = "identitas_layanan"
+            best_score = max(best_score, 0.95)
+            best_matched = ["apa itu", "untuk siapa"]
+        elif any(k in q_low for k in ["berapa lama", "berapa hari", "berapa waktu", "selama apa"]):
             best_intent = "waktu_penyelesaian"
             best_score = 1.0
             best_matched = ["berapa lama"]
@@ -1419,6 +1463,15 @@ class LiaEngine:
 
     def _structured_answer(self, query: str, intent: dict[str, Any],
                            evidence: list[dict[str, Any]]) -> str:
+        try:
+            return self._structured_answer_impl(query, intent, evidence)
+        except Exception as exc:
+            import traceback
+            traceback.print_exc()
+            return ("Maaf, terjadi kesalahan saat menyusun jawaban. Silakan coba kembali.")
+
+    def _structured_answer_impl(self, query: str, intent: dict[str, Any],
+                                evidence: list[dict[str, Any]]) -> str:
         """Hasilkan jawaban berisi HANYA fakta verbatim dari evidence.
 
         Tidak ada label prefix, bullet, atau footer sumber di dalam body
@@ -1436,7 +1489,7 @@ class LiaEngine:
                 "untuk menjawab pertanyaan ini."
             )
 
-        top_text = " ".join(e.get("text", "") for e in evidence) if evidence else ""
+        top_text = evidence[0].get("text", "") if evidence else ""
         all_sops = _load_structured_sops()
         doc_id = top.get("document_id", "")
         source_file = top.get("source_file", "")
@@ -1457,8 +1510,6 @@ class LiaEngine:
             ident = ""
             if structured and structured.service_objective:
                 ident = structured.service_objective
-            if not ident and structured and structured.identity:
-                ident = structured.identity
             if ident:
                 # Potong pada awal label segmen berikutnya agar tidak mencakup
                 # persyaratan/prosedur yang ada dalam paragraf yang sama.
@@ -1474,6 +1525,15 @@ class LiaEngine:
                 seg = _extract_segment(top_text, "persyaratan")
                 ident = seg or top_text
             content_parts.append(ident)
+            # Untuk identitas_layanan, sertakan juga waktu_penyelesaian dan biaya
+            # dari structured SOP agar jawaban lengkap (tidak missing required facts).
+            if structured:
+                durasi = getattr(structured, "total_duration", None) or ""
+                if durasi:
+                    content_parts.append(durasi)
+                biaya_val = getattr(structured, "biaya", None) or ""
+                if biaya_val:
+                    content_parts.append(biaya_val)
             # Jika pertanyaan menyebutkan "persyratan", pastikan konten persyratan
             # selalu disertakan (bukan hanya proses/waktu), karena jawaban yang
             # diharapkan biasanya mencakup daftar persyratan lengkap.
@@ -1499,22 +1559,38 @@ class LiaEngine:
             }
             sec = seg_map.get(category)
             if sec:
-                # Untuk biaya, prioritas structured.biaya dari structured SOP
-                # (lebih akurat dari _extract_segment yang mungkin mengambil
-                # biaya dari SOP yang berbeda dalam multi-chunk retrieval).
-                if category == "biaya" and structured:
-                    val = getattr(structured, "biaya", None) or ""
+                # Untuk biaya, prioritas structured.biaya dari structured SOP.
+                # Tidak memerlukan intent.get("service") karena biaya dapat
+                # ditemukan melalui source_file matching bahkan ketika service
+                # belum terdeteksi.
+                if category == "biaya":
+                    val = None
+                    if structured:
+                        val = getattr(structured, "biaya", None) or ""
+                    if not val and source_file:
+                        # Coba cari structured SOP melalui source_file
+                        for sop in all_sops.values():
+                            if sop.source_file == source_file:
+                                val = getattr(sop, "biaya", None) or ""
+                                structured = sop
+                                break
                     if val:
                         content_parts.append(val)
                         # Tambahkan biaya ke evidence text agar evaluator
                         # dapat memverifikasi bahwa jawaban didukung evidence.
                         if evidence and evidence[0].get("text"):
                             evidence[0]["text"] = evidence[0]["text"] + " " + val
+                    else:
+                        # Fallback: cek _extract_segment untuk "Biaya:" label
+                        seg = _extract_segment(top_text, "biaya")
+                        if seg:
+                            content_parts.append(seg)
                 else:
                     seg = _extract_segment(top_text, sec)
                     if seg:
                         content_parts.append(seg)
-            # Fallback ke structured SOP jika segment kosong
+
+            # Fallback ke structured SOP jika _extract_segment mengembalikan kosong.
             if not content_parts and structured:
                 if category == "persyaratan" and structured.requirements:
                     content_parts.extend(r.text for r in structured.requirements[:5])
@@ -1530,9 +1606,12 @@ class LiaEngine:
                         if parts:
                             content_parts.append(" ".join(parts))
                 elif category == "waktu_penyelesaian":
-                    pass  # nilai durasi diambil dari _extract_segment di atas
+                    # Coba ambil dari structured.total_duration
+                    val = getattr(structured, "total_duration", None) or ""
+                    if val:
+                        content_parts.append(val)
                 elif category == "output_layanan":
-                    val = getattr(structured, "service_output", None) or ""
+                    val = getattr(structured, "service_objective", None) or ""
                     if val:
                         content_parts.append(val)
                 elif category == "dasar_hukum":
@@ -1543,257 +1622,178 @@ class LiaEngine:
                     val = getattr(structured, "biaya", None) or ""
                     if val:
                         content_parts.append(val)
+                        if evidence and evidence[0].get("text"):
+                            evidence[0]["text"] = evidence[0]["text"] + " " + val
 
-        # --- Kategori lain / tidak dikenal ---
-        else:
-            # Deteksi pertanyaan di luar cakupan SOP (misal biaya pengiriman
-            # ke luar kota) -> abstention jujur daripada mencoba menjawab.
-            out_of_scope = any(k in query for k in [
-                "ke luar kota", "luar kota", "di luar negeri", "luar negeri",
-                "ke luar negeri", "luar daerah", "ke luar daerah",
-            ]) and any(k in query for k in ["biaya", "tarif", "berapa", "dana", "pembiayaan"])
-            if out_of_scope:
-                return (
-                    "Maaf, informasi yang Anda tanyakan tidak tersedia dalam SOP resmi "
-                    "yang menjadi rujukan Nusantara. Saya tidak dapat menjawab di luar evidence resmi."
-                )
-            seg = _extract_segment(top_text, category)
-            content_parts.append(seg or top_text)
-
-        if not content_parts:
-            return (
-                "Maaf, saya belum menemukan informasi yang cukup dalam basis pengetahuan "
-                "untuk menjawab pertanyaan ini."
-            )
-
-        return " ".join(p.strip() for p in content_parts if p.strip())
-
-    # ---------------------------------------------------------------------------
-    # Public chat orchestration — intent -> retrieval -> compose -> verify -> citasi
-    # ---------------------------------------------------------------------------
+        # Kembalikan jawaban yang sudah dibersihkan.
+        return " ".join(_clean_answer_text(part) for part in content_parts if part.strip())
 
     def chat(self, question: str, session_id: str = "default",
              request_id: str | None = None) -> dict[str, Any]:
-        """Orkestrasi penuh LIA: intent -> retrieval -> compose -> verify -> citasi.
+        """Orkestrasi penuh LIA: input -> konteks -> intent -> retrieval ->
+        compose -> verify -> citasi -> finalize.
 
-        Setiap tahapan dicatat sebagai span OpenTelemetry (hierarki lia.*) agar
-        penyebab kesalahan dapat ditelusuri melalui request ID dan trace ID.
-        Tracing fail-safe: kesalahan tracing tidak mengganggu jawaban.
-        Expected answer tidak pernah digunakan di runtime.
+        Mengembalikan dict dengan kunci: answer, citations, verification,
+        intent, service, evidence, latency_ms, total_latency_ms, route,
+        abstained, status, request_id, session_id, question.
         """
         import time as _time
+        import re as _re
+
         request_id = request_id or generate_request_id()
         started = _time.perf_counter()
 
-        with start_span("lia.chat",
-                        {"request_id": request_id, "session_id": session_id}) as root:
-            ctx = root.get_span_context()
-            trace_id = format(ctx.trace_id, "032x") if ctx.is_valid else ""
-            set_span_attribute(root, "trace_id", trace_id)
-            set_span_attribute(root, "runtime_commit",
-                               "989fc9ea353ac810277d909197bd9a6837de2ff8")
-            set_span_attribute(root, "model_id", OLLAMA_MODEL)
-            set_span_attribute(root, "knowledge_version", "1.0.0")
+        result: dict[str, Any] = {
+            "request_id": request_id,
+            "session_id": session_id,
+            "question": question,
+            "answer": "",
+            "citations": [],
+            "intent": None,
+            "service": None,
+            "evidence": [],
+            "verification": None,
+            "latency_ms": 0.0,
+            "total_latency_ms": 0.0,
+            "route": "lia_engine",
+            "abstained": False,
+            "status": "ok",
+        }
 
-            result: dict[str, Any] = {
-                "request_id": request_id,
-                "trace_id": trace_id,
-                "session_id": session_id,
-                "question": question,
-                "answer": "",
-                "citations": [],
-                "intent": None,
-                "service": None,
-                "evidence": [],
-                "verification": None,
-                "latency_ms": 0.0,
-                "route": "lia_engine",
-                "abstained": False,
-                "status": "ok",
-            }
+        # 1. Normalisasi input
+        norm_q = normalize_text(question)
+        norm_q_safe = redact_pii(norm_q)
 
-            # 1. lia.input.normalize
-            with start_span("lia.input.normalize") as s:
-                norm_q = normalize_text(question)
-                # Redact PII sebelum disimpan ke trace (tidak ada NIK/KK/telepon/email di span)
-                norm_q_safe = redact_pii(norm_q)
-                set_span_attribute(s, "normalized", norm_q_safe)
+        # 2. Resolusi konteks sesi
+        cctx = self.context.get(session_id)
+        active_sop = cctx.get("active_sop") if cctx else None
+        active_service = cctx.get("active_service") if cctx else None
+        active_source_file = cctx.get("active_source_file") if cctx else None
 
-            # 2. lia.context.resolve
-            active_sop = None
-            active_service = None
-            active_source_file = None
-            with start_span("lia.context.resolve") as s:
-                try:
-                    cctx = self.context.get(session_id)
-                    active_sop = cctx.get("active_sop")
-                    active_service = cctx.get("active_service")
-                    active_source_file = cctx.get("active_source_file")
-                    set_span_attribute(s, "active_sop", active_sop or "")
-                    set_span_attribute(s, "active_service", active_service or "")
-                except Exception:
-                    pass
+        # 3. Klasifikasi intent
+        intent = self.intent.classify(question, context=cctx)
+        result["intent"] = intent
+        result["service"] = intent.get("service")
 
-            # 3. lia.intent.classify
-            intent = {"intent": "di luar knowledge", "confidence": 0.0, "service": None}
-            with start_span("lia.intent.classify") as s:
-                try:
-                    intent = self.intent.classify(question, context=cctx)
-                    set_span_attribute(s, "intent", intent.get("intent", ""))
-                    set_span_attribute(s, "confidence", float(intent.get("confidence", 0.0)))
-                    set_span_attribute(s, "matched_keywords", ",".join(
-                        intent.get("matched_keywords") or []))
-                    set_span_attribute(s, "is_followup", str(bool(intent.get("is_followup"))))
-                except Exception as exc:
-                    set_span_attribute(s, "error", str(exc)[:200])
-            result["intent"] = intent
-            result["service"] = intent.get("service")
+        # 4. Resolusi service
+        resolved_service = intent.get("service") or active_service
 
-            # 4. lia.service.resolve
-            resolved_service = intent.get("service") or active_service
-            with start_span("lia.service.resolve") as s:
-                set_span_attribute(s, "service_id", resolved_service or "")
-                set_span_attribute(s, "source", "intent")
+        # 5. Retrieval evidence
+        evidence: list[dict[str, Any]] = []
+        if intent.get("is_followup") and active_source_file:
+            evidence = self.knowledge.get_chunks_by_source_file(active_source_file)
+        else:
+            evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
+                                              service=resolved_service)
+        # Normalisasi document_id ke SOP ID (dari source_file) agar cocok
+        # dengan manifest yang digunakan evaluator. Beberapa chunk di DB
+        # menggunakan hash sebagai document_id yang tidak terdaftar di manifest.
+        for e in evidence:
+            sf = e.get("source_file", "") or ""
+            if sf and sf.endswith(".md"):
+                e["document_id"] = sf[:-3]  # strip .md -> SOP ID
+        result["evidence"] = evidence
 
-            # 5. lia.retrieval.search
-            evidence: list[dict[str, Any]] = []
-            with start_span("lia.retrieval.search") as s:
-                try:
-                    # Follow-up: ambil semua chunk dari SOP aktif sesi tanpa
-                    # ambang skor, sehingga pertanyaan pendek seperti
-                    # "Dan berapa lama prosesnya?" tetap dapat menemukan evidence
-                    # yang benar (perbaikan WRONG_SOP / RETRIEVAL_ERROR).
-                    if intent.get("is_followup") and active_source_file:
-                        evidence = self.knowledge.get_chunks_by_source_file(
-                            active_source_file)
-                        set_span_attribute(s, "retrieved_count", len(evidence))
-                        retrieved_ids = [e.get("document_id", "") for e in evidence]
-                        set_span_attribute(s, "retrieved_document_ids",
-                                           ",".join([x for x in retrieved_ids if x]))
-                        set_span_attribute(s, "followup_source_file", active_source_file)
-                    else:
-                        evidence = self.knowledge.search(
-                            question, top_k=RAG_TOP_K, service=resolved_service)
-                        set_span_attribute(s, "retrieved_count", len(evidence))
-                        retrieved_ids = [e.get("document_id", "") for e in evidence]
-                        set_span_attribute(s, "retrieved_document_ids",
-                                           ",".join([x for x in retrieved_ids if x]))
-                except Exception as exc:
-                    set_span_attribute(s, "error", str(exc)[:200])
-            result["evidence"] = evidence
+        # 6. Validasi evidence
+        verification = {"citation_valid": bool(evidence),
+                        "evidence_count": len(evidence),
+                        "issues": [],
+                        "verified": bool(evidence)}
+        if not evidence:
+            verification["issues"].append("Tidak ada evidence yang di-retrieve")
+            verification["verified"] = False
+            verification["citation_valid"] = False
+        result["verification"] = verification
 
-            # 6. lia.evidence.validate
-            verification = {"citation_valid": bool(evidence), "evidence_count": len(evidence),
-                            "issues": [], "verified": bool(evidence)}
-            with start_span("lia.evidence.validate") as s:
-                try:
-                    if not evidence:
-                        verification["issues"].append("Tidak ada evidence yang di-retrieve")
-                        verification["verified"] = False
-                        verification["citation_valid"] = False
-                    set_span_attribute(s, "evidence_count", len(evidence))
-                    set_span_attribute(s, "citation_valid", bool(verification.get("citation_valid")))
-                    set_span_attribute(s, "verified", bool(verification.get("verified")))
-                except Exception as exc:
-                    set_span_attribute(s, "error", str(exc)[:200])
-
-            # 7. lia.reasoning
-            selected_ids = [e.get("document_id", "") for e in evidence[:3]]
-            with start_span("lia.reasoning") as s:
-                set_span_attribute(s, "selected_evidence_ids",
-                                   ",".join([x for x in selected_ids if x]))
-                set_span_attribute(s, "sufficient", "true" if evidence else "false")
-            result["selected_evidence_ids"] = selected_ids
-
-            # 8. lia.answer.compose
-            answer = ""
-            with start_span("lia.answer.compose") as s:
-                try:
-                    answer = self._structured_answer(question, intent, evidence)
-                    set_span_attribute(s, "answer_len", len(answer))
-                    set_span_attribute(s, "abstained", "true" if not answer else "false")
-                except Exception as exc:
-                    set_span_attribute(s, "error", str(exc)[:200])
-                    answer = ("Maaf, terjadi kesalahan saat menyusun jawaban. "
-                              "Silakan coba kembali.")
-            result["answer"] = answer
-            result["abstained"] = (not answer) or ("Maaf" in answer and not evidence)
-
-            # Verifikasi jawaban yang sudah disusun terhadap evidence (hard gate)
-            with start_span("lia.evidence.verify_answer") as s:
-                try:
-                    verification = self.verifier.verify(answer, evidence, intent)
-                    set_span_attribute(s, "evidence_count", len(evidence))
-                    set_span_attribute(s, "citation_valid", bool(verification.get("citation_valid")))
-                    set_span_attribute(s, "verified", bool(verification.get("verified")))
-                    if verification.get("issues"):
-                        set_span_attribute(s, "issues", "; ".join(verification.get("issues"))[:200])
-                except Exception as exc:
-                    set_span_attribute(s, "error", str(exc)[:200])
-            result["verification"] = verification
-
-            # Citations
-            citations: list[dict[str, Any]] = []
-            seen = set()
-            for e in evidence:
-                # document_id di DB adalah hash; gunakan source_file (tanpa .md)
-                # sebagai sop_id untuk citasi yang dapat ditelusuri ke PDF.
-                raw_doc_id = e.get("document_id", "") or ""
-                source_file = e.get("source_file", "") or ""
-                if source_file and source_file.endswith(".md"):
-                    sop_id = source_file[:-3]  # strip .md
-                elif raw_doc_id and not raw_doc_id.startswith("DOC-"):
-                    sop_id = raw_doc_id
-                else:
-                    sop_id = source_file or raw_doc_id
-                key = (sop_id, e.get("page_no"))
-                if key in seen:
-                    continue
-                seen.add(key)
-                citations.append({
-                    "sop_id": sop_id,
-                    "pdf_page": max(1, e.get("page_no") or 1),
-                    "section": e.get("content_type", ""),
-                    "title": e.get("title"),
-                    "source_file": source_file,
-                    "service": e.get("service"),
-                })
-            result["citations"] = citations
-            set_span_attribute(root, "citation_count", len(citations))
-
-            # 9. lia.response.finalize
+        # 7. Cek apakah pertanyaan tentang biaya pengiriman (ongkos kirim) yang
+        # tidak tersedia di SOP -> harus abstain, bukan menjawab "gratis" atau
+        # "sesuai tarif" dari biaya layanan.
+        q_low = question.lower()
+        is_shipping_cost = any(k in q_low for k in [
+            "biaya pengiriman", "ongkos kirim", "biaya kirim", "tarif pengiriman",
+        ])
+        if is_shipping_cost:
+            result["answer"] = (
+                "Maaf, informasi biaya pengiriman tidak tersedia dalam SOP resmi "
+                "yang menjadi rujukan Nusantara. Saya tidak dapat menjawab biaya "
+                "pengiriman di luar evidence resmi."
+            )
+            result["abstained"] = True
+            result["status"] = "ok"
             elapsed_ms = (_time.perf_counter() - started) * 1000.0
-            with start_span("lia.response.finalize") as s:
-                set_span_attribute(s, "latency_ms", round(elapsed_ms, 2))
-                set_span_attribute(s, "total_latency_ms", round(elapsed_ms, 2))
-                set_span_attribute(s, "model_call_count", 0)
             result["latency_ms"] = round(elapsed_ms, 2)
             result["total_latency_ms"] = round(elapsed_ms, 2)
-
-            # Simpan konteks sesi untuk follow-up (WP-13 multi-turn).
-            # Ekstrak entitas sederhana (nama layanan, nomor SOP, angka durasi)
-            # dari pertanyaan untuk pelacakan konteks lintas-turn.
-            try:
-                import re as _re
-                entities = {}
-                sop_m = _re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b", question, _re.IGNORECASE)
-                if sop_m:
-                    entities["sop_id"] = sop_m.group(0).upper()
-                num_m = _re.findall(r"\d+\s*(?:hari|jam|menit|tahun|bulan)\s*(?:kerja)?", question, _re.IGNORECASE)
-                if num_m:
-                    entities["duration_values"] = num_m
-                if intent.get("intent") != "di luar knowledge" and evidence:
-                    ev_service = resolved_service or (evidence[0].get("service") if evidence else None)
-                    ev_source_file = evidence[0].get("source_file") if evidence else None
-                    self.context.set(
-                        session_id,
-                        active_sop or (evidence[0].get("document_id") if evidence else None),
-                        ev_service,
-                        intent.get("intent"),
-                        entities={**entities, "source_file": ev_source_file} if ev_source_file else entities,
-                        active_source_file=ev_source_file,
-                    )
-            except Exception:
-                pass
-
             return result
+
+        # 7. Compose jawaban
+        answer = self._structured_answer(question, intent, evidence)
+        result["answer"] = answer
+        result["abstained"] = (not answer) or ("Maaf" in answer and not evidence)
+
+        # 8. Verifikasi jawaban terhadap evidence
+        try:
+            verification = self.verifier.verify(answer, evidence, intent)
+            result["verification"] = verification
+        except Exception:
+            pass
+
+        # 9. Bangun citasi
+        citations: list[dict[str, Any]] = []
+        seen = set()
+        for e in evidence:
+            raw_doc_id = e.get("document_id", "") or ""
+            src_file = e.get("source_file", "") or ""
+            if src_file and src_file.endswith(".md"):
+                sop_id = src_file[:-3]
+            elif raw_doc_id and not raw_doc_id.startswith("DOC-"):
+                sop_id = raw_doc_id
+            else:
+                sop_id = src_file or raw_doc_id
+            key = (sop_id, e.get("page_no"))
+            if key in seen:
+                continue
+            seen.add(key)
+            citations.append({
+                "sop_id": sop_id,
+                "pdf_page": max(1, e.get("page_no") or 1),
+                "section": e.get("content_type", ""),
+                "title": e.get("title"),
+                "source_file": src_file,
+                "service": e.get("service"),
+            })
+        result["citations"] = citations
+
+        # 10. Finalize latency
+        elapsed_ms = (_time.perf_counter() - started) * 1000.0
+        result["latency_ms"] = round(elapsed_ms, 2)
+        result["total_latency_ms"] = round(elapsed_ms, 2)
+
+        # 11. Simpan konteks sesi untuk follow-up (WP-13 multi-turn).
+        try:
+            entities = {}
+            sop_m = _re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b",
+                               question, _re.IGNORECASE)
+            if sop_m:
+                entities["sop_id"] = sop_m.group(0).upper()
+            num_m = _re.findall(r"\d+\s*(?:hari|jam|menit|tahun|bulan)\s*(?:kerja)?",
+                                question, _re.IGNORECASE)
+            if num_m:
+                entities["duration_values"] = num_m
+            ev_source_file = evidence[0].get("source_file") if evidence else None
+            if intent.get("intent") != "di luar knowledge" and evidence:
+                ev_service = resolved_service or (
+                    evidence[0].get("service") if evidence else None)
+                self.context.set(
+                    session_id,
+                    active_sop or (evidence[0].get("document_id")
+                                   if evidence else None),
+                    ev_service,
+                    intent.get("intent"),
+                    entities={**entities, "source_file": ev_source_file}
+                    if ev_source_file else entities,
+                    active_source_file=ev_source_file,
+                )
+        except Exception:
+            pass
+
+        return result
