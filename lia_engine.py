@@ -595,7 +595,7 @@ class KnowledgeStore:
         # Coba deteksi ID SOP dari query (misal "DAFDUK_01", "CAPIL_02") sebagai
         # petunjuk filter source_file saat service tidak diketahui.
         detected_sop = None
-        if sop_hint is None and service is None and source_file is None:
+        if sop_hint is None and source_file is None:
             m = re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b", query, re.IGNORECASE)
             if m:
                 detected_sop = m.group(0).upper()
@@ -1436,7 +1436,7 @@ class LiaEngine:
                 "untuk menjawab pertanyaan ini."
             )
 
-        top_text = top.get("text", "") or ""
+        top_text = " ".join(e.get("text", "") for e in evidence) if evidence else ""
         all_sops = _load_structured_sops()
         doc_id = top.get("document_id", "")
         source_file = top.get("source_file", "")
