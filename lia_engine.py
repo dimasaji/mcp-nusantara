@@ -815,6 +815,52 @@ class KnowledgeStore:
             "fail_closed": len(official) == 0,
         }
 
+    def get_chunks_by_source_file(
+        self, source_file: str
+    ) -> list[dict[str, Any]]:
+        """Ambil semua chunk dari dokumen dengan source_file tertentu,
+        tanpa ambang skor (digunakan untuk retrieval follow-up multi-turn)."""
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            rows = conn.execute(
+                """
+                SELECT c.chunk_id, c.document_id, c.text, c.chunk_index AS page_no,
+                       d.title, d.source_file, d.service, d.content_type,
+                       d.source_status, d.authority, d.verified
+                FROM chunks c JOIN documents d ON d.document_id = c.document_id
+                WHERE d.source_file = ?
+                ORDER BY c.chunk_index
+                """,
+                (source_file,),
+            ).fetchall()
+        finally:
+            conn.close()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            if str(row["source_status"] or "").lower() not in {"official", "verified"}:
+                continue
+            if str(row["authority"] or "").lower() not in {"official", "verified"}:
+                continue
+            if int(row["verified"] or 0) != 1:
+                continue
+            out.append({
+                "chunk_id": row["chunk_id"],
+                "document_id": row["document_id"],
+                "page_no": row["page_no"],
+                "text": row["text"] or "",
+                "title": row["title"],
+                "source_file": row["source_file"],
+                "service": row["service"],
+                "content_type": row["content_type"],
+                "source_status": str(row["source_status"] or "").lower(),
+                "authority": str(row["authority"] or "").lower(),
+                "verified": int(row["verified"] or 0),
+                "score": 1.0,
+            })
+        return out
+
 # ---------------------------------------------------------------------------
 # WP-01 Intent Intelligence — lightweight, no LLM for simple classification
 # ---------------------------------------------------------------------------
@@ -854,7 +900,7 @@ class IntentEngine:
         "kia": ["kia", "kartu identitas anak"],
     }
 
-    def classify(self, query: str) -> dict[str, Any]:
+    def classify(self, query: str, context: Optional[dict] = None) -> dict[str, Any]:
         q = normalize_text(query)
         q_words = set(tokenize(q))
         # Indonesian stemming for semantic matching (WP-04)
@@ -942,12 +988,71 @@ class IntentEngine:
             best_score = max(best_score, 0.9)
             best_matched = ["biaya"]
 
-        # Follow-up detection: short query with pronouns referencing previous turn
-        if best_intent == "di luar knowledge" and len(q_words) <= 6:
-            pronouns = {"itu", "tersebut", "ini", "nya", "lagi", "selanjutnya"}
-            if q_words & pronouns:
-                best_intent = "pertanyaan_lanjutan"
-                best_score = 0.6
+        # Follow-up detection: short query with pronouns referencing previous turn.
+        # Saat terdeteksi follow-up dan sesi memiliki konteks SOP aktif, warnai
+        # intent dan layanan dari turn sebelumnya agar retrieval tidak mengambil
+        # SOP yang salah (root cause utama: CONTEXT_ERROR / WRONG_SOP).
+        is_short = len(q_words) <= 6
+        pronouns_exact = {"itu", "tersebut", "ini", "lagi", "selanjutnya"}
+        pronoun_suffixes = ("nya", "lah", "kah", "pun", "tah")
+        has_pronoun = bool(q_words & pronouns_exact) or any(
+            w.endswith(pronoun_suffixes) for w in q_words if len(w) > 3
+        )
+        has_conjunction = bool(q_words & {"dan", "lalu", "kemudian", "nah"})
+        starts_interrogative = any(
+            q_low.startswith(k) for k in [
+                "berapa lama", "berapa hari", "berapa waktu", "selama apa",
+                "bagaimana", "tata cara", "caranya", "langkah-langkah",
+                "siapa pelaksana", "siapa yang", "siapa petugas", "siapakah pelaksana",
+                "biaya", "berapa biaya", "tarif", "grat", "bayar",
+            ]
+        )
+        ctx = context or {}
+        active_sop = ctx.get("active_sop")
+        active_service = ctx.get("active_service")
+        last_intent = ctx.get("last_intent")
+        new_service = service
+        is_followup = (
+            is_short
+            and (has_pronoun or has_conjunction or starts_interrogative)
+            and bool(active_sop)
+            and not new_service
+        )
+
+        if is_followup:
+            best_intent = "pertanyaan_lanjutan"
+            best_score = 0.7
+            best_matched = ["followup_context"]
+            # Warnai layanan dari konteks sesi untuk follow-up.
+            if active_service and not service:
+                service = active_service
+            # Inferensi intent dari kata tanya follow-up.
+            if any(k in q_low for k in ["berapa lama", "berapa hari", "berapa waktu", "selama apa"]):
+                best_intent = "waktu_penyelesaian"
+                best_score = 0.95
+                best_matched = ["berapa lama"]
+            elif any(k in q_low for k in ["bagaimana", "tata cara", "caranya", "langkah-langkah"]):
+                best_intent = "prosedur"
+                best_score = 0.95
+                best_matched = ["bagaimana"]
+            elif any(k in q_low for k in ["siapa pelaksana", "siapa yang", "siapa petugas", "siapakah pelaksana"]):
+                best_intent = "pelaksana"
+                best_score = 0.95
+                best_matched = ["siapa"]
+            elif any(k in q_low for k in ["biaya", "berapa biaya", "tarif", "grat", "bayar"]):
+                best_intent = "biaya"
+                best_score = 0.95
+                best_matched = ["biaya"]
+            elif last_intent and last_intent != "di luar knowledge":
+                best_intent = last_intent
+                best_score = 0.8
+        elif is_followup and active_service and not service:
+            # Follow-up tanpa kata ganti tapi layanan aktif tersedia: gunakan konteks.
+            service = active_service
+            if last_intent and last_intent != "di luar knowledge":
+                best_intent = last_intent
+                best_score = 0.75
+                best_matched = ["context_inherit"]
 
         confidence = min(best_score, 1.0)
         return {
@@ -955,6 +1060,7 @@ class IntentEngine:
             "confidence": round(confidence, 4),
             "service": service,
             "matched_keywords": best_matched,
+            "is_followup": bool(is_followup),
         }
 
 # ---------------------------------------------------------------------------
@@ -975,10 +1081,19 @@ class ContextEngine:
                 active_sop TEXT,
                 active_service TEXT,
                 last_intent TEXT,
+                turn_count INTEGER DEFAULT 0,
+                entities TEXT,
                 updated_at TEXT
             )
             """
         )
+        # Migrasi tabel lama yang belum memiliki kolom baru.
+        for col_def in ("turn_count INTEGER DEFAULT 0", "entities TEXT", "active_source_file TEXT"):
+            col_name = col_def.split()[0]
+            try:
+                conn.execute(f"ALTER TABLE session_context ADD COLUMN {col_def}")
+            except sqlite3.OperationalError:
+                pass
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS messages (
@@ -1004,24 +1119,92 @@ class ContextEngine:
         finally:
             conn.close()
         if not row:
-            return {"active_sop": None, "active_service": None, "last_intent": None}
-        return dict(row)
+            return {
+                "active_sop": None,
+                "active_service": None,
+                "last_intent": None,
+                "turn_count": 0,
+                "entities": {},
+            }
+        import json as _json
+        entities = {}
+        raw = row["entities"] if "entities" in row.keys() else None
+        if raw:
+            try:
+                entities = _json.loads(raw)
+            except Exception:
+                entities = {}
+        return {
+            "active_sop": row["active_sop"],
+            "active_service": row["active_service"],
+            "active_source_file": row["active_source_file"] if "active_source_file" in row.keys() else None,
+            "last_intent": row["last_intent"],
+            "turn_count": int(row["turn_count"] or 0),
+            "entities": entities,
+        }
 
-    def set(self, session_id: str, active_sop: Optional[str],
-            active_service: Optional[str], last_intent: Optional[str]) -> None:
+    def set(
+        self,
+        session_id: str,
+        active_sop: Optional[str],
+        active_service: Optional[str],
+        last_intent: Optional[str],
+        turn_count: Optional[int] = None,
+        entities: Optional[dict[str, Any]] = None,
+        active_source_file: Optional[str] = None,
+    ) -> None:
+        import json as _json
+
         conn = sqlite3.connect(str(self.memory_db))
+        current_turn = 0
+        current_entities: dict[str, Any] = {}
+        current_active_source_file: Optional[str] = None
+        if turn_count is None or active_source_file is None:
+            try:
+                row = conn.execute(
+                    "SELECT turn_count, entities, active_source_file FROM session_context WHERE session_id=?",
+                    (session_id,),
+                ).fetchone()
+                if row:
+                    current_turn = int(row[0] or 0)
+                    if row[1]:
+                        try:
+                            current_entities = _json.loads(row[1])
+                        except Exception:
+                            current_entities = {}
+                    current_active_source_file = row[2]
+            except sqlite3.OperationalError:
+                pass
+        if turn_count is None:
+            turn_count = current_turn + 1
+        if entities is not None:
+            current_entities.update(entities)
+        if active_source_file is None:
+            active_source_file = current_active_source_file
         conn.execute(
             """
             INSERT INTO session_context(session_id, active_sop, active_service,
-                 last_intent, updated_at)
-            VALUES(?,?,?,?,?)
+                 last_intent, turn_count, entities, active_source_file, updated_at)
+            VALUES(?,?,?,?,?,?,?,?)
             ON CONFLICT(session_id) DO UPDATE SET
                 active_sop=excluded.active_sop,
                 active_service=excluded.active_service,
                 last_intent=excluded.last_intent,
+                turn_count=excluded.turn_count,
+                entities=excluded.entities,
+                active_source_file=excluded.active_source_file,
                 updated_at=excluded.updated_at
             """,
-            (session_id, active_sop, active_service, last_intent, now_iso()),
+            (
+                session_id,
+                active_sop,
+                active_service,
+                last_intent,
+                int(turn_count or 0),
+                _json.dumps(current_entities, ensure_ascii=False),
+                active_source_file,
+                now_iso(),
+            ),
         )
         conn.commit()
         conn.close()
@@ -1390,11 +1573,13 @@ class LiaEngine:
             # 2. lia.context.resolve
             active_sop = None
             active_service = None
+            active_source_file = None
             with start_span("lia.context.resolve") as s:
                 try:
                     cctx = self.context.get(session_id)
                     active_sop = cctx.get("active_sop")
                     active_service = cctx.get("active_service")
+                    active_source_file = cctx.get("active_source_file")
                     set_span_attribute(s, "active_sop", active_sop or "")
                     set_span_attribute(s, "active_service", active_service or "")
                 except Exception:
@@ -1404,11 +1589,12 @@ class LiaEngine:
             intent = {"intent": "di luar knowledge", "confidence": 0.0, "service": None}
             with start_span("lia.intent.classify") as s:
                 try:
-                    intent = self.intent.classify(question)
+                    intent = self.intent.classify(question, context=cctx)
                     set_span_attribute(s, "intent", intent.get("intent", ""))
                     set_span_attribute(s, "confidence", float(intent.get("confidence", 0.0)))
                     set_span_attribute(s, "matched_keywords", ",".join(
                         intent.get("matched_keywords") or []))
+                    set_span_attribute(s, "is_followup", str(bool(intent.get("is_followup"))))
                 except Exception as exc:
                     set_span_attribute(s, "error", str(exc)[:200])
             result["intent"] = intent
@@ -1424,12 +1610,25 @@ class LiaEngine:
             evidence: list[dict[str, Any]] = []
             with start_span("lia.retrieval.search") as s:
                 try:
-                    evidence = self.knowledge.search(
-                        question, top_k=RAG_TOP_K, service=resolved_service)
-                    set_span_attribute(s, "retrieved_count", len(evidence))
-                    retrieved_ids = [e.get("document_id", "") for e in evidence]
-                    set_span_attribute(s, "retrieved_document_ids",
-                                       ",".join([x for x in retrieved_ids if x]))
+                    # Follow-up: ambil semua chunk dari SOP aktif sesi tanpa
+                    # ambang skor, sehingga pertanyaan pendek seperti
+                    # "Dan berapa lama prosesnya?" tetap dapat menemukan evidence
+                    # yang benar (perbaikan WRONG_SOP / RETRIEVAL_ERROR).
+                    if intent.get("is_followup") and active_source_file:
+                        evidence = self.knowledge.get_chunks_by_source_file(
+                            active_source_file)
+                        set_span_attribute(s, "retrieved_count", len(evidence))
+                        retrieved_ids = [e.get("document_id", "") for e in evidence]
+                        set_span_attribute(s, "retrieved_document_ids",
+                                           ",".join([x for x in retrieved_ids if x]))
+                        set_span_attribute(s, "followup_source_file", active_source_file)
+                    else:
+                        evidence = self.knowledge.search(
+                            question, top_k=RAG_TOP_K, service=resolved_service)
+                        set_span_attribute(s, "retrieved_count", len(evidence))
+                        retrieved_ids = [e.get("document_id", "") for e in evidence]
+                        set_span_attribute(s, "retrieved_document_ids",
+                                           ",".join([x for x in retrieved_ids if x]))
                 except Exception as exc:
                     set_span_attribute(s, "error", str(exc)[:200])
             result["evidence"] = evidence
@@ -1512,14 +1711,29 @@ class LiaEngine:
             result["latency_ms"] = round(elapsed_ms, 2)
             result["total_latency_ms"] = round(elapsed_ms, 2)
 
-            # Simpan konteks sesi untuk follow-up
+            # Simpan konteks sesi untuk follow-up (WP-13 multi-turn).
+            # Ekstrak entitas sederhana (nama layanan, nomor SOP, angka durasi)
+            # dari pertanyaan untuk pelacakan konteks lintas-turn.
             try:
+                import re as _re
+                entities = {}
+                sop_m = _re.search(r"\b(DAFDUK|CAPIL|PIAK)_\d+(?:_new\d+)?\b", question, _re.IGNORECASE)
+                if sop_m:
+                    entities["sop_id"] = sop_m.group(0).upper()
+                num_m = _re.findall(r"\d+\s*(?:hari|jam|menit|tahun|bulan)\s*(?:kerja)?", question, _re.IGNORECASE)
+                if num_m:
+                    entities["duration_values"] = num_m
                 if intent.get("intent") != "di luar knowledge" and evidence:
+                    ev_service = resolved_service or (evidence[0].get("service") if evidence else None)
+                    ev_source_file = evidence[0].get("source_file") if evidence else None
                     self.context.set(
                         session_id,
                         active_sop or (evidence[0].get("document_id") if evidence else None),
-                        resolved_service,
-                        intent.get("intent"))
+                        ev_service,
+                        intent.get("intent"),
+                        entities={**entities, "source_file": ev_source_file} if ev_source_file else entities,
+                        active_source_file=ev_source_file,
+                    )
             except Exception:
                 pass
 

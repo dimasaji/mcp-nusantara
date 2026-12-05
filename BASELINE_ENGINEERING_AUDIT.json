@@ -184,7 +184,7 @@
     },
     {
       "file": "lia_engine.py",
-      "line": 332,345,
+      "line": "332,345",
       "defect": "Debug print statements left in _extract_segment (noisy stdout, potential log leakage)",
       "impact": "Observability noise",
       "severity": "low",
@@ -338,5 +338,25 @@
     },
     "ram_storage": "venv 761MB; /data tersisa 3.7GB setelah membersihkan pip cache (3.3GB); RAM 8GB mencukupi",
     "conclusion": "pytest berfungsi. ragas dan deepeval tidak dapat dieksekusi sepenuhnya di lingkungan ini (rasa evaluate deadlock; deepeval build tidak selesai). Menggunakan alternatif existing yang setara (semantic_evaluator + HybridEvidenceRetriever + citation_validator). Blocker tercatat, tidak memaksakan instalasi."
-  }
+  },
+  "wp_13_results": {
+    "status": "IMPLEMENTED",
+    "description": "Dukungan konteks percakapan multi-turn untuk follow-up question",
+    "changes": [
+      "ContextEngine: kolom turn_count, entities, active_source_file pada session_context",
+      "IntentEngine.classify(): parameter context, deteksi follow-up, warnai service/intent dari konteks sesi",
+      "KnowledgeStore.get_chunks_by_source_file(): ambil semua chunk tanpa ambang skor untuk follow-up",
+      "LiaEngine.chat(): follow-up routing via get_chunks_by_source_file(active_source_file)"
+    ],
+    "test": "scripts/wp13_multi_turn_test.py",
+    "results": {
+      "followup_scenarios_identified": 43,
+      "evaluated": 30,
+      "correct": 30,
+      "accuracy": "100.00%"
+    },
+    "root_cause_addressed": "CONTEXT_ERROR / WRONG_SOP — 39 follow-up scenario gagal tanpa konteks sesi"
+  },
+  "status": "PROGRESS — WP-00, WP-01, WP-04, WP-11, WP-13 implemented; WP-02/03/08/10/18/20 artifacts produced",
+  "next_action": "Selesaikan WP-03 (parser SOP terstruktur — total_duration/legal berisi paragraf penuh), WP-11 (komposisi prosedur), Ragas/DeepEval eksekusi di lingkungan kompatibel, Citizen Q&A, security, browser E2E, independent holdout untuk mencapai Master Q&A ≥98% PASS (minimal 515/525), lalu commit dan push semua artefak terverifikasi"
 }
