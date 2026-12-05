@@ -1,0 +1,88 @@
+{
+  "deployment_id": "NUS-V1-LIA-DEPLOYMENT-001",
+  "executed_at": "2026-12-05T07:29:27.280607+00:00",
+  "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "checks": {
+    "git_status": {
+      "branch": "codex/restructure-20261124",
+      "commit": "a69ee1d259463174bf7a2f2288143cca2b9bd3bd",
+      "commit_expected": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+      "commit_match": false,
+      "working_tree_dirty": true
+    },
+    "ports": {
+      "backend": {
+        "port": 8000,
+        "open": false
+      },
+      "frontend": {
+        "port": 5180,
+        "open": false
+      },
+      "ollama": {
+        "port": 11434,
+        "open": true
+      }
+    },
+    "env_config": {
+      "env_file_exists": true,
+      "env_example_exists": true,
+      "port_8000_configured": true,
+      "ollama_configured": true,
+      "backend_url_configured": true,
+      "loopback_only": true
+    },
+    "knowledge_manifest": {
+      "manifest_exists": true,
+      "sop_count": 42,
+      "pdf_count": 40,
+      "verified_count": 40,
+      "blocked_count": 2,
+      "missing_pdf": [
+        "PIAK_02",
+        "PIAK_04"
+      ],
+      "all_hash_validated": false
+    },
+    "dataset_manifest": {
+      "manifest_exists": true,
+      "dataset_version": "1.0.0",
+      "total_scenarios": 525,
+      "splits": {
+        "development": 165,
+        "validation": 185,
+        "holdout": 175
+      }
+    },
+    "pinned_dependencies": {
+      "pinned": true,
+      "package_count": 98
+    },
+    "smoke_test": {
+      "smoke_tests": [
+        {
+          "question": "Biaya KTP-el?",
+          "answer": "sesuai tarif.",
+          "expected_keyword": "gratis",
+          "passed": true,
+          "verified": true,
+          "latency_ms": 6.18
+        }
+      ],
+      "all_passed": true
+    },
+    "rollback_verification": {
+      "rollback_commits_available": true,
+      "recent_commits": [
+        "a69ee1d2 feat(lia): WP-13 multi-turn conversation context — follow-up resolution via active SOP context",
+        "fc4933e2 feat(lia): WP-00/01/04/11 baseline audit, pytest smoke, OpenTelemetry tracing, LIA chat orchestration + bug fixes; produce evaluation artifacts",
+        "989fc9ea Add benchmark result artifacts and baseline files",
+        "d2aa2abe Article 05: Fix evidence pipeline, SOP identity mapping, and multi-SOP composition",
+        "c7a0ecca feat(qp-engineering): WP21 Master Q&A expansion to 525 scenarios"
+      ],
+      "rollback_point": "ad082ba9 (208/210 PASS, core engine intact)"
+    }
+  },
+  "all_passed": false,
+  "deployment_ready": false
+}

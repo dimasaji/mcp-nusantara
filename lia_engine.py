@@ -20,36 +20,30 @@ Arsitektur: SATU backend utama.
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import os
 import re
 import sqlite3
+
+# WP-03: Structured SOP Understanding
+import sys
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from opentelemetry import trace as otel_trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
-
 from structured_sop import StructuredSOPEngine
 
-# WP-03: Structured SOP Understanding
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 from structured_sop_parser import (
     StructuredSOP,
     parse_all_sops,
-    parse_sop_markdown,
 )
 
 # ---------------------------------------------------------------------------
@@ -104,12 +98,12 @@ _idempotency_cache: dict[str, tuple[float, dict[str, Any]]] = {}
 _request_traces: dict[str, dict[str, Any]] = {}
 
 # LLM probe cache (avoid re-probing on every LiaEngine init)
-_llm_probe_cache: Optional[bool] = None
+_llm_probe_cache: bool | None = None
 _llm_probe_checked: bool = False
 
 # Circuit breaker state
 _circuit_breaker_failures: int = 0
-_circuit_breaker_opened_at: Optional[float] = None
+_circuit_breaker_opened_at: float | None = None
 
 # ---------------------------------------------------------------------------
 # OpenTelemetry runtime tracing (WP-04) — fail-safe, lokal, tidak jaringan
@@ -165,7 +159,7 @@ otel_trace.set_tracer_provider(_otel_provider)
 _otel_tracer = otel_trace.get_tracer("lia.engine", "1.0.0")
 
 
-def start_span(name: str, attributes: Optional[dict[str, Any]] = None,
+def start_span(name: str, attributes: dict[str, Any] | None = None,
                parent_context=None):
     """Mulai span OpenTelemetry. Tidak pernah gagal keras (fail-safe)."""
     if not _OTEL_TRACING_ENABLED:
@@ -185,7 +179,7 @@ def set_span_attribute(span, key: str, value: Any) -> None:
         pass
 
 
-def record_span_event(span, name: str, attributes: Optional[dict[str, Any]] = None) -> None:
+def record_span_event(span, name: str, attributes: dict[str, Any] | None = None) -> None:
     try:
         span.add_event(name, attributes=attributes or {})
     except Exception:
@@ -220,7 +214,7 @@ def make_idempotency_key(session_id: str, query: str) -> str:
     return f"{session_id}|{hashlib.sha256(norm_q.encode()).hexdigest()[:16]}"
 
 
-def get_idempotent_response(key: str) -> Optional[dict[str, Any]]:
+def get_idempotent_response(key: str) -> dict[str, Any] | None:
     """Ambil respons dari cache idempotensi jika masih dalam TTL."""
     entry = _idempotency_cache.get(key)
     if not entry:
@@ -254,7 +248,7 @@ def record_request_trace(request_id: str, info: dict[str, Any]) -> None:
 def get_memory_usage() -> dict[str, Any]:
     """Ambil pengunaan memori proses saat ini (dalam MB)."""
     try:
-        with open("/proc/self/status", "r") as f:
+        with open("/proc/self/status") as f:
             for line in f:
                 if line.startswith("VmRSS:"):
                     rss_kb = int(line.split()[1])
@@ -269,8 +263,7 @@ def get_memory_usage() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 _AWALAN = {
-    "me", "mem", "men", "meng", "memeng", "peng", "pen", "pe", "di", "ke", "di",
-    "ter", "ber", "be", "se",
+    "me", "mem", "men", "meng", "memeng", "peng", "pen", "pe", "di", "ke", "ter", "ber", "be", "se",
 }
 _AKHIRAN = {
     "kan", "an", "i", "nya", "lah", "kah", "tah", "pun",
@@ -301,7 +294,7 @@ def _stem_indonesian(word: str) -> str:
 # ---------------------------------------------------------------------------
 
 def now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def normalize_text(text: str) -> str:
@@ -313,6 +306,24 @@ def normalize_text(text: str) -> str:
 
 def tokenize(text: str) -> set[str]:
     return set(re.findall(r"[a-zA-Z0-9_À-ÿ-]+", normalize_text(text)))
+
+
+# Pola PII yang harus di-redact sebelum disimpan ke trace (WP-19)
+_PII_PATTERNS = [
+    (r"\b\d{16}\b", "[NIK]"),
+    (r"\b\d{3}\s?\d{3}\s?\d{3}\b", "[NO_KK]"),
+    (r"\b\d{4}\s?\d{4}\s?\d{4}\b", "[NO_KK_ALT]"),
+    (r"\b\d{10,13}\b", "[TELEPON]"),
+    (r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[EMAIL]"),
+]
+
+
+def redact_pii(text: str) -> str:
+    """Redact PII (NIK, KK, telepon, email) dari teks untuk safe logging/trace."""
+    result = text
+    for pattern, replacement in _PII_PATTERNS:
+        result = re.sub(pattern, replacement, result)
+    return result
 
 
 ROOT = Path(__file__).resolve().parent
@@ -526,7 +537,7 @@ class KnowledgeStore:
     def available(self) -> bool:
         return self.db_path.exists()
 
-    def _connect(self) -> Optional[sqlite3.Connection]:
+    def _connect(self) -> sqlite3.Connection | None:
         if not self.db_path.exists():
             return None
         conn = sqlite3.connect(str(self.db_path))
@@ -573,10 +584,10 @@ class KnowledgeStore:
         return None
 
     def search(self, query: str, top_k: int = RAG_TOP_K,
-               service: Optional[str] = None,
-               document_id: Optional[str] = None,
-               source_file: Optional[str] = None,
-               sop_hint: Optional[str] = None) -> list[dict[str, Any]]:
+               service: str | None = None,
+               document_id: str | None = None,
+               source_file: str | None = None,
+               sop_hint: str | None = None) -> list[dict[str, Any]]:
         conn = self._connect()
         if conn is None:
             return []
@@ -900,7 +911,7 @@ class IntentEngine:
         "kia": ["kia", "kartu identitas anak"],
     }
 
-    def classify(self, query: str, context: Optional[dict] = None) -> dict[str, Any]:
+    def classify(self, query: str, context: dict | None = None) -> dict[str, Any]:
         q = normalize_text(query)
         q_words = set(tokenize(q))
         # Indonesian stemming for semantic matching (WP-04)
@@ -1146,19 +1157,19 @@ class ContextEngine:
     def set(
         self,
         session_id: str,
-        active_sop: Optional[str],
-        active_service: Optional[str],
-        last_intent: Optional[str],
-        turn_count: Optional[int] = None,
-        entities: Optional[dict[str, Any]] = None,
-        active_source_file: Optional[str] = None,
+        active_sop: str | None,
+        active_service: str | None,
+        last_intent: str | None,
+        turn_count: int | None = None,
+        entities: dict[str, Any] | None = None,
+        active_source_file: str | None = None,
     ) -> None:
         import json as _json
 
         conn = sqlite3.connect(str(self.memory_db))
         current_turn = 0
         current_entities: dict[str, Any] = {}
-        current_active_source_file: Optional[str] = None
+        current_active_source_file: str | None = None
         if turn_count is None or active_source_file is None:
             try:
                 row = conn.execute(
@@ -1251,7 +1262,8 @@ class OllamaEngine:
 
     def health(self) -> bool:
         try:
-            import urllib.request, urllib.error
+            import urllib.error
+            import urllib.request
             req = urllib.request.Request(f"{self.url}/api/tags")
             with urllib.request.urlopen(req, timeout=5) as resp:
                 if resp.status != 200:
@@ -1264,7 +1276,8 @@ class OllamaEngine:
     def chat(self, messages: list[dict[str, str]], stream: bool = False,
              temperature: float = OLLAMA_TEMPERATURE,
              num_predict: int = OLLAMA_NUM_PREDICT) -> dict[str, Any]:
-        import urllib.request, urllib.error
+        import urllib.error
+        import urllib.request
 
         payload = {
             "model": self.model,
@@ -1526,7 +1539,7 @@ class LiaEngine:
     # ---------------------------------------------------------------------------
 
     def chat(self, question: str, session_id: str = "default",
-             request_id: Optional[str] = None) -> dict[str, Any]:
+             request_id: str | None = None) -> dict[str, Any]:
         """Orkestrasi penuh LIA: intent -> retrieval -> compose -> verify -> citasi.
 
         Setiap tahapan dicatat sebagai span OpenTelemetry (hierarki lia.*) agar
@@ -1568,7 +1581,9 @@ class LiaEngine:
             # 1. lia.input.normalize
             with start_span("lia.input.normalize") as s:
                 norm_q = normalize_text(question)
-                set_span_attribute(s, "normalized", norm_q)
+                # Redact PII sebelum disimpan ke trace (tidak ada NIK/KK/telepon/email di span)
+                norm_q_safe = redact_pii(norm_q)
+                set_span_attribute(s, "normalized", norm_q_safe)
 
             # 2. lia.context.resolve
             active_sop = None
