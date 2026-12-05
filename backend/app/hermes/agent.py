@@ -937,9 +937,6 @@ class HermesAgent:
             if intent_name == 'ask_document_requirements':
                 import re as _re
                 query_tokens = set(_re.findall(r'\w+', request.user_input.casefold()))
-                _dbg_inline = open('C:/Users/dmaza/mcp-starter/debug_inline.txt', 'a')
-                _dbg_inline.write(f'INLINE: intent={intent_name} evidence_count={len(evidence) if evidence else 0}\n')
-                _dbg_inline.close()
                 for candidate in evidence:
                     text = getattr(candidate, 'chunk', '') or ''
                     md = getattr(candidate, 'metadata', {}) or {}
@@ -948,13 +945,6 @@ class HermesAgent:
                         text = getattr(candidate, 'source', '') or ''
                     if not text or 'Konteks bagian terpilih' in text or len(text) < 300:
                         text = fdt
-                    _dbg_inline2 = open('C:/Users/dmaza/mcp-starter/debug_inline2.txt', 'a')
-                    _dbg_inline2.write(f'CANDIDATE: title={getattr(candidate,"title",None)[:40]!r} chunk_len={len(text) if text else 0} fdt_len={len(fdt) if fdt else 0} text_preview={text[:80]!r}\n')
-                    # Find Persyaratan lines in text
-                    _pers_lines = [l.strip() for l in str(text).splitlines() if 'persyaratan' in l.casefold()]
-                    if _pers_lines:
-                        _dbg_inline2.write(f'  PERSYARATAN LINES: {_pers_lines[:3]}\n')
-                    _dbg_inline2.close()
                     for line in str(text).splitlines():
                         match = _re.fullmatch(r'Persyaratan\s+([^:\n]{3,120}):\s*(\S.{0,1500})', line.strip(), re.IGNORECASE)
                         if not match:

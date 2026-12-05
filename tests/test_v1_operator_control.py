@@ -78,7 +78,7 @@ def controlled_client(monkeypatch, tmp_path):
     from app.api import routes
     from app.memory.engine import MemoryEngine
     from app.models.ollama import OllamaProvider
-    monkeypatch.setenv('NUSANTARA_ADMIN_TOKEN', 'isolated-operator-fixture')
+    monkeypatch.setenv('NUSANTARA_ADMIN_TOKEN', 'isolated-operator-fixture-0123456789')
     owner = isolated_owner(tmp_path)
     owner_before = app.state.configuration_owner
     effective_before = app.state.effective_configuration
@@ -139,7 +139,7 @@ def test_operator_model_is_used_by_real_hermes_and_public_projection(controlled_
         return original(self, *args, **kwargs)
     monkeypatch.setattr(HermesAgent, 'run', observed)
     client = controlled_client
-    token = {'X-Admin-Token': 'isolated-operator-fixture'}
+    token = {'X-Admin-Token': 'isolated-operator-fixture-0123456789'}
     inventory = client.get('/v1/control-plane/models', headers=token)
     assert inventory.status_code == 200 and 'fixture-b' in inventory.json()['models']
     before = client.get('/v1/control-plane/model-status').json()
@@ -179,7 +179,7 @@ def test_operator_model_is_used_by_real_hermes_and_public_projection(controlled_
     memory_session = v1_session_id(session, operator=True)
     existing = list(routes._gate_integration.memory.context(memory_session))
     answer = client.post('/v1/chat', json={'user_input': 'Apa itu KTP-el?', 'session_id': session},
-                         headers={'X-Admin-Token': 'isolated-operator-fixture'})
+                         headers={'X-Admin-Token': 'isolated-operator-fixture-0123456789'})
     assert answer.status_code == 200
     data = answer.json()
     assert data['model'] == 'fixture-b' and data['provider_status'] == 'ollama'
@@ -215,7 +215,7 @@ def test_ollama_inventory_and_chat_use_selected_qwen_without_openrouter(controll
         inventory_calls.append((self._configuration.llm.provider, self.base_url))
         return [{'name': 'qwen2.5:7b'}, {'name': 'llama3.2:1b'}]
     monkeypatch.setattr(OllamaProvider, 'list_models', inventory)
-    token = {'X-Admin-Token': 'isolated-operator-fixture'}
+    token = {'X-Admin-Token': 'isolated-operator-fixture-0123456789'}
     models = controlled_client.get('/v1/control-plane/models?provider=ollama', headers=token)
     assert models.status_code == 200
     assert models.json()['models'] == ['llama3.2:1b', 'qwen2.5:7b']
@@ -271,7 +271,7 @@ def test_ollama_inventory_failure_does_not_change_provider_selection(controlled_
     async def unavailable(self):
         raise RuntimeError('local Ollama unavailable')
     monkeypatch.setattr(OllamaProvider, 'list_models', unavailable)
-    token = {'X-Admin-Token': 'isolated-operator-fixture'}
+    token = {'X-Admin-Token': 'isolated-operator-fixture-0123456789'}
     before = controlled_client.get('/v1/control-plane/model-status').json()
     result = controlled_client.post('/v1/control-plane/model-selection', headers=token,
         json={'provider': 'ollama', 'model': 'qwen2.5:7b', 'expected_revision': before['revision']})
@@ -363,7 +363,7 @@ def test_auth_unavailable_failure_and_conflict_never_change_selection(controlled
     payload = {'model': 'fixture-a', 'expected_revision': before['revision']}
     assert client.post(path, json=payload).status_code == 403
     assert client.get('/v1/control-plane/models').status_code == 403
-    token = {'X-Admin-Token': 'isolated-operator-fixture'}
+    token = {'X-Admin-Token': 'isolated-operator-fixture-0123456789'}
     assert client.post(path, headers=token, json={**payload, 'model': 'not-installed'}).status_code == 422
     assert client.post(path, headers=token, json={**payload, 'expected_revision': before['revision']+1}).status_code == 409
     import app.api.control_plane as control
@@ -384,7 +384,7 @@ def test_unsupported_knowledge_filter_is_rejected_before_retrieval(controlled_cl
             pytest.fail('unsupported source restriction reached unrestricted retrieval')
     with pytest.raises(ValueError, match='FILTER_NOT_SUPPORTED'):
         KnowledgeEngine(rag=MustNotRun()).search_knowledge('query', filter={'authority': 'official'})
-    assert controlled_client.post('/v1/knowledge/search', headers={'X-Admin-Token': 'isolated-operator-fixture'}, json={'query': 'query', 'filter': {'authority': 'official'}}).status_code == 422
+    assert controlled_client.post('/v1/knowledge/search', headers={'X-Admin-Token': 'isolated-operator-fixture-0123456789'}, json={'query': 'query', 'filter': {'authority': 'official'}}).status_code == 422
 
 
 def test_model_change_during_request_does_not_rebind_its_provider(controlled_client, monkeypatch):
@@ -419,7 +419,7 @@ def test_inventory_race_fails_cas_without_applying_stale_operator_choice(control
         return ['fixture-a', 'fixture-b']
     monkeypatch.setattr(control, '_available_model_names', raced_inventory)
     result = controlled_client.post('/v1/control-plane/model-selection',
-        headers={'X-Admin-Token': 'isolated-operator-fixture'},
+        headers={'X-Admin-Token': 'isolated-operator-fixture-0123456789'},
         json={'model': target, 'expected_revision': revision})
     assert result.status_code == 409
     snapshot, effective_revision = routes.settings.configuration_snapshot()
@@ -432,7 +432,7 @@ def test_evidence_profile_external_origin_and_missing_admin_fail_closed(controll
     before = app.state.configuration_owner.configuration_snapshot()
     monkeypatch.delenv('NUSANTARA_ADMIN_TOKEN', raising=False)
     assert controlled_client.post('/v1/control-plane/model-selection',
-        headers={'X-Admin-Token': 'isolated-operator-fixture'},
+        headers={'X-Admin-Token': 'isolated-operator-fixture-0123456789'},
         json={'model': 'fixture-a', 'expected_revision': before[1]}).status_code == 403
     app.state.configuration_owner = None
     assert controlled_client.get('/v1/control-plane/model-status').status_code == 503
@@ -447,7 +447,7 @@ def test_document_chat_requires_auth_and_never_dispatches_to_external_provider(c
     ))
     monkeypatch.setattr(routes,'settings',SimpleNamespace(configuration_snapshot=lambda: (
         SimpleNamespace(llm=SimpleNamespace(provider='openrouter')),0)))
-    response=controlled_client.post('/v1/chat',json=body,headers={'X-Admin-Token':'isolated-operator-fixture'})
+    response=controlled_client.post('/v1/chat',json=body,headers={'X-Admin-Token':'isolated-operator-fixture-0123456789'})
     assert response.status_code==409
     assert response.json()['detail']=='DOCUMENT_CHAT_REQUIRES_LOCAL_OPERATOR_MODEL'
 

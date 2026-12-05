@@ -1,4 +1,4 @@
-﻿from app.runtime.indobert_cache import get_cached
+from app.runtime.indobert_cache import get_cached
 from pathlib import Path
 import sqlite3
 import hashlib

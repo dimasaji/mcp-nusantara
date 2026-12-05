@@ -1,4 +1,4 @@
-﻿"""
+"""
 Nusantara Developer Core - E2E Health Check
 Safe diagnostic module. No production write, shell execution, or automatic patch.
 """
