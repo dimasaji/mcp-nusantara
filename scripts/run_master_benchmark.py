@@ -24,6 +24,28 @@ OUT_SUMMARY = ROOT / "MASTER_QA_FINAL_SUMMARY.json"
 
 EVALUATOR = SemanticEvaluator()
 
+# Mapping document_id (UUID/hash) -> SOP ID from knowledge manifest
+MANIFEST = ROOT / "knowledge" / "sop_manifest.json"
+DOC_ID_TO_SOP_ID = {}
+if MANIFEST.exists():
+    manifest_data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    for r in manifest_data.get("results", []):
+        doc_id = r.get("document_id", "")
+        sop_id = r.get("sop_id", "")
+        source_file = r.get("source_file", "")
+        if doc_id:
+            DOC_ID_TO_SOP_ID[doc_id] = sop_id
+        if source_file:
+            # Also map source_file (e.g., DAFDUK_24_new24.md) to SOP ID
+            DOC_ID_TO_SOP_ID[source_file] = sop_id
+
+
+def doc_id_to_sop_id(doc_id: str) -> str:
+    """Map document_id (UUID/hash) or source_file to SOP ID."""
+    if not doc_id:
+        return doc_id
+    return DOC_ID_TO_SOP_ID.get(doc_id, doc_id)
+
 
 def load_dataset(path):
     records = []
@@ -57,7 +79,10 @@ def run():
         actual_answer = out.get("answer", "")
         actual_citations = out.get("citations", []) or []
         retrieved_evidence = out.get("evidence", []) or []
-        actual_sop_ids = [e.get("document_id") for e in retrieved_evidence if e.get("document_id")]
+        # Map document_id (UUID/hash) to SOP ID for proper comparison
+        actual_sop_ids = [doc_id_to_sop_id(e.get("document_id")) for e in retrieved_evidence if e.get("document_id")]
+        # Deduplicate
+        actual_sop_ids = list(dict.fromkeys(actual_sop_ids))
         intent = (out.get("intent") or {}).get("intent", "di luar knowledge")
 
         ev = EVALUATOR.evaluate(
