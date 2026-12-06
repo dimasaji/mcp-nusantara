@@ -155,3 +155,40 @@ def test_r5_evidence_text_not_appended_with_biaya():
             # disisipkan). Deteksi apakah ada duplikasi "gratis gratis".
             assert "gratis gratis" not in text.lower(), text
 
+
+
+def test_dafduk24_followup_does_not_inherit_duration_for_explicit_new_intent():
+    engine = le.IntentEngine()
+    context = {
+        "active_sop": "DAFDUK_24",
+        "active_service": "ktp_el",
+        "last_intent": "waktu_penyelesaian",
+    }
+
+    cases = {
+        "Dari awal sampai akhir, langkahnya apa?": "prosedur",
+        "Apa syaratnya?": "persyaratan",
+        "Berapa lama masing-masing langkahnya?": "waktu_penyelesaian",
+        "Dan selanjutnya?": "waktu_penyelesaian",
+    }
+    for question, expected in cases.items():
+        result = engine.classify(question, context)
+        assert result["intent"] == expected, (question, result)
+        assert result["service"] == "ktp_el"
+
+
+def test_dafduk24_procedure_then_duration_keep_distinct_intents():
+    engine = le.IntentEngine()
+    procedure = engine.classify(
+        "Tata cara pengajuan KTP-el baru WNI dengan keterbatasan dari awal hingga akhir?"
+    )
+    context = {
+        "active_sop": "DAFDUK_24",
+        "active_service": "ktp_el",
+        "last_intent": procedure["intent"],
+    }
+    duration = engine.classify("Berapa lama prosesnya?", context)
+
+    assert procedure["intent"] == "prosedur"
+    assert duration["intent"] == "waktu_penyelesaian"
+    assert duration["is_followup"]
