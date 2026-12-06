@@ -107,14 +107,15 @@ class V1KnowledgeBoundary:
     def validate_response(self, answer, source_versions=None):
         if not isinstance(answer, dict):
             raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
-        citations = answer.get('citations', [])
+        citations = [*(answer.get('evidence') or []), *(answer.get('citations') or [])]
         if not citations:
+            if answer.get('route') == 'lia_engine' and not answer.get('abstained'):
+                raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
             return
-        # verify_response hanya berlaku untuk operator (pilot chat). Chat publik
-        # tidak memerlukan verifikasi versi SOP karena tidak ada konteks sesi
-        # yang disimpan sebelumnya.
         if not self._operator or self._provider != 'ollama':
-            return
+            raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
+        from app.knowledge.sop_review import SOPReview
+        review = SOPReview(self._engine)
         versions = self._versions if source_versions is None else source_versions
         for citation in citations:
             identifier = citation['document_id']
@@ -139,42 +140,66 @@ class V1KnowledgeBoundary:
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt
         # assembly. Document IDs supplied by a caller cannot grant access.
-        import sys as _sys
-        _sys.stderr.write(f'DEBUG: V1KnowledgeBoundary.search_knowledge called with query={query[:40]!r}\n')
-        _sys.stderr.flush()
+        if not self._operator:
+            return []
         if self._provider != 'ollama':
             raise HTTPException(409, 'INTERNAL_KNOWLEDGE_REQUIRES_LOCAL_OPERATOR_MODEL')
+        from app.knowledge.engine import KnowledgeEngine
         from app.knowledge.sop_review import SOPReview
+        scope = KnowledgeEngine.document_scope(filter)
+        if self._document_ids:
+            scope = [identifier for identifier in self._document_ids
+                     if scope is None or identifier in scope]
+            if not scope:
+                return []
         review = SOPReview(self._engine)
-        # Use sop_hint (first document_id) to restrict retrieval to a specific SOP
-        # document when provided (follow-up questions without session context).
         if len(self._document_ids) == 1:
             identifier = self._document_ids[0]
-            try:
-                evidence = self._engine.rag.query(query, top_k=top_k or self._engine.retrieval_top_k,
-                                                  document_ids=[identifier])
-                evidence_list = evidence.evidence_pack.evidence if hasattr(evidence, 'evidence_pack') else evidence.evidence
-                result = []
-                for e in evidence_list:
-                    if hasattr(e, 'document_id'):
-                        e.document_id = identifier  # Normalize to SOP ID
-                    result.append(e)
-                return self._remember(result, review)
-            except Exception:
-                pass
-        # Fallback: general search across all documents
-        try:
-            evidence = self._engine.rag.query(query, top_k=top_k or self._engine.retrieval_top_k)
-            evidence_list = evidence.evidence_pack.evidence if hasattr(evidence, 'evidence_pack') else evidence.evidence
-            result = []
-            for e in evidence_list:
-                if hasattr(e, 'document_id'):
-                    # Normalize hash document_id to SOP ID if source_file ends with .md
-                    sf = getattr(e, 'source_file', '') or ''
-                    if sf and sf.endswith('.md'):
-                        e.document_id = sf[:-3]
-                result.append(e)
-            return self._remember(result, review)
-        except Exception:
+            if self._sop_version or review.is_pilot(identifier):
+                detail = review.detail(identifier)
+                if not self._review_trial and detail['status'] != 'Aktif':
+                    return []
+                return self._remember(review.evidence(identifier, self._sop_version or detail['version_id'], self._document_query or query), review)
+            exact_read = getattr(self._engine, 'selected_document_evidence', None)
+            if exact_read is not None:
+                selected = exact_read(identifier)
+                if selected is not None:
+                    return self._remember(selected, review)
+        eligible = [doc.document_id for doc in self._engine.list_documents().documents
+                    if (scope is None or doc.document_id in scope)
+                    and (not review.is_pilot(doc.document_id)
+                         or review.detail(doc.document_id)['status'] == 'Aktif')]
+        if not eligible:
             return []
+        limit = top_k or self._engine.retrieval_top_k
+        evidence = []
+        # Keep the existing bounded document-scope interface. Publication
+        # eligibility precedes scoring/top-k, including catalogs over 20 docs.
+        # The engine applies title/keyword boosts AFTER its own top-k cutoff,
+        # so each batch must return a wider candidate window; cutting to the
+        # final limit here would drop exact-title matches on raw hybrid rank.
+        window = max(limit * 4, 20)
+        for offset in range(0, len(eligible), 20):
+            evidence.extend(self._engine.search_knowledge(query, top_k=window,
+                filter={'document_ids': eligible[offset:offset + 20]}))
+        evidence = sorted(evidence,
+                          key=lambda item: ((item.metadata or {}).get('retrieval_rank_score', item.score),
+                                            (item.metadata or {}).get('hybrid_score', item.score)),
+                          reverse=True)[:limit]
+        result, hydrated = [], set()
+        for item in evidence:
+            if not review.is_pilot(item.document_id):
+                result.append(item)
+                continue
+            if item.document_id in hydrated:
+                continue
+            hydrated.add(item.document_id)
+            detail = review.detail(item.document_id)
+            if detail['status'] == 'Aktif':
+                # Keep original engine evidence (vector store chunks contain
+                # verified source text including "Persyaratan:" lines).
+                # review.evidence() replaces chunk with truncated context-block
+                # text that may not contain requirement keywords due to OCR.
+                result.append(item)
+        return self._remember(result, review)
 
