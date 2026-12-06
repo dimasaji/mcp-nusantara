@@ -169,6 +169,8 @@ def test_dafduk24_followup_does_not_inherit_duration_for_explicit_new_intent():
         "Dari awal sampai akhir, langkahnya apa?": "prosedur",
         "Apa syaratnya?": "persyaratan",
         "Berapa lama masing-masing langkahnya?": "waktu_penyelesaian",
+        "Berapa biaya tiap langkahnya?": "biaya",
+        "Siapa pelaksana prosedurnya?": "pelaksana",
         "Dan selanjutnya?": "waktu_penyelesaian",
     }
     for question, expected in cases.items():
