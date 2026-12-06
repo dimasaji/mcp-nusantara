@@ -77,3 +77,26 @@ def test_rebind_then_source_change_is_detected():
     with pytest.raises(HTTPException) as exc:
         boundary.validate_response({"evidence": [{"document_id": DOC}]})
     assert exc.value.status_code == 409
+
+
+@pytest.mark.parametrize("citation_key", ["evidence", "citations"])
+def test_public_citations_cannot_publish_internal_sources(citation_key):
+    boundary = V1KnowledgeBoundary(SimpleNamespace(), operator=False, provider="ollama")
+    with pytest.raises(HTTPException) as exc:
+        boundary.validate_response({citation_key: [{"document_id": "DAFDUK_24"}]})
+    assert exc.value.detail == "CHAT_SOURCE_ACCESS_CHANGED"
+
+
+def test_public_search_stops_before_internal_retrieval():
+    boundary = V1KnowledgeBoundary(
+        SimpleNamespace(), operator=False, provider="ollama", document_ids=["DAFDUK_24"]
+    )
+    assert boundary.search_knowledge("DAFDUK-24") == []
+
+
+def test_public_lia_claim_without_citation_is_rejected():
+    boundary = V1KnowledgeBoundary(SimpleNamespace(), operator=False, provider="ollama")
+    with pytest.raises(HTTPException) as exc:
+        boundary.validate_response({"route": "lia_engine", "abstained": False})
+    assert exc.value.detail == "CHAT_SOURCE_VERSION_UNAVAILABLE"
+    boundary.validate_response({"route": "lia_engine", "abstained": True})
