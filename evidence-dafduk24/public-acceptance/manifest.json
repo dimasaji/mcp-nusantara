@@ -1,0 +1,36 @@
+{
+  "kontrak": "NUS-V1-DAFDUK24-PUBLIC-ACCEPTANCE-004",
+  "pilot": "DAFDUK-24 - Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+  "commit_uji": "774f958fbc35fcf39eed00f7993bd71d4f3beff5",
+  "branch": "engineering/dafduk24-single-sop-v1",
+  "timestamp_utc": "2026-12-06T05:10:25.980353Z",
+  "platform": "Linux (instabox sandbox, x86_64)",
+  "host": "frond-nusantara (m_agrbunaq64ukbzwjp73kgjfz4e)",
+  "port_backend": 8000,
+  "port_frontend": 5180,
+  "port_ollama": 11434,
+  "model": "llama3.2:1b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "sop_aktif": {
+    "sop_id": "DAFDUK_24",
+    "judul": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+    "sop_alias": [
+      "DAFDUK_24_new24"
+    ],
+    "berkas_pdf": "DAFDUK_24_new24.pdf",
+    "sha256_pdf": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+    "halaman": 2,
+    "status": "official / verified",
+    "revisi": "Oktober 2024",
+    "pemilik_sumber": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang",
+    "konfirmasi_petugas": "BLOCKED_SOURCE (tidak ada akses petugas pemilik SOP)"
+  },
+  "versi_parser": "pypdf 7.2.0 (ekstraksi teks halaman fisik); OCR lokal (tesseract) tidak tersedia",
+  "versi_indeks": "pilot tunggal DAFDUK_24, indeks terpisah dari data bersama",
+  "berkas_bukti": [
+    "manifest.json",
+    "acceptance_results.json",
+    "runbook.md"
+  ],
+  "catatan_penyimpanan": "PDF internal, kredensial, log mentah dan basis data warga disimpan di lokasi yang diotorisasi; bukti difilter (tanpa payload warga)."
+}

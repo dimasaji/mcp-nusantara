@@ -245,21 +245,27 @@ def _project_lia_chat_response(lia_result: dict, request, configuration, *, inte
 
     intent = lia_result.get('intent') or {}
     confidence = float(intent.get('confidence') or 0.0)
-    grounded = bool(lia_result.get('evidence')) and not bool(lia_result.get('abstained'))
+    citation_valid = bool(lia_result.get('citation_valid', False))
+    grounded = bool(lia_result.get('evidence')) and not bool(lia_result.get('abstained')) and citation_valid
     citations = []
     for c in (lia_result.get('citations') or []):
+        block_id = c.get('block_id')
+        pdf_page = c.get('pdf_page')
         citations.append({
             'document_id': c.get('sop_id'),
             'title': c.get('title'),
             'source': c.get('source_file'),
             'chunk': None,
             'score': float(c.get('score') or 0.0),
-            'pages': [int(c.get('pdf_page') or 1)],
-            'block_ids': [],
+            'pages': [int(pdf_page)] if pdf_page and pdf_page >= 1 else [],
+            'block_ids': [block_id] if block_id else [],
+            'version': c.get('version'),
+            'source_sha256': c.get('source_sha256'),
         })
     return {
         'session_id': request.session_id,
         'response': str(lia_result.get('answer') or ''),
+        'citations': citations,
         'trust': {
             'supports_claim': grounded,
             'confidence': confidence,
@@ -274,7 +280,7 @@ def _project_lia_chat_response(lia_result: dict, request, configuration, *, inte
         'grounding': {
             'enabled': True,
             'grounded': grounded,
-            'reason': 'grounded' if grounded else 'abstained',
+            'reason': 'grounded' if grounded else ('citation_invalid' if not citation_valid and lia_result.get('evidence') else 'abstained'),
             'unsupported_sentences': [],
         },
         'understanding': {'intent': intent_name or intent.get('intent', 'unknown')},
@@ -1354,13 +1360,23 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 _lia_result = _lia.chat(request.user_input, session_id=request.session_id,
                                         request_id=request_id)
                 _lia_answer = (str(_lia_result.get('answer') or '')).strip()
-                if _lia_answer and not _lia_result.get('abstained'):
+                if _lia_answer:
                     _public = _project_lia_chat_response(
                         _lia_result, request, configuration,
                         intent_name=(_lia_result.get('intent') or {}).get('intent', 'unknown'))
                     knowledge.validate_response(_public)
+                    # Build source_versions from LiaEngine citations for
+                    # idempotency/history binding (SOP version + hash).
+                    source_versions = {}
+                    for c in (_lia_result.get('citations') or []):
+                        if c.get('sop_id'):
+                            source_versions[c.get('sop_id')] = {
+                                'version': c.get('version'),
+                                'source_sha256': c.get('source_sha256'),
+                            }
                     if not _record_chat_result(request.session_id, request.user_input,
-                                               request_id=request_id, answer=_public, source_versions={}):
+                                               request_id=request_id, answer=_public,
+                                               source_versions=source_versions):
                         raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
                     return _public
             except Exception as _lia_exc:

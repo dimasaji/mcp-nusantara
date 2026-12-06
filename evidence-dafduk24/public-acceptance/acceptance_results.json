@@ -1,0 +1,129 @@
+[
+  {
+    "scenario_id": "SA-01",
+    "group": "biaya",
+    "question": "Biaya KTP-el baru WNI dengan keterbatasan?",
+    "response": "gratis",
+    "grounding": {
+      "enabled": true,
+      "grounded": true,
+      "reason": "grounded",
+      "unsupported_sentences": []
+    },
+    "citations": [
+      {
+        "sop_id": null,
+        "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+        "source": "DAFDUK_24_new24.md",
+        "pages": [
+          1
+        ],
+        "block_ids": [
+          "biaya_1"
+        ],
+        "version": "Oktober 2024",
+        "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c"
+      }
+    ],
+    "request_id": "2def3f32960043779cd7973301737662",
+    "route": "lia_engine",
+    "abstained": false,
+    "status": "PASS"
+  },
+  {
+    "scenario_id": "SA-02",
+    "group": "durasi",
+    "question": "Waktu penyelesaian KTP-el baru WNI dengan keterbatasan?",
+    "response": "1 Hari Kerja (jika data KTP-el siap cetak)",
+    "grounding": {
+      "enabled": true,
+      "grounded": true,
+      "reason": "grounded",
+      "unsupported_sentences": []
+    },
+    "citations": [
+      {
+        "sop_id": null,
+        "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+        "source": "DAFDUK_24_new24.md",
+        "pages": [
+          2
+        ],
+        "block_ids": [
+          "tabel_prosedur_12"
+        ],
+        "version": "Oktober 2024",
+        "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c"
+      }
+    ],
+    "request_id": "7e3048f9ce984ea585e7701791d9c49d",
+    "route": "lia_engine",
+    "abstained": false,
+    "status": "PASS"
+  },
+  {
+    "scenario_id": "SA-03",
+    "group": "out_of_scope",
+    "question": "Apa layanan Kartu Identitas Anak?",
+    "response": "Layanan apa yang Anda maksud? Pilot saat ini hanya mencakup SOP \"Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan\" (DAFDUK_24). Sebutkan nama layanan atau SOP tersebut, atau tanyakan pada SOP DAFDUK_24.",
+    "grounding": {
+      "enabled": true,
+      "grounded": false,
+      "reason": "abstained",
+      "unsupported_sentences": []
+    },
+    "citations": [],
+    "request_id": "f8dc86f3b2e949cc9723804969ffecda",
+    "route": "lia_engine",
+    "abstained": true,
+    "status": "PASS"
+  },
+  {
+    "scenario_id": "SA-04",
+    "group": "multi-turn",
+    "question": "Tata cara pengajuan KTP-el baru WNI dengan keterbatasan dari awal hingga akhir? (follow-up)",
+    "response": "1 Hari Kerja (jika data KTP-el siap cetak)",
+    "grounding": {
+      "enabled": true,
+      "grounded": true,
+      "reason": "grounded",
+      "unsupported_sentences": []
+    },
+    "citations": [
+      {
+        "sop_id": null,
+        "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+        "source": "DAFDUK_24_new24.md",
+        "pages": [
+          2
+        ],
+        "block_ids": [
+          "tabel_prosedur_12"
+        ],
+        "version": "Oktober 2024",
+        "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c"
+      }
+    ],
+    "request_id": "8778efc5c5384de1952593ca0eaa407d",
+    "route": "lia_engine",
+    "abstained": false,
+    "status": "PASS"
+  },
+  {
+    "scenario_id": "SA-05",
+    "group": "invalid_sop",
+    "question": "Syarat DAFDUK_240?",
+    "response": "Layanan apa yang Anda maksud? Pilot saat ini hanya mencakup SOP \"Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan\" (DAFDUK_24). Sebutkan nama layanan atau SOP tersebut, atau tanyakan pada SOP DAFDUK_24.",
+    "grounding": {
+      "enabled": true,
+      "grounded": false,
+      "reason": "abstained",
+      "unsupported_sentences": []
+    },
+    "citations": [],
+    "request_id": "114c79770d754e1eb9d32c1ada00dce9",
+    "route": "lia_engine",
+    "abstained": true,
+    "status": "PASS"
+  }
+]
