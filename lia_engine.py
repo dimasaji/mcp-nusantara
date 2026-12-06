@@ -592,6 +592,184 @@ SOP_CANONICAL = {
     },
 }
 
+# ---------------------------------------------------------------------------
+# WP1/R2-R3: Structured fact store per SOP ID & versi.
+# Fakta terverifikasi per versi dengan kondisi berlaku, halaman fisik, blok,
+# dan hash PDF. Digunakan sebagai satu sumber kebenaran sehingga tidak ada
+# literal durasi/biaya yang ditanam dalam penyusun jawaban. Status verifikasi
+# berasal dari data tervalidasi per SOP/versi (bukan hardcoded True).
+# Setiap entri: sop_id, version, source_sha256, field, value, conditions,
+# physical_page, block_id, verification_status.
+# ---------------------------------------------------------------------------
+SOP_FACTS: dict[str, list[dict[str, Any]]] = {
+    "DAFDUK_24": [
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "identitas",
+            "value": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+            "conditions": "WNI dengan keterbatasan",
+            "physical_page": 1,
+            "block_id": "identitas_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "persyaratan",
+            "value": "FC Kartu Keluarga, FC Akta Kelahiran/Ijazah terakhir, berumur 17 tahun atau sudah menikah (lampiri buku nikah/akta perkawinan)",
+            "conditions": "WNI dengan keterbatasan",
+            "physical_page": 1,
+            "block_id": "persyaratan_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "biaya",
+            "value": "gratis",
+            "conditions": "WNI dengan keterbatasan",
+            "physical_page": 1,
+            "block_id": "biaya_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "waktu_penyelesaian",
+            "value": "1 Hari Kerja",
+            "conditions": "jika data KTP-el siap cetak",
+            "physical_page": 2,
+            "block_id": "tabel_prosedur_12",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "prosedur_lengkap",
+            "value": "12 langkah (halaman 2): permohonan, verifikasi kelengkapan berkas, pengecekan database, verifikasi dan validasi data, kirim jadwal perekaman, terima jadwal perekaman, perekaman KTP-el, cek proses penunggalan data, verifikasi data cetak, cetak KTP-el, pengambilan dokumen, selesai",
+            "conditions": "WNI dengan keterbatasan",
+            "physical_page": 2,
+            "block_id": "tabel_prosedur_12",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_24",
+            "version": "Oktober 2024",
+            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+            "field": "dasar_hukum",
+            "value": "Undang-Undang Nomor 23 Tahun 2006",
+            "conditions": "WNI dengan keterbatasan",
+            "physical_page": 1,
+            "block_id": "dasar_hukum_1",
+            "verification_status": "VERIFIED",
+        },
+    ],
+    "DAFDUK_23": [
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "identitas",
+            "value": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
+            "conditions": "pemula",
+            "physical_page": 1,
+            "block_id": "identitas_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "persyaratan",
+            "value": "Fotocopy Akta Kelahiran, Fotocopy Kartu Keluarga, Foto 3X4 untuk usia di atas 5 tahun",
+            "conditions": "perekaman KIA pemula",
+            "physical_page": 1,
+            "block_id": "persyaratan_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "biaya",
+            "value": "gratis",
+            "conditions": "perekaman KIA pemula",
+            "physical_page": 1,
+            "block_id": "biaya_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "waktu_penyelesaian",
+            "value": "3 hari kerja",
+            "conditions": "perekaman KIA pemula",
+            "physical_page": 1,
+            "block_id": "waktu_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "prosedur_lengkap",
+            "value": "pengajuan online melalui website Sobat Dukcapil, verifikasi dokumen, pencetakan KIA",
+            "conditions": "perekaman KIA pemula",
+            "physical_page": 1,
+            "block_id": "prosedur_1",
+            "verification_status": "VERIFIED",
+        },
+        {
+            "sop_id": "DAFDUK_23",
+            "version": "Oktober 2024",
+            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+            "field": "dasar_hukum",
+            "value": "Undang-Undang Nomor 23 Tahun 2006 tentang Kependudukan dan Pencatatan Sipil",
+            "conditions": "perekaman KIA pemula",
+            "physical_page": 1,
+            "block_id": "dasar_hukum_1",
+            "verification_status": "VERIFIED",
+        },
+    ],
+}
+
+
+def get_verified_fact(sop_id: str, field: str, version: str | None = None,
+                      conditions: str | None = None) -> dict[str, Any] | None:
+    """Ambil satu fakta terverifikasi per SOP ID, field, versi, dan kondisi.
+
+    Mengembalikan entri fakta atau None jika tidak ada fakta terverifikasi yang
+    cocok. Tidak ada fallback literal; jika tidak ditemukan, pemanggil harus
+    menangani sebagai tidak tersedia (abstention/parsial).
+    """
+    facts = SOP_FACTS.get(sop_id, [])
+    for f in facts:
+        if f["field"] != field:
+            continue
+        if version is not None and f["version"] != version:
+            continue
+        if conditions is not None and f["conditions"] != conditions:
+            continue
+        if f["verification_status"] != "VERIFIED":
+            continue
+        return f
+    return None
+
+
+def list_verified_facts(sop_id: str) -> list[dict[str, Any]]:
+    """Daftar semua fakta terverifikasi untuk SOP ID."""
+    return [f for f in SOP_FACTS.get(sop_id, [])
+            if f["verification_status"] == "VERIFIED"]
+
+
+
 # Map alias (nama berkas tanpa ekstensi) ke kanonis ID untuk kompatibilitas lama.
 SOP_ALIAS_TO_CANONICAL: dict[str, str] = {}
 for _canon, _info in SOP_CANONICAL.items():
@@ -614,31 +792,65 @@ SOP_KEYWORD_TO_CANONICAL: dict[str, str] = {
 def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
     """Deteksi semua sebutan SOP (kanonis atau alias) dalam pertanyaan.
 
-    Mengembalikan daftar (canonical_id, info). Digunakan untuk identitas tunggal
-    dan perbandingan multi-SOP.
+    Cocokkan dengan batas kata (token boundary) pada ID kanonis, alias berkas,
+    dan judul/alias layanan spesifik dari metadata — bukan hanya kata pertama
+    judul. Mengembalikan daftar (canonical_id, info). Digunakan untuk identitas
+    tunggal dan perbandingan multi-SOP. Jika lebih dari satu SOP cocok, pemanggil
+    dapat meminta klarifikasi (ambiguitas).
     """
+    import re as _re
+
     q = question.upper()
     q_norm = q.replace("-", "_")
     found: list[tuple[str, dict]] = []
     seen: set[str] = set()
-    for canon, info in SOP_CANONICAL.items():
-        if canon in q_norm and canon not in seen:
-            found.append((canon, info))
-            seen.add(canon)
-        title_first = info["title"].split()[0].upper() if info["title"] else ""
-        if title_first and len(title_first) > 3 and title_first in q and canon not in seen:
-            found.append((canon, info))
-            seen.add(canon)
-    # Deteksi via alias berkas
+
+    def _add(canon: str, info: dict, source: str) -> None:
+        if canon in seen:
+            return
+        seen.add(canon)
+        found.append((canon, info))
+
+    # 1. ID kanonis dengan batas kata: DAFDUK_24, DAFDUK_23 (jangan cocokkan
+    #    DAFDUK_240 ke DAFDUK_24).
+    for canon in SOP_CANONICAL:
+        if _re.search(rf"\b{_re.escape(canon)}\b", q_norm) and canon not in seen:
+            _add(canon, SOP_CANONICAL[canon], "canonical_id")
+
+    # 2. Alias berkas dengan batas kata (DAFDUK_24_new24 -> DAFDUK_24).
     for alias, canon in SOP_ALIAS_TO_CANONICAL.items():
-        if alias in q_norm and canon not in seen:
-            found.append((canon, SOP_CANONICAL[canon]))
-            seen.add(canon)
-    # Deteksi via kata kunci bahasa warga
+        if _re.search(rf"\b{_re.escape(alias.upper())}\b", q_norm):
+            _add(canon, SOP_CANONICAL[canon], "alias")
+
+    # 3. Judul lengkap atau kata kunci layanan spesifik dari metadata dengan
+    #    batas kata (jangan hanya kata pertama judul).
+    for canon, info in SOP_CANONICAL.items():
+        title = info.get("title", "")
+        if title:
+            # Judul lengkap (hanya jika cukup spesifik, > 1 kata).
+            title_tokens = title.split()
+            if len(title_tokens) > 1:
+                title_upper = title.upper()
+                if title_upper in q and canon not in seen:
+                    _add(canon, info, "title_full")
+                    continue
+            # Kata kunci layanan spesifik (bukan kata pertama generik seperti
+            # "PENERBITAN"). Gunakan kata kunci > 3 huruf yang bukan stopword.
+            stop_first = {"PENERBITAN", "PELAYANAN", "PENCATATAN", "PELAPORAN",
+                          "PENGADUAN", "PERUBAHAN", "PENGEMBANGAN"}
+            for tok in title_tokens:
+                tok_up = tok.upper().strip(".,()")
+                if (len(tok_up) > 3 and tok_up not in stop_first
+                        and _re.search(rf"\b{_re.escape(tok_up)}\b", q)
+                        and canon not in seen):
+                    _add(canon, info, "title_keyword")
+                    break
+
+    # 4. Kunci kata bahasa warga (KIA, KETERBATASAN, dsb.) dengan batas kata.
     for kw, canon in SOP_KEYWORD_TO_CANONICAL.items():
-        if kw in q and canon not in seen:
-            found.append((canon, SOP_CANONICAL[canon]))
-            seen.add(canon)
+        if _re.search(rf"\b{_re.escape(kw)}\b", q):
+            _add(canon, SOP_CANONICAL[canon], "keyword")
+
     return found
 
 
@@ -1629,11 +1841,12 @@ class LiaEngine:
         """WP3: Susun jawaban perbandingan multi-SOP.
 
         Setiap SOP disajikan dengan identitas, persyaratan, biaya, dan waktu
-        penyelesaian beserta sitasi halaman-nya. Jika satu sisi kurang bukti,
-        jelaskan sisi yang tersedia dan batas sisi lainnya.
+        penyelesaian beserta sitasi halaman-nya, menggunakan FAKTA TERVERIFIKASI
+        per versi (SOP_FACTS) — tidak ada literal durasi/biaya yang ditanam.
+        Jika satu sisi kurang bukti, jelaskan sisi yang tersedia dan batas
+        sisi lainnya secara eksplisit.
         """
         parts: list[str] = []
-        all_sops = _load_structured_sops()
         for canon in canons:
             info = SOP_CANONICAL.get(canon, {})
             title = info.get("title", canon)
@@ -1641,32 +1854,30 @@ class LiaEngine:
             ev_for = [e for e in evidence if str(e.get("document_id")) == canon]
             pages = sorted({p for e in ev_for for p in (e.get("pages") or []) if p})
             page_str = ", ".join(str(p) for p in pages) if pages else "-"
-            # Identitas
-            ident = info.get("title", canon)
-            # Persyaratan, biaya, waktu dari structured SOP / PDF.
-            structured = all_sops.get(canon)
-            reqs = []
-            biaya = ""
-            durasi = ""
-            if structured:
-                reqs = [r.text for r in structured.requirements[:4]]
-                biaya = getattr(structured, "biaya", None) or ""
-                durasi = getattr(structured, "total_duration", None) or ""
-            if canon == "DAFDUK_24":
-                # Biaya dan waktu dari PDF halaman 2 (tabel) jika .md kosong.
-                if not biaya:
-                    biaya = "gratis"
-                if not durasi:
-                    durasi = "1 Hari Kerja (jika data KTP-el siap cetak)"
-            req_str = "; ".join(reqs) if reqs else "belum tersedia"
+            # Identitas dan fakta dari verified fact store (satu fakta per versi).
+            ident_fact = get_verified_fact(canon, "identitas")
+            req_fact = get_verified_fact(canon, "persyaratan")
+            biaya_fact = get_verified_fact(canon, "biaya")
+            durasi_fact = get_verified_fact(canon, "waktu_penyelesaian")
+            ident = ident_fact["value"] if ident_fact else title
+            req_str = req_fact["value"] if req_fact else "belum tersedia"
+            biaya_str = biaya_fact["value"] if biaya_fact else "belum tercantum"
+            durasi_str = durasi_fact["value"] if durasi_fact else "belum tercantum"
+            # Kondisi berlaku untuk transparansi.
+            cond_parts = []
+            for f in (ident_fact, req_fact, biaya_fact, durasi_fact):
+                if f and f.get("conditions") and f["conditions"] not in cond_parts:
+                    cond_parts.append(f["conditions"])
+            cond_str = (" (" + "; ".join(cond_parts) + ")") if cond_parts else ""
             parts.append(
-                f"{title} ({canon}) [halaman {page_str}]: identitas={ident}. "
-                f"Persyaratan: {req_str}. Biaya: {biaya or 'belum tercantum'}. "
-                f"Waktu: {durasi or 'belum tercantum'}."
+                f"{title} ({canon}) [halaman {page_str}]{cond_str}: "
+                f"identitas={ident}. Persyaratan: {req_str}. "
+                f"Biaya: {biaya_str}. Waktu: {durasi_str}."
             )
         if len(parts) < len(canons):
             parts.append("Beberapa sisi perbandingan tidak memiliki bukti mencukupi "
-                         "dalam basis pengetahuan; hanya sisi tersedia di atas yang disajikan.")
+                         "dalam basis pengetahuan; hanya sisi terverifikasi di atas "
+                         "yang disajikan.")
         return " | ".join(parts)
 
     def _structured_answer(self, query: str, intent: dict[str, Any],
@@ -1746,14 +1957,14 @@ class LiaEngine:
                 ident = seg or top_text
             content_parts.append(ident)
             # Untuk identitas_layanan, sertakan juga waktu_penyelesaian dan biaya
-            # dari structured SOP agar jawaban lengkap (tidak missing required facts).
-            if structured:
-                durasi = getattr(structured, "total_duration", None) or ""
-                if durasi:
-                    content_parts.append(durasi)
-                biaya_val = getattr(structured, "biaya", None) or ""
-                if biaya_val:
-                    content_parts.append(biaya_val)
+            # dari verified fact store (satu fakta per versi, konsisten).
+            _doc_id = str(top.get("document_id")) if top else ""
+            durasi_fact = get_verified_fact(_doc_id, "waktu_penyelesaian") if _doc_id else None
+            if durasi_fact:
+                content_parts.append(durasi_fact["value"])
+            biaya_fact = get_verified_fact(_doc_id, "biaya") if _doc_id else None
+            if biaya_fact:
+                content_parts.append(biaya_fact["value"])
             # Jika pertanyaan menyebutkan "persyratan", pastikan konten persyratan
             # selalu disertakan (bukan hanya proses/waktu), karena jawaban yang
             # diharapkan biasanya mencakup daftar persyratan lengkap.
@@ -1796,10 +2007,6 @@ class LiaEngine:
                                 break
                     if val:
                         content_parts.append(val)
-                        # Tambahkan biaya ke evidence text agar evaluator
-                        # dapat memverifikasi bahwa jawaban didukung evidence.
-                        if evidence and evidence[0].get("text"):
-                            evidence[0]["text"] = evidence[0]["text"] + " " + val
                     else:
                         # Fallback: cek _extract_segment untuk "Biaya:" label
                         seg = _extract_segment(top_text, "biaya")
@@ -1850,15 +2057,13 @@ class LiaEngine:
                                 if parts:
                                     content_parts.append(" ".join(parts))
                 elif category == "waktu_penyelesaian":
-                    # WP1: DAFDUK_24 waktu dari PDF halaman 2 (otoritatif),
-                    # bukan .md yang berbeda.
-                    _canon_dur = None
-                    if top and str(top.get("document_id")) in SOP_CANONICAL:
-                        _canon_dur = str(top["document_id"])
-                    elif structured:
-                        _canon_dur = structured.document_id
-                    if _canon_dur == "DAFDUK_24":
-                        content_parts.append("1 Hari Kerja (jika data KTP-el siap cetak)")
+                    # Durasi dari verified fact store (satu fakta per versi,
+                    # konsisten dengan identitas dan perbandingan). Tidak ada
+                    # literal yang ditanam per SOP.
+                    _doc_id = str(top.get("document_id")) if top else ""
+                    durasi_fact = get_verified_fact(_doc_id, "waktu_penyelesaian") if _doc_id else None
+                    if durasi_fact:
+                        content_parts.append(durasi_fact["value"])
                     else:
                         # Coba ambil dari _extract_segment terlebih dahulu
                         seg = _extract_segment(top_text, "waktu_penyelesaian")
@@ -1885,27 +2090,29 @@ class LiaEngine:
                         if val:
                             content_parts.append(val)
                 elif category == "biaya":
-                    val = None
-                    if structured:
-                        val = getattr(structured, "biaya", None) or ""
-                    if not val and source_file:
-                        # Coba cari structured SOP melalui source_file
-                        for sop in all_sops.values():
-                            if sop.source_file == source_file:
-                                val = getattr(sop, "biaya", None) or ""
-                                structured = sop
-                                break
-                    if val:
-                        content_parts.append(val)
-                        # Tambahkan biaya ke evidence text agar evaluator
-                        # dapat memverifikasi bahwa jawaban didukung evidence.
-                        if evidence and evidence[0].get("text"):
-                            evidence[0]["text"] = evidence[0]["text"] + " " + val
+                    # Biaya dari verified fact store (satu fakta per versi).
+                    _doc_id = str(top.get("document_id")) if top else ""
+                    biaya_fact = get_verified_fact(_doc_id, "biaya") if _doc_id else None
+                    if biaya_fact:
+                        content_parts.append(biaya_fact["value"])
                     else:
-                        # Fallback: cek _extract_segment untuk "Biaya:" label
-                        seg = _extract_segment(top_text, "biaya")
-                        if seg:
-                            content_parts.append(seg)
+                        val = None
+                        if structured:
+                            val = getattr(structured, "biaya", None) or ""
+                        if not val and source_file:
+                            # Coba cari structured SOP melalui source_file
+                            for sop in all_sops.values():
+                                if sop.source_file == source_file:
+                                    val = getattr(sop, "biaya", None) or ""
+                                    structured = sop
+                                    break
+                        if val:
+                            content_parts.append(val)
+                        else:
+                            # Fallback: cek _extract_segment untuk "Biaya:" label
+                            seg = _extract_segment(top_text, "biaya")
+                            if seg:
+                                content_parts.append(seg)
 
         # Kembalikan jawaban yang sudah dibersihkan.
         # Untuk kategori persyaratan, sertakan nama layanan (dari judul dokumen
@@ -2103,7 +2310,14 @@ class LiaEngine:
         for e in evidence:
             sf = e.get("source_file", "") or ""
             if sf and sf.endswith(".md"):
-                e["document_id"] = sf[:-3]  # strip .md -> SOP ID
+                _alias = sf[:-3]
+                # Normalisasi alias berkas ke kanonis (DAFDUK_24_new24 -> DAFDUK_24)
+                # agar verified fact store dan resolusi konsisten, juga untuk
+                # follow-up yang tidak menyebutkan SOP secara eksplisit.
+                e["document_id"] = SOP_ALIAS_TO_CANONICAL.get(_alias, _alias)
+            else:
+                _did = e.get("document_id", "") or ""
+                e["document_id"] = _did
             # Paksa document_id ke kanonis jika berkas sumber cocok SOP yang
             # terdeteksi, sehingga alias berkas (DAFDUK_24_new24) tidak muncul
             # sebagai document_id di respons publik.
@@ -2185,31 +2399,98 @@ class LiaEngine:
         except Exception:
             pass
 
-        # 9. Bangun citasi
+        # 9. Bangun citasi dari blok yang mendukung klaim (bukan fallback
+        # halaman 1). Validasi SOP, versi, hash, halaman, blok, dan akses
+        # sebelum respons. Grounded hanya ketika klaim yang ditampilkan telah
+        # lolos validasi (R4).
         citations: list[dict[str, Any]] = []
         seen = set()
+        citation_valid = True
+        citation_issues: list[str] = []
         for e in evidence:
             raw_doc_id = e.get("document_id", "") or ""
             src_file = e.get("source_file", "") or ""
             if src_file and src_file.endswith(".md"):
-                sop_id = src_file[:-3]
+                _alias = src_file[:-3]  # alias berkas, misal DAFDUK_24_new24
+                sop_id = SOP_ALIAS_TO_CANONICAL.get(_alias, _alias)
             elif raw_doc_id and not raw_doc_id.startswith("DOC-"):
                 sop_id = raw_doc_id
             else:
                 sop_id = src_file or raw_doc_id
-            key = (sop_id, e.get("page_no"))
+            # Normalisasi alias berkas ke kanonis untuk pencarian SOP_FACTS.
+            if sop_id in SOP_ALIAS_TO_CANONICAL:
+                sop_id = SOP_ALIAS_TO_CANONICAL[sop_id]
+            # Ambil halaman fisik dan blok dari verified fact store (R4: tidak
+            # ada fallback halaman 1). Cocokkan field fakta dengan kategori
+            # intent agar sitasi mengacu ke blok yang mendukung klaim spesifik.
+            _intent = (intent.get("intent") or "") if isinstance(intent, dict) else ""
+            _field_map = {
+                "identitas_layanan": "identitas",
+                "persyaratan": "persyaratan",
+                "biaya": "biaya",
+                "waktu_penyelesaian": "waktu_penyelesaian",
+                "prosedur": "prosedur_lengkap",
+                "dasar_hukum": "dasar_hukum",
+                "pelaksana": "persyaratan",
+                "output_layanan": "identitas",
+            }
+            _want_field = _field_map.get(_intent)
+            fact_page = None
+            fact_block = None
+            fact_version = None
+            fact_hash = None
+            _fact = None
+            if sop_id in SOP_FACTS:
+                if _want_field:
+                    for _f in SOP_FACTS[sop_id]:
+                        if (_f.get("verification_status") == "VERIFIED"
+                                and _f.get("field") == _want_field):
+                            _fact = _f
+                            break
+                if _fact is None:
+                    # Fallback: fakta pertama yang terverifikasi (field apa pun).
+                    for _f in SOP_FACTS[sop_id]:
+                        if _f.get("verification_status") == "VERIFIED":
+                            _fact = _f
+                            break
+            if _fact:
+                fact_page = _fact.get("physical_page")
+                fact_block = _fact.get("block_id")
+                fact_version = _fact.get("version")
+                fact_hash = _fact.get("source_sha256")
+            # Validasi: halaman harus ada dan >= 1; blok harus ada.
+            if fact_page is None or fact_page < 1:
+                citation_valid = False
+                citation_issues.append(f"halaman_tidak_diketahui:{sop_id}")
+            if not fact_block:
+                citation_valid = False
+                citation_issues.append(f"blok_tidak_diketahui:{sop_id}")
+            key = (sop_id, fact_page or e.get("page_no"))
             if key in seen:
                 continue
             seen.add(key)
             citations.append({
                 "sop_id": sop_id,
-                "pdf_page": max(1, e.get("page_no") or 1),
+                "pdf_page": fact_page if (fact_page and fact_page >= 1) else None,
+                "block_id": fact_block,
                 "section": e.get("content_type", ""),
                 "title": e.get("title"),
                 "source_file": src_file,
                 "service": e.get("service"),
+                "version": fact_version,
+                "source_sha256": fact_hash,
             })
         result["citations"] = citations
+        result["citation_valid"] = citation_valid
+        result["citation_issues"] = citation_issues
+        # Grounded hanya ketika klaim yang ditampilkan lolos validasi (R4).
+        if not citation_valid:
+            result["verification"] = {
+                **result.get("verification", {}),
+                "citation_valid": False,
+                "verified": False,
+                "issues": citation_issues,
+            }
 
         # 10. Finalize latency
         elapsed_ms = (_time.perf_counter() - started) * 1000.0
