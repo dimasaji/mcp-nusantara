@@ -1365,16 +1365,28 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                     _public = _project_lia_chat_response(
                         _lia_result, request, configuration,
                         intent_name=(_lia_result.get('intent') or {}).get('intent', 'unknown'))
-                    knowledge.validate_response(_public)
-                    # Build source_versions from LiaEngine citations for
-                    # idempotency/history binding (SOP version + hash).
-                    source_versions = {}
-                    for c in (_lia_result.get('citations') or []):
-                        if c.get('sop_id'):
-                            source_versions[c.get('sop_id')] = {
-                                'version': c.get('version'),
-                                'source_sha256': c.get('source_sha256'),
-                            }
+                    try:
+                        knowledge.validate_response(_public)
+                    except HTTPException as exc:
+                        if exc.status_code != 409 or exc.detail != 'CHAT_SOURCE_ACCESS_CHANGED':
+                            raise
+                        # The current public policy does not approve these sources.
+                        # Return a scoped abstention without entering provider fallback.
+                        _public = _project_lia_chat_response(
+                            {
+                                'answer': 'Informasi SOP ini belum tersedia untuk akses publik.',
+                                'abstained': True,
+                                'route': 'lia_engine',
+                                'request_id': request_id,
+                            },
+                            request, configuration, intent_name='di luar knowledge',
+                        )
+                    source_versions = {
+                        c['sop_id']: {'version': c.get('version'),
+                                      'source_sha256': c.get('source_sha256')}
+                        for c in (_lia_result.get('citations') or [])
+                        if c.get('sop_id') and not _public['abstained']
+                    }
                     if not _record_chat_result(request.session_id, request.user_input,
                                                request_id=request_id, answer=_public,
                                                source_versions=source_versions):
