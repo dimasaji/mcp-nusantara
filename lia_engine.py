@@ -1312,7 +1312,7 @@ class IntentEngine:
             best_intent = "waktu_penyelesaian"
             best_score = 1.0
             best_matched = ["berapa lama"]
-        elif asks_procedure or "bagaimana" in q_low:
+        elif any(k in q_low for k in ["bagaimana", "tata cara", "caranya", "langkah-langkah"]):
             if best_intent not in ("persyaratan",):
                 best_intent = "prosedur"
                 best_score = max(best_score, 0.9)
@@ -1326,6 +1326,11 @@ class IntentEngine:
             best_intent = "biaya"
             best_score = max(best_score, 0.9)
             best_matched = ["biaya"]
+
+        elif asks_procedure and best_intent != "persyaratan":
+            best_intent = "prosedur"
+            best_score = max(best_score, 0.9)
+            best_matched = ["prosedur"]
 
         # Follow-up detection: short query with pronouns referencing previous turn.
         # Saat terdeteksi follow-up dan sesi memiliki konteks SOP aktif, warnai
@@ -1370,14 +1375,6 @@ class IntentEngine:
                 best_intent = "waktu_penyelesaian"
                 best_score = 0.95
                 best_matched = ["berapa lama"]
-            elif asks_requirements:
-                best_intent = "persyaratan"
-                best_score = 0.95
-                best_matched = ["syarat"]
-            elif asks_procedure or "bagaimana" in q_low:
-                best_intent = "prosedur"
-                best_score = 0.95
-                best_matched = ["bagaimana"]
             elif any(k in q_low for k in ["siapa pelaksana", "siapa yang", "siapa petugas", "siapakah pelaksana"]):
                 best_intent = "pelaksana"
                 best_score = 0.95
@@ -1386,6 +1383,14 @@ class IntentEngine:
                 best_intent = "biaya"
                 best_score = 0.95
                 best_matched = ["biaya"]
+            elif asks_requirements:
+                best_intent = "persyaratan"
+                best_score = 0.95
+                best_matched = ["syarat"]
+            elif asks_procedure or "bagaimana" in q_low:
+                best_intent = "prosedur"
+                best_score = 0.95
+                best_matched = ["bagaimana"]
             elif last_intent and last_intent != "di luar knowledge":
                 best_intent = last_intent
                 best_score = 0.8
