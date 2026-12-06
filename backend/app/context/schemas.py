@@ -55,6 +55,9 @@ class ContextState(BaseModel):
     missing_information: List[str] = Field(default_factory=list, description="Info yang masih kurang")
     metadata: ContextMetadata = Field(default_factory=ContextMetadata, description="Metadata session")
     context_window_size: int = Field(default=10, description="Jumlah history terbaru yang dipertahankan")
+    active_sop: Optional[str] = Field(
+        None, description="ID SOP yang aktif pada sesi ini (berubah saat topik diganti)"
+    )
     created_at: datetime = Field(default_factory=datetime.utcnow, description="Waktu pembuatan")
 
     @computed_field

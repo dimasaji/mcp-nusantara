@@ -1,5 +1,11 @@
 """WP-02 — Structured SOP Intelligence.
 
+===== ARSIP (T15) ====
+File ini adalah representasi LAMA yang telah DIGANTIKAN oleh
+`backend/app/sop_engine/sop_record.py` (SopRecord) per Kontrak
+NUS-V1-FSAI-CONTRACT-001, T2. Tidak lagi diproduksi; dipertahankan untuk
+riwayat, boleh dihapus setelah rilis G5.
+
 Representasi pengetahuan terstruktur yang diekstraksi dari dokumen aktual
 DAFDUK-01 (Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil,
 Kota Tangerang, NO SOP DAFDUK-01, Oktober 2021).

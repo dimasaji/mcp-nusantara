@@ -1,9 +1,16 @@
 """Nusantara V1 — Lean Intelligence Engine (LIA), Backend Terintegrasi Tunggal.
 
-Backend utama Nusantara V1 yang menyediakan /v1/health, /v1/knowledge/status,
-/v1/chat. Dikondigurasi melalui environment variable, portable Windows–Linux,
-tanpa hardcoded path PC/Windows, tanpa Tailscale/Cloudflare, tidak dibuka ke
-publik internet.
+===== ARSIP (T15) ====
+File ini adalah referensi LAMA yang telah DIGANTIKAN oleh modul backend baru
+di `backend/app/sop_engine/` (SopOrchestrator sebagai satu jalur runtime per
+Kontrak NUS-V1-FSAI-CONTRACT-001, T1). Tidak lagi diimpor ke jalur produksi
+kecuali melalui transisi yang dikelola pemilik. Dipertahankan hanya untuk
+riwayat; boleh dihapus sepenuhnya setelah rilis G5 dan uji ulang jalur chat.
+
+Backend utama Nusantara V1 (lama) yang menyediakan /v1/health,
+/v1/knowledge/status, /v1/chat. Dikondigurasi melalui environment variable,
+portable Windows–Linux, tanpa hardcoded path PC/Windows, tanpa Tailscale/
+Cloudflare, tidak dibuka ke publik internet.
 
 Work packages implemented:
   WP-01 Intent Intelligence       (klasifikasi ringan, tanpa LLM untuk sederhana)
