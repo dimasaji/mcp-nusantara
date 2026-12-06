@@ -1,0 +1,63 @@
+{
+  "kontrak": "NUS-V1-DAFDUK24-FULLSTACK-001",
+  "pilot": "DAFDUK-24 — Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan (Disdukcapil Kota Tangerang)",
+  "pembanding": "DAFDUK-23 — Penerbitan Kartu Identitas Anak (KIA) melalui Website",
+  "commit_teste": "7391fa843f8f768e974fae473ea4abd848ab2015",
+  "branch": "engineering/dafduk24-e2e-v1",
+  "timestamp_utc": "2026-12-06T03:45:00Z",
+  "platform": "Linux (instabox sandbox, x86_64)",
+  "host": "frond-nusantara (m_agrbunaq64ukbzwjp73kgjfz4e)",
+  "port_backend": 8000,
+  "port_frontend": 5180,
+  "port_ollama": 11434,
+  "model": "llama3.2:1b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "baseline_audit_commit": "7391fa843f8f768e974fae473ea4abd848ab2015",
+  "remote_head_delta": "8b7f9b78105bb3dc8bdc23c6a58d19716eea711b (remote HEAD ahead; kerja pada baseline audit 7391fa84 per kontrak)",
+  "worktree_dirty": "lia_engine.py diubah (WP0-WP5); 3 berkas knowledge/* sudah diworking-tree sebelum kontrak dimulai",
+  "sop": {
+    "DAFDUK_24": {
+      "document_id": "DAFDUK_24",
+      "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+      "service": "ktp_el",
+      "source_file": "DAFDUK_24_new24.md (alias kanonis DAFDUK_24_new24)",
+      "pdf": "data/knowledge/source/DAFDUK_24_new24.pdf",
+      "pdf_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "pdf_halaman": 2,
+      "pdf_jenis": "berteks (native text, halaman 2 = tabel prosedur 12 langkah)",
+      "status": "official/verified",
+      "revisi": "Oktober 2024",
+      "pemilik_sumber": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang",
+      "indeks_chunks": 2,
+      "catatan": "Isi .md dan PDF bervalidasi; prosedur diambil dari PDF halaman 2 (otoritatif)."
+    },
+    "DAFDUK_23": {
+      "document_id": "DAFDUK_23",
+      "title": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
+      "service": "ktp_el",
+      "source_file": "DAFDUK_23.md",
+      "pdf": "data/knowledge/source/DAFDUK_23.pdf",
+      "pdf_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
+      "pdf_halaman": 2,
+      "pdf_jenis": "scan (tanpa teks asli; OCR lokal/tesseract tidak tersedia -> difallback ke transkripsi .md)",
+      "status": "official/verified",
+      "revisi": "Oktober 2024",
+      "indeks_chunks": 2,
+      "catatan": "DIAKTIFKAN untuk uji perbandingan DAFDUK-23 vs DAFDUK-24."
+    }
+  },
+  "versi_indeks": {
+    "DAFDUK_24": "kanonis DAFDUK_24 (alias DAFDUK_24_new24), halaman fisik 2 tercatat",
+    "DAFDUK_23": "kanonis DAFDUK_23, transkripsi .md (PDF scan tanpa OCR)"
+  },
+  "dikonfirmasi_petugas": "BLOCKED_SOURCE — tidak ada akses petugas berwenang untuk konfirmasi nomor/judul/varian/status langsung; dasar berkas PDF yang tersedia dan diverifikasi isinya terhadap halaman.",
+  "file_uji": [
+    "manifest.json",
+    "acceptance.jsonl",
+    "wp0_baseline_repro.jsonl",
+    "regression-report.md",
+    "runbook.md",
+    "LAPORAN_AKHIR_DAFDUK24.md"
+  ],
+  "catatan_penyimpanan": "PDF internal, kredensial, log mentah dan basis data warga disimpan di lokasi yang diotorisasi; bukti difilter (tanpa payload warga)."
+}

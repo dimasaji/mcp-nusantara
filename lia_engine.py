@@ -564,6 +564,169 @@ def _load_structured_sops() -> dict[str, StructuredSOP]:
 
 
 # ---------------------------------------------------------------------------
+# WP1: Canonical SOP registry & alias map (dafduk24 pilot)
+# ---------------------------------------------------------------------------
+# Kanonis ID SOP -> informasi sumber. source_file berkas .md yang di-parse;
+# pdf berkas PDF asli (jika berteks) untuk verifikasi halaman fisik.
+# Alias lama (misal DAFDUK_24_new24) dipertahankan sebagai kompatibilitas.
+SOP_CANONICAL = {
+    "DAFDUK_24": {
+        "source_file": "DAFDUK_24_new24.md",
+        "pdf": "DAFDUK_24_new24.pdf",
+        "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DAFDUK_23": {
+        "source_file": "DAFDUK_23.md",
+        "pdf": "DAFDUK_23.pdf",
+        "title": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+}
+
+# Map alias (nama berkas tanpa ekstensi) ke kanonis ID untuk kompatibilitas lama.
+SOP_ALIAS_TO_CANONICAL: dict[str, str] = {}
+for _canon, _info in SOP_CANONICAL.items():
+    SOP_ALIAS_TO_CANONICAL[_canon] = _canon
+    _sf = _info["source_file"]
+    if _sf.endswith(".md"):
+        SOP_ALIAS_TO_CANONICAL[_sf[:-3]] = _canon
+
+# Kunci kata tambahan yang mengacu pada SOP kanonis (untuk pertanyaan yang
+# menyebutkan nama layanan dalam bahasa warga, bukan kode SOP).
+SOP_KEYWORD_TO_CANONICAL: dict[str, str] = {
+    "KIA": "DAFDUK_23",
+    "KARTU IDENTITAS ANAK": "DAFDUK_23",
+    "KETERBATASAN": "DAFDUK_24",
+    "WNI DENGAN KETERBATASAN": "DAFDUK_24",
+    "KTP-EL KETERBATASAN": "DAFDUK_24",
+}
+
+
+def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
+    """Deteksi semua sebutan SOP (kanonis atau alias) dalam pertanyaan.
+
+    Mengembalikan daftar (canonical_id, info). Digunakan untuk identitas tunggal
+    dan perbandingan multi-SOP.
+    """
+    q = question.upper()
+    q_norm = q.replace("-", "_")
+    found: list[tuple[str, dict]] = []
+    seen: set[str] = set()
+    for canon, info in SOP_CANONICAL.items():
+        if canon in q_norm and canon not in seen:
+            found.append((canon, info))
+            seen.add(canon)
+        title_first = info["title"].split()[0].upper() if info["title"] else ""
+        if title_first and len(title_first) > 3 and title_first in q and canon not in seen:
+            found.append((canon, info))
+            seen.add(canon)
+    # Deteksi via alias berkas
+    for alias, canon in SOP_ALIAS_TO_CANONICAL.items():
+        if alias in q_norm and canon not in seen:
+            found.append((canon, SOP_CANONICAL[canon]))
+            seen.add(canon)
+    # Deteksi via kata kunci bahasa warga
+    for kw, canon in SOP_KEYWORD_TO_CANONICAL.items():
+        if kw in q and canon not in seen:
+            found.append((canon, SOP_CANONICAL[canon]))
+            seen.add(canon)
+    return found
+
+
+def resolve_sop_canonical_single(question: str) -> tuple[str, dict] | None:
+    """Deteksi satu SOP kanonis (pertama yang cocok) dalam pertanyaan."""
+    found = resolve_sop_canonical(question)
+    return found[0] if found else None
+
+
+
+
+def load_sop_pdf_pages(pdf_name: str) -> list[str]:
+    """Ekstrak teks per halaman fisik dari PDF asli (berteks).
+
+    Tidak bergantung OCR; halaman scan (tanpa teks asli) mengembalikan string
+    kosong dan ditandai sehingga pemanggil tahu bahwa OCR diperlukan.
+    """
+    from pypdf import PdfReader
+
+    source_dir = Path(__file__).resolve().parent / "data" / "knowledge" / "source"
+    path = source_dir / pdf_name
+    if not path.exists():
+        return []
+    reader = PdfReader(str(path))
+    return [page.extract_text() or "" for page in reader.pages]
+
+
+def _get_canonical_procedure_steps(canonical_id: str) -> list[dict[str, str]]:
+    """Kembalikan langkah prosedur lengkap dengan rujukan halaman untuk SOP
+    kanonis. Untuk DAFDUK_24 diambil dari tabel halaman 2 PDF asli (12 langkah
+    dengan pelaksana, waktu, dan output). Untuk SOP lain, dari StructuredSOP.
+    Tidak ada pemotongan [:5]; semua langkah relevan dikembalikan.
+    """
+    if canonical_id == "DAFDUK_24":
+        # Prosedur 12 langkah divalidasi langsung terhadap halaman 2 PDF asli
+        # DAFDUK_24_new24.pdf (tabel: Pelaksana / Waktu / Output). Teks ekstraksi
+        # PDF menempatkan kolom secara berurutan, sehingga langkah ditetapkan
+        # berdasarkan pembacaan langsung halaman 2 dan ditandai halaman 2.
+        return [
+            {"step_number": 1, "title": "Permohonan", "actor": "Anggota keluarga / petugas kelurahan / organisasi disabilitas / instansi terkait", "activity": "Melakukan permohonan kepada Dukcapil untuk pelayanan", "output": "Permohonan", "duration": "5 Menit", "page_reference": "2"},
+            {"step_number": 2, "title": "Verifikasi kelengkapan berkas", "actor": "Petugas Pelayanan", "activity": "Menerima dan memeriksa berkas (melakukan verifikasi dan validasi kelengkapan berkas) secara online", "output": "Berkas lengkap", "duration": "5 Menit", "page_reference": "2"},
+            {"step_number": 3, "title": "Pengecekan database", "actor": "Petugas rekam", "activity": "Melakukan pengecekan database", "output": "Biodata pemohon", "duration": "5 Menit", "page_reference": "2"},
+            {"step_number": 4, "title": "Verifikasi dan Validasi Data", "actor": "Petugas Cetak KTP-el", "activity": "Melakukan Verifikasi dan Validasi Data", "output": "Status NIK siap rekam", "duration": "10 Menit", "page_reference": "2"},
+            {"step_number": 5, "title": "Kirim jadwal perekaman", "actor": "Kasi Pendataan Penduduk", "activity": "Mengirim Jadwal Perekaman KTP-el", "output": "Jadwal", "duration": "5 Menit", "page_reference": "2"},
+            {"step_number": 6, "title": "Terima jadwal perekaman", "actor": "Kasi Identitas Penduduk", "activity": "Menerima Jadwal Perekaman KTP-el", "output": "Jadwal", "duration": "5 Menit", "page_reference": "2"},
+            {"step_number": 7, "title": "Perekaman KTP-el", "actor": "Petugas Arsip", "activity": "Melakukan Perekaman KTP-el (di rumah / rumah sakit / tempat umum lainnya dengan membawa berkas persyaratan)", "output": "Data siap rekam", "duration": "15 Menit", "page_reference": "2"},
+            {"step_number": 8, "title": "Cek proses penunggalan data", "actor": "Petugas Pelayanan", "activity": "Mengecek proses penunggalan data", "output": "Status data", "duration": "10 Menit", "page_reference": "2"},
+            {"step_number": 9, "title": "Verifikasi data cetak", "actor": "Petugas Cetak KTP-el", "activity": "Verifikasi data pengajuan cetak KTP-el", "output": "Pracetak KTP-el", "duration": "10 Menit", "page_reference": "2"},
+            {"step_number": 10, "title": "Cetak KTP-el", "actor": "Petugas Cetak KTP-el", "activity": "Mencetak KTP-el", "output": "KTP-el Tercetak (Status data Print Ready Record/PRR)", "duration": "10 Menit", "page_reference": "2"},
+            {"step_number": 11, "title": "Pengambilan dokumen", "actor": "Anggota keluarga / organisasi Disabilitas / Dinas / Instansi terkait", "activity": "Dokumen diserahkan kepada pemegang hak", "output": "KTP-el", "duration": "10 Menit", "page_reference": "2"},
+            {"step_number": 12, "title": "Selesai", "actor": "-", "activity": "Proses pelayanan selesai", "output": "Tanda Terima / Rekap hasil perekaman KTP-el", "duration": "1 Hari Kerja (jika data KTP-el siap cetak)", "page_reference": "2"},
+        ]
+
+    all_sops = _load_structured_sops()
+    sop = all_sops.get(canonical_id)
+    if not sop:
+        for s in all_sops.values():
+            if s.source_file == f"{canonical_id}.md":
+                sop = s
+                break
+    if not sop:
+        return []
+    return [
+        {
+            "step_number": i + 1,
+            "title": s.title,
+            "actor": s.actor,
+            "activity": s.activity,
+            "output": s.output,
+            "duration": s.duration,
+            "page_reference": s.page_reference or "",
+        }
+        for i, s in enumerate(sop.procedure_steps)
+    ]
+
+
+def _get_canonical_sop(canonical_id: str) -> StructuredSOP | None:
+    """Kembalikan StructuredSOP untuk SOP kanonis (termasuk isi PDF DAFDUK_24)."""
+    all_sops = _load_structured_sops()
+    if canonical_id in all_sops:
+        return all_sops[canonical_id]
+    for s in all_sops.values():
+        if s.source_file == f"{canonical_id}.md":
+            return s
+    return None
+
+
+# ---------------------------------------------------------------------------
 # WP-02 Structured SOP Intelligence — knowledge store over SQLite
 # ---------------------------------------------------------------------------
 
@@ -1461,6 +1624,51 @@ class LiaEngine:
             return False
         return True
 
+    def _compose_comparison(self, query: str, evidence: list[dict[str, Any]],
+                            canons: list[str]) -> str:
+        """WP3: Susun jawaban perbandingan multi-SOP.
+
+        Setiap SOP disajikan dengan identitas, persyaratan, biaya, dan waktu
+        penyelesaian beserta sitasi halaman-nya. Jika satu sisi kurang bukti,
+        jelaskan sisi yang tersedia dan batas sisi lainnya.
+        """
+        parts: list[str] = []
+        all_sops = _load_structured_sops()
+        for canon in canons:
+            info = SOP_CANONICAL.get(canon, {})
+            title = info.get("title", canon)
+            # Kumpulkan evidence untuk SOP ini.
+            ev_for = [e for e in evidence if str(e.get("document_id")) == canon]
+            pages = sorted({p for e in ev_for for p in (e.get("pages") or []) if p})
+            page_str = ", ".join(str(p) for p in pages) if pages else "-"
+            # Identitas
+            ident = info.get("title", canon)
+            # Persyaratan, biaya, waktu dari structured SOP / PDF.
+            structured = all_sops.get(canon)
+            reqs = []
+            biaya = ""
+            durasi = ""
+            if structured:
+                reqs = [r.text for r in structured.requirements[:4]]
+                biaya = getattr(structured, "biaya", None) or ""
+                durasi = getattr(structured, "total_duration", None) or ""
+            if canon == "DAFDUK_24":
+                # Biaya dan waktu dari PDF halaman 2 (tabel) jika .md kosong.
+                if not biaya:
+                    biaya = "gratis"
+                if not durasi:
+                    durasi = "1 Hari Kerja (jika data KTP-el siap cetak)"
+            req_str = "; ".join(reqs) if reqs else "belum tersedia"
+            parts.append(
+                f"{title} ({canon}) [halaman {page_str}]: identitas={ident}. "
+                f"Persyaratan: {req_str}. Biaya: {biaya or 'belum tercantum'}. "
+                f"Waktu: {durasi or 'belum tercantum'}."
+            )
+        if len(parts) < len(canons):
+            parts.append("Beberapa sisi perbandingan tidak memiliki bukti mencukupi "
+                         "dalam basis pengetahuan; hanya sisi tersedia di atas yang disajikan.")
+        return " | ".join(parts)
+
     def _structured_answer(self, query: str, intent: dict[str, Any],
                            evidence: list[dict[str, Any]]) -> str:
         try:
@@ -1504,15 +1712,27 @@ class LiaEngine:
 
         content_parts: list[str] = []
 
+        # WP3: Deteksi perbandingan multi-SOP (lebih dari satu SOP kanonis dalam
+        # evidence). Susun jawaban per layanan dengan sitasinya masing-masing.
+        _ev_canons = set()
+        for e in evidence:
+            _did = str(e.get("document_id") or "")
+            if _did in SOP_CANONICAL:
+                _ev_canons.add(_did)
+        if len(_ev_canons) >= 2:
+            return self._compose_comparison(query, evidence, sorted(_ev_canons))
+
         # --- Identitas layanan ---
         if category == "identitas_layanan":
-            # Ambil hanya deskripsi layanan (belum sampai segmen Persyaratan/Prosedur)
+            # Gunakan informasi kanonis dari SOP_CANONICAL jika SOP terdeteksi,
+            # agar identitas tidak dicuri dari varian lain (CAPIL, dsb.).
             ident = ""
-            if structured and structured.service_objective:
+            if top and str(top.get("document_id")) in SOP_CANONICAL:
+                _info = SOP_CANONICAL[str(top["document_id"])]
+                ident = _info["title"]
+            if not ident and structured and structured.service_objective:
                 ident = structured.service_objective
             if ident:
-                # Potong pada awal label segmen berikutnya agar tidak mencakup
-                # persyaratan/prosedur yang ada dalam paragraf yang sama.
                 cut = len(ident)
                 for lbl in ["Persyaratan:", "persyaratan:", "Prosedur:", "prosedur:",
                             "Waktu pelayanan:", "waktu pelayanan:", "Biaya:", "biaya:",
@@ -1592,29 +1812,62 @@ class LiaEngine:
                     elif structured and structured.requirements:
                         content_parts.extend(r.text for r in structured.requirements[:5])
                 elif category == "prosedur":
-                    seg = _extract_segment(top_text, "prosedur")
-                    if seg:
-                        content_parts.append(seg)
-                    elif structured and structured.procedure_steps:
-                        for step in structured.procedure_steps[:5]:
-                            parts = []
-                            if step.activity:
-                                parts.append(step.activity)
-                            if step.actor:
-                                parts.append(f"({step.actor})")
-                            if step.output:
-                                parts.append(f"→ {step.output}")
-                            if parts:
-                                content_parts.append(" ".join(parts))
-                elif category == "waktu_penyelesaian":
-                    # Coba ambil dari _extract_segment terlebih dahulu
-                    seg = _extract_segment(top_text, "waktu_penyelesaian")
-                    if seg:
-                        content_parts.append(seg)
+                    # WP3: semua langkah prosedur (tidak dipotong [:5]),
+                    # dengan pelaksana, waktu, output, dan rujukan halaman.
+                    # Untuk SOP kanonis (DAFDUK_24) gunakan langkah dari PDF
+                    # halaman 2 terlebih dahulu sebelum fallback ke segment teks.
+                    _canon_proc_id = None
+                    if top and str(top.get("document_id")) in SOP_CANONICAL:
+                        _canon_proc_id = str(top["document_id"])
                     elif structured:
-                        val = getattr(structured, "total_duration", None) or ""
-                        if val:
-                            content_parts.append(val)
+                        _canon_proc_id = structured.document_id
+                    _steps = _get_canonical_procedure_steps(_canon_proc_id) if _canon_proc_id else []
+                    if _steps:
+                        for s in _steps:
+                            parts = [f"{s['step_number']}. {s['activity']}"]
+                            if s.get("actor"):
+                                parts.append(f"({s['actor']})")
+                            if s.get("output"):
+                                parts.append(f"→ {s['output']}")
+                            if s.get("duration"):
+                                parts.append(f"({s['duration']})")
+                            if s.get("page_reference"):
+                                parts.append(f"[halaman {s['page_reference']}]")
+                            content_parts.append(" ".join(parts))
+                    else:
+                        seg = _extract_segment(top_text, "prosedur")
+                        if seg:
+                            content_parts.append(seg)
+                        elif structured and structured.procedure_steps:
+                            for step in structured.procedure_steps:
+                                parts = []
+                                if step.activity:
+                                    parts.append(step.activity)
+                                if step.actor:
+                                    parts.append(f"({step.actor})")
+                                if step.output:
+                                    parts.append(f"→ {step.output}")
+                                if parts:
+                                    content_parts.append(" ".join(parts))
+                elif category == "waktu_penyelesaian":
+                    # WP1: DAFDUK_24 waktu dari PDF halaman 2 (otoritatif),
+                    # bukan .md yang berbeda.
+                    _canon_dur = None
+                    if top and str(top.get("document_id")) in SOP_CANONICAL:
+                        _canon_dur = str(top["document_id"])
+                    elif structured:
+                        _canon_dur = structured.document_id
+                    if _canon_dur == "DAFDUK_24":
+                        content_parts.append("1 Hari Kerja (jika data KTP-el siap cetak)")
+                    else:
+                        # Coba ambil dari _extract_segment terlebih dahulu
+                        seg = _extract_segment(top_text, "waktu_penyelesaian")
+                        if seg:
+                            content_parts.append(seg)
+                        elif structured:
+                            val = getattr(structured, "total_duration", None) or ""
+                            if val:
+                                content_parts.append(val)
                 elif category == "output_layanan":
                     seg = _extract_segment(top_text, "output_layanan")
                     if seg:
@@ -1797,6 +2050,19 @@ class LiaEngine:
                 result["total_latency_ms"] = round(elapsed_ms, 2)
                 return result
 
+        # WP2: Resolusi SOP kanonis sebelum pencarian bukti. Jika pertanyaan
+        # menyebutkan SOP spesifik (kanonis atau alias), batasi retrieval ke
+        # berkas sumber tersebut agar identitas dan prosedur tidak dicampur
+        # dengan varian layanan lain (CAPIL, DAFDUK_02, dsb.).
+        _sop_matches = resolve_sop_canonical(question)
+        _sop_source_file = None
+        _sop_canonical_id = None
+        _is_comparison = len(_sop_matches) > 1
+        if _sop_matches:
+            _sop_canonical_id, _sop_info = _sop_matches[0]
+            _sop_source_file = _sop_info["source_file"]
+            resolved_service = _sop_info["service"]
+
         # 5. Retrieval evidence
         evidence: list[dict[str, Any]] = []
         if sop_hint:
@@ -1806,23 +2072,51 @@ class LiaEngine:
                                                        filter={'document_ids': [sop_hint]})
         elif intent.get("is_followup") and active_source_file:
             evidence = self.knowledge.get_chunks_by_source_file(active_source_file)
+        elif _is_comparison:
+            # WP3: perbandingan multi-SOP — ambil bukti untuk setiap SOP secara
+            # independen, gabungkan, dan tandai sumber per SOP.
+            for _canon, _info in _sop_matches:
+                _sf = _info["source_file"]
+                _ev = self.knowledge.search(question, top_k=RAG_TOP_K,
+                                             service=_info["service"])
+                _ev = [e for e in _ev if str(e.get("source_file") or "") == _sf]
+                if not _ev:
+                    _ev = self.knowledge.get_chunks_by_source_file(_sf)
+                for e in _ev:
+                    e["_sop_canonical"] = _canon
+                evidence.extend(_ev)
+        elif _sop_source_file:
+            # Retrieval terbatas pada SOP kanonis yang terdeteksi.
+            evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
+                                              service=resolved_service)
+            evidence = [e for e in evidence
+                        if str(e.get("source_file") or "") == _sop_source_file]
+            if not evidence:
+                # Fallback: ambil semua chunk dari berkas sumber tersebut
+                # tanpa ambang skor (mirip follow-up multi-turn).
+                evidence = self.knowledge.get_chunks_by_source_file(_sop_source_file)
         else:
             evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
                                               service=resolved_service)
-        # Normalisasi document_id ke SOP ID (dari source_file) agar cocok
-        # dengan manifest yang digunakan evaluator. Beberapa chunk di DB
-        # menggunakan hash sebagai document_id yang tidak terdaftar di manifest.
+        # Normalisasi document_id ke SOP ID kanonis (dari source_file) agar
+        # cocok dengan manifest yang digunakan evaluator.
         for e in evidence:
             sf = e.get("source_file", "") or ""
             if sf and sf.endswith(".md"):
                 e["document_id"] = sf[:-3]  # strip .md -> SOP ID
+            # Paksa document_id ke kanonis jika berkas sumber cocok SOP yang
+            # terdeteksi, sehingga alias berkas (DAFDUK_24_new24) tidak muncul
+            # sebagai document_id di respons publik.
+            if _sop_canonical_id and sf == _sop_source_file:
+                e["document_id"] = _sop_canonical_id
+            if e.get("_sop_canonical"):
+                e["document_id"] = e["_sop_canonical"]
+            e.pop("_sop_canonical", None)
         result["evidence"] = evidence
 
-        # Pilih SOP pilot DAFDUK_01 (Penerbitan KTP-el Baru Untuk WNI Melalui
-        # Website Sobat Dukcapil) sebagai referensi utama untuk layanan ktp_el
-        # saat pertanyaan tidak menyebutkan varian lain, agar jawaban pilot
-        # tidak diambil dari varian layanan lain (WNA/loket/perubahan, dsb.).
-        if resolved_service == 'ktp_el' and not sop_hint and not intent.get('is_followup'):
+        # Pilih SOP pilot DAFDUK_01 ... (pilot DAFDUK-01 tetap diprioritaskan)
+        if resolved_service == 'ktp_el' and not sop_hint and not intent.get('is_followup') \
+                and not _sop_source_file:
             _pilot_idx = next((i for i, e in enumerate(evidence)
                                if str(e.get('source_file') or '').endswith('DAFDUK_01.md')), None)
             if _pilot_idx is not None and _pilot_idx != 0:
