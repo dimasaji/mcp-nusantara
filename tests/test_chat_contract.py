@@ -113,6 +113,7 @@ def test_dafduk24_sa04_traces_procedure_before_public_approval(monkeypatch):
         return result
 
     monkeypatch.setattr(routes._lia, "chat", record_lia_result)
+
     def unexpected_provider(*args, **kwargs):
         raise AssertionError("provider fallback must not run for an access refusal")
 
@@ -138,4 +139,6 @@ def test_dafduk24_sa04_traces_procedure_before_public_approval(monkeypatch):
     assert public["abstained"] and public["route"] == "lia_engine", public
     assert not public.get("grounding", {}).get("grounded"), public
     assert not public.get("evidence") and not public.get("citations"), public
-    assert result["answer"] not in (public.get("answer"), public.get("response")), public
+    assert (public.get("answer") or public.get("response")) == (
+        "Informasi SOP ini belum tersedia untuk akses publik."
+    ), public
