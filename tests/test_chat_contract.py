@@ -142,3 +142,107 @@ def test_dafduk24_sa04_traces_procedure_before_public_approval(monkeypatch):
     assert (public.get("answer") or public.get("response")) == (
         "Informasi SOP ini belum tersedia untuk akses publik."
     ), public
+
+
+def test_dafduk24_public_procedure_duration_and_revocation(monkeypatch, tmp_path):
+    import json
+
+    from app.knowledge import public_dafduk24
+
+    approval = {
+        "official_metadata": {"logical_sop_id": "DAFDUK-24", "validity": "confirmed_current"},
+        "status": "Aktif",
+        "version_id": "fixture-active",
+        "source_sha256": "a" * 64,
+        "source_page_count": 2,
+        "title": "Fixture DAFDUK-24",
+    }
+    publication = {
+        "document_id": "fixture-dafduk24",
+        "version_id": approval["version_id"],
+        "pdf_sha256": approval["source_sha256"],
+        "public_revision": "Fixture v1",
+        "procedure": {"text": "1. Ajukan permohonan. 2. Hadiri perekaman. 3. Terima dokumen.",
+                      "page": 2, "block_id": "internal-procedure"},
+        "duration": {"text": "1 hari kerja jika data siap cetak.",
+                     "page": 1, "block_id": "internal-duration"},
+    }
+    path = tmp_path / "publication.json"
+    path.write_text(json.dumps(publication), encoding="utf-8")
+    monkeypatch.setenv("NUS_DAFDUK24_PUBLICATION_FILE", str(path))
+    monkeypatch.setattr(public_dafduk24.SOPReview, "detail", lambda *args: approval)
+    from types import SimpleNamespace
+
+    def extracted(*args, **kwargs):
+        return SimpleNamespace(baca_dokumen=lambda *args: {"blocks": [
+            {"block_id": "internal-procedure", "page_numbers": [2]},
+            {"block_id": "internal-duration",
+             "page_numbers": [1 if approval["version_id"] == "fixture-active" else 2]},
+        ]})
+
+    monkeypatch.setattr(public_dafduk24, "DocumentTools", extracted)
+
+    with TestClient(app) as client:
+        session = _valid_session_id()
+        procedure_request = {
+            "session_id": session,
+            "request_id": session.removeprefix("web-").replace("-", ""),
+            "input": "Tata cara DAFDUK-24 dari awal hingga akhir?",
+        }
+        for payload, field in (
+            (procedure_request, "procedure"),
+            ({"session_id": session, "input": "Berapa lama prosesnya?"}, "duration"),
+        ):
+            response = client.post("/v1/chat", json=payload)
+            assert response.status_code == 200, response.text
+            body = response.json()
+            fact = publication[field]
+            assert body["response"] == fact["text"]
+            assert body["grounding"]["grounded"] and not body["abstained"]
+            assert body["citations"] == [{
+                "document_id": "DAFDUK_24", "title": "Fixture DAFDUK-24",
+                "version": "Fixture v1", "pages": [fact["page"]],
+            }]
+            assert fact["block_id"] not in response.text
+            assert publication["pdf_sha256"] not in response.text
+
+        outside = client.post("/v1/chat", json={
+            "session_id": session, "input": "Tata cara DAFDUK-240?",
+        })
+        assert outside.json()["abstained"] and not outside.json()["citations"]
+        unrelated = client.post("/v1/chat", json={
+            "session_id": session, "input": "Bagaimana prosedurnya untuk KK?",
+        })
+        assert unrelated.json()["abstained"] and not unrelated.json()["citations"]
+        assert client.post("/v1/chat", json=procedure_request).status_code == 200
+
+        history = client.get("/v1/chat/history", headers={"X-Chat-Session": session})
+        assert publication["procedure"]["text"] in history.text
+        assert publication["duration"]["text"] in history.text
+
+        approval["status"] = "Dicabut"
+        assert client.post("/v1/chat", json=procedure_request).status_code == 409
+        history = client.get("/v1/chat/history", headers={"X-Chat-Session": session})
+        assert publication["procedure"]["text"] not in history.text
+        assert publication["duration"]["text"] not in history.text
+
+        approval.update(status="Aktif", version_id="fixture-v2", source_sha256="b" * 64)
+        publication.update(version_id="fixture-v2", pdf_sha256="b" * 64, public_revision="Fixture v2")
+        publication["duration"].update(text="2 hari kerja jika data siap cetak.", page=2)
+        path.write_text(json.dumps(publication), encoding="utf-8")
+        updated = client.post("/v1/chat", json={
+            "session_id": session, "input": "Berapa lama prosesnya?", "stream": True,
+        })
+        events = [json.loads(line) for line in updated.text.splitlines()]
+        final = events[-1]["answer"]
+        assert final["response"] == publication["duration"]["text"]
+        assert final["citations"][0]["version"] == "Fixture v2"
+        assert final["citations"][0]["pages"] == [2]
+        assert client.post("/v1/chat", json=procedure_request).status_code == 409
+
+        publication["duration"]["page"] = 1
+        path.write_text(json.dumps(publication), encoding="utf-8")
+        invalid = client.post("/v1/chat", json={
+            "session_id": session, "input": "Berapa lama prosesnya?",
+        })
+        assert invalid.json()["abstained"] and not invalid.json()["citations"]
