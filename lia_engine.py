@@ -1297,6 +1297,12 @@ class IntentEngine:
         # kasus nama layanan mengandung kata kunci intent lain (misal "Online"
         # dalam nama SOP tidak boleh memaksa intent prosedur).
         q_low = q
+        asks_procedure = bool(re.search(
+            r"\b(?:tata cara|prosedur(?:nya)?|langkah(?:-langkah)?(?:nya)?|caranya)\b"
+            r"|\bdari awal (?:sampai|hingga) akhir\b",
+            q_low,
+        ))
+        asks_requirements = bool(re.search(r"\b(?:syarat|persyaratan)(?:nya)?\b", q_low))
         # "Apa itu layanan X untuk siapa?" → identitas_layanan (prioritas tinggi)
         if ("apa itu" in q_low and "untuk siapa" in q_low) or ("apa itu layanan" in q_low):
             best_intent = "identitas_layanan"
@@ -1306,7 +1312,7 @@ class IntentEngine:
             best_intent = "waktu_penyelesaian"
             best_score = 1.0
             best_matched = ["berapa lama"]
-        elif any(k in q_low for k in ["bagaimana", "tata cara", "caranya", "langkah-langkah"]):
+        elif asks_procedure or "bagaimana" in q_low:
             if best_intent not in ("persyaratan",):
                 best_intent = "prosedur"
                 best_score = max(best_score, 0.9)
@@ -1364,7 +1370,11 @@ class IntentEngine:
                 best_intent = "waktu_penyelesaian"
                 best_score = 0.95
                 best_matched = ["berapa lama"]
-            elif any(k in q_low for k in ["bagaimana", "tata cara", "caranya", "langkah-langkah"]):
+            elif asks_requirements:
+                best_intent = "persyaratan"
+                best_score = 0.95
+                best_matched = ["syarat"]
+            elif asks_procedure or "bagaimana" in q_low:
                 best_intent = "prosedur"
                 best_score = 0.95
                 best_matched = ["bagaimana"]
