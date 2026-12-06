@@ -1,0 +1,20 @@
+{
+  "kontrak": "NUS-V1-DAFDUK01-E2E-001",
+  "uji": "Restart persistence (WP02 / Gate B)",
+  "commit_teste": "9f00ee3f908998e647aa303b82e33e793bc7abe2",
+  "tanggal_utc": "2026-12-06T02:40:11Z",
+  "prosedur": "1. Backend dijalankan via uvicorn app.main:app. 2. Permintaan biaya KTP-el -> 'gratis', grounded. 3. Backend dimatikan dan dihidupkan ulang (restart proses). 4. /v1/health diverifikasi. 5. Permintaan biaya KTP-el diulang setelah restart.",
+  "hasil_sebelum_restart": {
+    "/v1/health": "ok",
+    "biaya_kTP_el": "gratis",
+    "grounded": true
+  },
+  "hasil_setelah_restart": {
+    "/v1/health": "ok",
+    "biaya_kTP_el": "gratis",
+    "grounded": true,
+    "indeks_bertahan": true,
+    "keterangan": "Basis pengetahuan (SQLite) tetap utuh setelah restart; DAFDUK_01 tetap dapat diretrieve dengan citasi halaman 1."
+  },
+  "simpulan": "Pencarian bertahan sesudah restart (PASS)."
+}

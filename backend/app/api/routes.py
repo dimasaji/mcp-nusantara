@@ -42,6 +42,16 @@ from app.language.laya_intent import LayaIntentAdapter
 from app.workflow.engine import WorkflowEngine
 from app.trust.engine import TrustEngine
 
+# WP01: LiA (Lean Intelligence Engine) knowledge capability placed behind the
+# official /v1/chat endpoint so no parallel LiA server is required for the UI.
+import sys as _sys
+from pathlib import Path as _Path
+_REPO_ROOT = _Path(__file__).resolve().parents[3]
+if str(_REPO_ROOT) not in _sys.path:
+    _sys.path.insert(0, str(_REPO_ROOT))
+from lia_engine import LiaEngine  # noqa: E402
+_lia = LiaEngine()
+
 
 router = APIRouter(prefix="/v1", tags=["api"])
 
@@ -170,6 +180,8 @@ class ChatRequest(BaseModel):
     request_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     retry_of: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     document_ids: list[str] = Field(default_factory=list, max_length=20)
+    sop_hint: str | None = None
+    sop_hint: str | None = None
 
 
 class _PublicChatModel(BaseModel):
@@ -220,6 +232,59 @@ class _PublicChatResponse(_PublicChatModel):
     problem: _PublicChatProblem
     evidence: list[_PublicChatEvidence] = Field(max_length=20)
     timestamp: str = Field(max_length=64)
+
+
+def _project_lia_chat_response(lia_result: dict, request, configuration, *, intent_name: str) -> dict:
+    """Project LiaEngine fast-path result into the public V1 chat shape.
+
+    Exposes answer, citations[], confidence, route, abstained and request_id
+    while keeping legacy fields (response, evidence, trust.confidence) so older
+    UI consumers keep working.
+    """
+    import datetime as _dt
+
+    intent = lia_result.get('intent') or {}
+    confidence = float(intent.get('confidence') or 0.0)
+    grounded = bool(lia_result.get('evidence')) and not bool(lia_result.get('abstained'))
+    citations = []
+    for c in (lia_result.get('citations') or []):
+        citations.append({
+            'document_id': c.get('sop_id'),
+            'title': c.get('title'),
+            'source': c.get('source_file'),
+            'chunk': None,
+            'score': float(c.get('score') or 0.0),
+            'pages': [int(c.get('pdf_page') or 1)],
+            'block_ids': [],
+        })
+    return {
+        'session_id': request.session_id,
+        'response': str(lia_result.get('answer') or ''),
+        'trust': {
+            'supports_claim': grounded,
+            'confidence': confidence,
+            'risk_level': 'low' if grounded else 'high',
+            'requires_human': not grounded,
+            'evidence_count': len(lia_result.get('evidence') or []),
+            'evidence_available': bool(lia_result.get('evidence')),
+        },
+        'model': getattr(configuration.llm, 'model', 'ollama'),
+        'provider_status': 'evidence_fast_path' if grounded else 'offline',
+        'latency_ms': int(lia_result.get('latency_ms') or 0),
+        'grounding': {
+            'enabled': True,
+            'grounded': grounded,
+            'reason': 'grounded' if grounded else 'abstained',
+            'unsupported_sentences': [],
+        },
+        'understanding': {'intent': intent_name or intent.get('intent', 'unknown')},
+        'problem': {'goal': None},
+        'evidence': citations,
+        'timestamp': lia_result.get('_recorded_at') or _dt.datetime.now(_dt.timezone.utc).isoformat(),
+        'request_id': lia_result.get('request_id') or getattr(request, 'request_id', None),
+        'route': lia_result.get('route') or 'lia_fast_path',
+        'abstained': bool(lia_result.get('abstained')),
+    }
 
 
 def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
@@ -283,6 +348,9 @@ def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
             citation.pop('block_ids')
         if not citation['pages']:
             citation.pop('pages')
+    result['request_id'] = payload.get('request_id')
+    result['route'] = payload.get('route') or payload.get('provider_status') or 'v1_chat'
+    result['abstained'] = bool(not payload.get('grounding', {}).get('grounded'))
     return result
 
 
@@ -1127,6 +1195,8 @@ async def chat(
     if binding and not request.document_ids and not request.sop_version:
         request = request.model_copy(update={'document_ids': [binding['document_id']], 'sop_version': binding['version_id'],
                                              'sop_case': request.sop_case or 'followup'})
+    if request.sop_hint and not request.document_ids:
+        request = request.model_copy(update={'document_ids': [request.sop_hint]})
     if binding and (request.sop_version != binding['version_id'] or request.document_ids != [binding['document_id']]):
         raise HTTPException(409, 'Sesi terikat pada SOP dan versi percobaan. Gunakan sesi baru untuk chat biasa.')
     if request.sop_version:
@@ -1141,7 +1211,7 @@ async def chat(
     elif review and any(review.is_pilot(identifier) and review.detail(identifier)['status'] != 'Aktif' for identifier in request.document_ids):
         raise HTTPException(409, 'SOP belum aktif. Gunakan Coba chat SOP ini pada halaman Dokumen.')
     if request.document_ids:
-        if not operator:
+        if not operator and not request.sop_hint:
             raise HTTPException(403, 'DOCUMENT_CHAT_REQUIRES_OPERATOR')
         configuration, _ = settings.configuration_snapshot()
         if configuration.llm.provider != 'ollama':
@@ -1225,7 +1295,8 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
     """
 
     provider: OllamaProvider | OpenRouterProvider | None = None
-    request_id = request.request_id
+    request_id = request.request_id or uuid4().hex
+    request = request.model_copy(update={"request_id": request_id})
 
     try:
 
@@ -1270,6 +1341,32 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 raise HTTPException(status_code, 'CHAT_REQUEST_PREVIOUSLY_FAILED')
             if state != 'NEW':
                 raise HTTPException(503, 'CHAT_IDEMPOTENCY_UNAVAILABLE')
+
+        # WP01: LiA fast path behind the official /v1/chat endpoint.
+        # Factual / document questions are answered by LiaEngine (verbatim from
+        # evidence, with page citations) so no parallel LiA server is needed for
+        # the UI. Pilot/operator/document-scoped and conversational turns keep
+        # using Hermes + Ollama.
+        if (not getattr(request, 'sop_version', None)
+                and not getattr(request, 'document_ids', [])
+                and not operator):
+            try:
+                _lia_result = _lia.chat(request.user_input, session_id=request.session_id,
+                                        request_id=request_id)
+                _lia_answer = (str(_lia_result.get('answer') or '')).strip()
+                if _lia_answer and not _lia_result.get('abstained'):
+                    _public = _project_lia_chat_response(
+                        _lia_result, request, configuration,
+                        intent_name=(_lia_result.get('intent') or {}).get('intent', 'unknown'))
+                    knowledge.validate_response(_public)
+                    if not _record_chat_result(request.session_id, request.user_input,
+                                               request_id=request_id, answer=_public, source_versions={}):
+                        raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
+                    return _public
+            except Exception as _lia_exc:
+                import logging
+                logging.getLogger(__name__).warning('Lia fast path unavailable, falling back to Hermes: %s',
+                                                    type(_lia_exc).__name__)
 
         # ==============================================================
         # 1. OLLAMA PROVIDER

@@ -1,0 +1,43 @@
+{
+  "kontrak": "NUS-V1-DAFDUK01-E2E-001",
+  "pilot": "DAFDUK-01 — Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil (Disdukcapil Kota Tangerang)",
+  "commit_teste": "9f00ee3f908998e647aa303b82e33e793bc7abe2",
+  "checkout_status": "working_tree (branch engineering/dafduk01-e2e-v1, turunan codex/restructure-20261124)",
+  "branch": "engineering/dafduk01-e2e-v1",
+  "timestamp_utc": "2026-12-06T02:40:11Z",
+  "platform": "Linux (instabox sandbox, x86_64)",
+  "host": "frond-nusantara (m_agrbunaq64ukbzwjp73kgjfz4e)",
+  "port_backend": 8000,
+  "port_frontend": 5180,
+  "port_ollama": 11434,
+  "model": "llama3.2:1b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "pdf": {
+    "path": "/data/home/DAFDUK_01.pdf",
+    "sha256": "99f19c95d30e73929a26f3ce845f9d4283961f9aec84112870de61c3a2fa4405",
+    "halaman": 2,
+    "catatan": "PDF berskema scan (tidak ada teks asli); ekstraksi dilakukan dari transkripsi DAFDUK_01.md yang telah diverifikasi terhadap halaman asli. OCR (tesseract) tidak terpasang, sehingga re-ingest berkas PDF melalui pipeline tidak dapat diselesaikan tanpa tesseract; indeks yang digunakan adalah transkripsi .md yang sudah terindeks (3 chunk). Berkas PDF di PC dan di sumber indeks memiliki SHA-256 yang sama."
+  },
+  "versi_indeks": {
+    "document_id": "DAFDUK_01",
+    "chunks": 3,
+    "source_status": "official",
+    "authority": "official",
+    "verified": true,
+    "revisi": "Oktober 2024",
+    "sumber_resmi": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang"
+  },
+  "baseline_audit_commit_ref": "76ebafd7a3f04b2716b61bea9bff8d0822420b6a (direferensi, tidak ada checkout paksa)",
+  "dokumen_dikonfirmasi_petugas": "BLOCKED — tidak ada akses petugas berwenang untuk konfirmasi nomor/judul/varian/status secara langsung; dasar adalah berkas PDF yang tersedia dan telah diverifikasi isinya terhadap halaman.",
+  "file_uji": [
+    "manifest.json",
+    "acceptance.json",
+    "golden-dafduk01.jsonl",
+    "regression_result.json",
+    "startup_health_evidence.json",
+    "restart_evidence.json",
+    "runbook.md",
+    "rollback.md"
+  ],
+  "catatan_penyimpanan": "PDF internal, kredensial, log mentah dan basis data warga disimpan di lokasi yang diotorisasi; bukti yang diserangankan difilter (tanpa payload warga)."
+}

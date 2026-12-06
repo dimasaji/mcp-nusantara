@@ -57,10 +57,10 @@ else
   echo "[WARN] Virtual environment ${VENV} tidak ditemukan. Jalankan install.sh terlebih dahulu."
 fi
 
-echo "[INFO] Menyalakan backend di port ${NUSANTARA_PORT}..."
-nohup python3 "${ROOT}/lia_engine.py" >/tmp/nusantara-backend.log 2>&1 &
+echo "[INFO] Menyalakan backend di port ${NUSANTARA_PORT} (uvicorn --app-dir backend app.main:app)..."
+nohup "${VENV}/bin/python" -m uvicorn --app-dir backend app.main:app --host "${NUSANTARA_HOST}" --port "${NUSANTARA_PORT}" >/tmp/nusantara-backend.log 2>&1 &
 BACKEND_PID=$!
-sleep 3
+sleep 5
 
 if curl -s "http://${NUSANTARA_HOST}:${NUSANTARA_PORT}/v1/health" >/dev/null 2>&1; then
   echo "[OK] Backend siap di http://${NUSANTARA_HOST}:${NUSANTARA_PORT}/v1/health"

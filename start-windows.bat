@@ -51,9 +51,9 @@ if exist "venv\Scripts\activate.bat" (
 ) else (
   echo [WARN] Virtual environment tidak ditemukan. Jalankan install.sh terlebih dahulu.
 )
-echo [INFO] Menyalakan backend di port %NUSANTARA_PORT%...
-start /b python lia_engine.py >nul 2>&1
-timeout /t 3 >nul
+echo [INFO] Menyalakan backend di port %NUSANTARA_PORT% (uvicorn --app-dir backend app.main:app)...
+start /b "" python -m uvicorn --app-dir backend app.main:app --host %NUSANTARA_HOST% --port %NUSANTARA_PORT% >nul 2>&1
+timeout /t 5 >nul
 
 :: --- Frontend ---
 if exist "frontend\node_modules" (

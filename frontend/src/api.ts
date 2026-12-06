@@ -126,7 +126,9 @@ const PublicChatSchema=z.object({session_id:z.string(),response:z.string(),model
   trust:z.object({supports_claim:z.boolean(),confidence:z.number(),risk_level:z.string(),requires_human:z.boolean(),evidence_count:z.number(),evidence_available:z.boolean()}).strict(),
   grounding:z.object({enabled:z.boolean(),grounded:z.boolean(),reason:z.string()}).strict(),
   understanding:z.object({intent:z.string()}).strict(),problem:z.object({goal:z.string().nullable()}).strict(),
-  evidence:z.array(z.object({document_id:z.string(),title:z.string(),chunk:z.string().transform(()=>''),score:z.number(),pages:z.array(z.number().int().positive()).optional(),block_ids:z.array(z.string()).optional()}).strict())}).strict();
+  evidence:z.array(z.object({document_id:z.string(),title:z.string(),chunk:z.string().transform(()=>''),score:z.number(),pages:z.array(z.number().int().positive()).optional(),block_ids:z.array(z.string()).optional()}).strict()),
+  request_id:z.string().optional(),route:z.string().optional(),abstained:z.boolean().optional()
+}).strict();
 export type PublicChat=z.infer<typeof PublicChatSchema>;
 export async function fetchChatHistory(session:string,token=''){
   return z.object({session_id:z.string(),turns:z.array(z.object({request_id:z.string().regex(/^[a-f0-9]{32}$/).optional(),retry_of:z.string().regex(/^[a-f0-9]{32}$/).optional(),question:z.string(),answer:PublicChatSchema.nullable(),error:z.string().nullable(),status:z.enum(['SUCCEEDED','FAILED','PROCESSING','UNKNOWN']),timestamp:z.string()}))}).parse(

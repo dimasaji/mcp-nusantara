@@ -1,0 +1,8 @@
+=== health ===
+{"status":"ok","service":"nusantara-core","version":"0.1.0","build_id":"sha256:9afd5e863f33b52588f7676cea7a69d4e7256302be4aa1e94df0016568d8d67a"}
+=== ready ===
+{"status":"ready","components":{"knowledge_database":{"status":"ok","documents":4},"provider":{"status":"ok","http_status":200}}}
+=== metrics ===
+{"status":"ok","metrics":{"version":"0.1.0","uptime_seconds":212.61,"requests_total":31,"latency":{"http_request":{"count":30,"p50_ms":6.08,"p95_ms":22496.49},"v1.stage.run":{"count":6,"p50_ms":14.77,"p95_ms":256.55},"v1.stage.search_knowledge":{"count":6,"p50_ms":159.78,"p95_ms":3344.01},"v1.stage.process":{"count":6,"p50_ms":0.68,"p95_ms":2.41},"provider.ollama.total_ms":{"count":5,"p50_ms":8015.27,"p95_ms":28793.38},"provider.ollama.load_ms":{"count":5,"p50_ms":0.72,"p95_ms":0.93},"provider.ollama.prompt_eval_ms":{"count":5,"p50_ms":3181.68,"p95_ms":11801.34},"provider.ollama.eval_ms":{"count":5,"p50_ms":4126.77,"p95_ms":16975.97},"provider.ollama.generate":{"count":5,"p50_ms":8020.34,"p95_ms":28810.14},"v1.stage.remember_response":{"count":6,"p50_ms":0.54,"p95_ms":1.08},"v1.stage.runtime_snapshot":{"count":6,"p50_ms":0.09,"p95_ms":0.14}}}}
+=== port 8000 in-use check ===
+200

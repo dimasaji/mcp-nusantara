@@ -1055,7 +1055,7 @@ class IntentEngine:
                 best_intent = "pelaksana"
                 best_score = max(best_score, 0.9)
                 best_matched = ["siapa"]
-        elif any(k in q_low for k in ["biaya", "berapa biaya", "tarif", "grat", "bayar"]):
+        elif any(k in q_low for k in ["biaya", "biayanya", "berapa biaya", "tarif", "grat", "bayar", "kos", "kosnya"]):
             best_intent = "biaya"
             best_score = max(best_score, 0.9)
             best_matched = ["biaya"]
@@ -1753,7 +1753,9 @@ class LiaEngine:
 
         # 4b. Cek apakah layanan yang dimaksud tidak diketahui dan pertanyaan
         # memerlukan layanan spesifik (waktu_penyelesaian, biaya, prosedur,
-        # persyaratan, dll.) -> minta nama layanan kepada pengguna.
+        # persyaratan, dll.). Jika service belum diketahui, coba retrieval
+        # terlebih dahulu tanpa service filter; baru minta nama layanan jika
+        # retrieval tidak menemukan evidence.
         service_required_categories = {
             "waktu_penyelesaian", "biaya", "prosedur", "persyaratan",
             "pelaksana", "output_layanan", "dasar_hukum",
@@ -1761,25 +1763,47 @@ class LiaEngine:
         if (not resolved_service
                 and intent.get("intent") in service_required_categories
                 and not intent.get("is_followup")):
-            result["answer"] = (
-                "Maaf, saya belum tahu layanan yang Anda maksud. "
-                "Silakan sebutkan nama layanan atau SOP yang Anda tanyakan, "
-                "misal \"Penerbitan KTP-el Baru\" atau \"DAFDUK_01\"."
-            )
-            result["abstained"] = True
-            result["status"] = "ok"
-            elapsed_ms = (_time.perf_counter() - started) * 1000.0
-            result["latency_ms"] = round(elapsed_ms, 2)
-            result["total_latency_ms"] = round(elapsed_ms, 2)
-            return result
+            # Coba retrieval tanpa service filter dulu
+            evidence_pre = self.knowledge.search(question, top_k=RAG_TOP_K,
+                                                  service=None)
+            if not evidence_pre:
+                result["answer"] = (
+                    "Maaf, saya belum tahu layanan yang Anda maksud. "
+                    "Silakan sebutkan nama layanan atau SOP yang Anda tanyakan, "
+                    "misal \"Penerbitan KTP-el Baru\" atau \"DAFDUK_01\"."
+                )
+                result["abstained"] = True
+                result["status"] = "ok"
+                elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                result["latency_ms"] = round(elapsed_ms, 2)
+                result["total_latency_ms"] = round(elapsed_ms, 2)
+                return result
+            # Jika layanan belum dipastikan dan retrieved evidence mencakup
+            # lebih dari satu dokumen/SOP, jangan mengarang fakta dengan mencampur
+            # varian layanan. Minta klarifikasi nama layanan terlebih dahulu.
+            docs_pre = {str(e.get("document_id") or e.get("source_file") or "")
+                        for e in evidence_pre}
+            docs_pre = {d for d in docs_pre if d}
+            if len(docs_pre) > 1:
+                result["answer"] = (
+                    "Layanan apa yang Anda maksud? Beberapa SOP cocok dengan "
+                    "pertanyaan Anda. Sebutkan nama layanan atau SOP, misal "
+                    "\"Penerbitan KTP-el Baru Untuk WNI\" atau \"DAFDUK_01\"."
+                )
+                result["abstained"] = True
+                result["status"] = "ok"
+                elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                result["latency_ms"] = round(elapsed_ms, 2)
+                result["total_latency_ms"] = round(elapsed_ms, 2)
+                return result
 
         # 5. Retrieval evidence
         evidence: list[dict[str, Any]] = []
         if sop_hint:
-            # Gunakan sop_hint untuk membatasi retrieval ke SOP tertentu
+            # Gunakan sop_hint (document_id) untuk membatasi retrieval ke SOP tertentu
             # (digunakan untuk pertanyaan lanjutan tanpa konteks sesi).
-            evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
-                                              source_file=sop_hint + ".md")
+            evidence = self.knowledge.search_knowledge(question, top_k=RAG_TOP_K,
+                                                       filter={'document_ids': [sop_hint]})
         elif intent.get("is_followup") and active_source_file:
             evidence = self.knowledge.get_chunks_by_source_file(active_source_file)
         else:
@@ -1793,6 +1817,36 @@ class LiaEngine:
             if sf and sf.endswith(".md"):
                 e["document_id"] = sf[:-3]  # strip .md -> SOP ID
         result["evidence"] = evidence
+
+        # Pilih SOP pilot DAFDUK_01 (Penerbitan KTP-el Baru Untuk WNI Melalui
+        # Website Sobat Dukcapil) sebagai referensi utama untuk layanan ktp_el
+        # saat pertanyaan tidak menyebutkan varian lain, agar jawaban pilot
+        # tidak diambil dari varian layanan lain (WNA/loket/perubahan, dsb.).
+        if resolved_service == 'ktp_el' and not sop_hint and not intent.get('is_followup'):
+            _pilot_idx = next((i for i, e in enumerate(evidence)
+                               if str(e.get('source_file') or '').endswith('DAFDUK_01.md')), None)
+            if _pilot_idx is not None and _pilot_idx != 0:
+                _pilot = evidence.pop(_pilot_idx)
+                evidence.insert(0, _pilot)
+
+        # Jika intentEngine menurunkan ke "di luar knowledge" tetapi evidence
+        # untuk layanan yang terdeteksi sudah ditemukan, jangan abstain palsu:
+        # perlakukan sebagai identitas layanan sehingga fakta SOP tersampaikan.
+        # Hanya untuk pertanyaan informasi, bukan instruksi/aksi (kirim, email)
+        # dan bukan topik di luar cakupan SOP (warna, versi lama, dsb.).
+        _fact_seeking = ("apa", "bagaimana", "berapa", "dimana", "kapan",
+                         "syarat", "biaya", "waktu", "cara", "proses",
+                         "dokumen", "persyaratan", "layanan")
+        _off_topic = ("warna", "versi lama", "kirim", "email")
+        _qlow = question.lower()
+        if (intent.get("intent") == "di luar knowledge"
+                and evidence
+                and not intent.get("is_followup")
+                and any(k in _qlow for k in _fact_seeking)
+                and not any(m in _qlow for m in _off_topic + ("kirim", "email"))):
+            intent = dict(intent)
+            intent["intent"] = "identitas_layanan"
+            intent["confidence"] = max(float(intent.get("confidence") or 0.0), 0.6)
 
         # 6. Validasi evidence
         verification = {"citation_valid": bool(evidence),

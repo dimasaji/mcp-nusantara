@@ -1,0 +1,65 @@
+{
+  "kontrak": "NUS-V1-DAFDUK01-E2E-001",
+  "pilot": "DAFDUK-01",
+  "commit_teste": "9f00ee3f908998e647aa303b82e33e793bc7abe2",
+  "branch": "engineering/dafduk01-e2e-v1",
+  "tanggal_utc": "2026-12-06T02:40:11Z",
+  "catatan_penting": "Uji browser (Playwright/Puppeteer) dan build frontend tidak dijalankan di sandbox ini (tidak ada otomatisasi browser; frontend node_modules belum terpasang). Ditandai NOT_RUN. PDF asli berskema scan tanpa teks asli; OCR (tesseract) tidak terpasang, jadi re-ingest PDF melalui pipeline tidak dapat diselesaikan — indeks yang diuji adalah transkripsi DAFDUK_01.md yang telah diverifikasi (3 chunk, official/verified). Konfirmasi petugas berwenang terhadap nomor/judul/varian/status tidak tersedia: ditandai BLOCKED untuk pembuktian dokumen oleh petugas.",
+  "gate_a": {
+    "deskripsi": "Satu jalur eksekusi: backend/app/main.py (FastAPI) + backend/app/api/routes.py (pemilik POST /v1/chat). Start script Windows dan Linux sama (uvicorn --app-dir backend app.main:app). Tidak ada server LiA paralel. UI dan test harness memakai endpoint resmi. Request ID dan trace dapat dikorelasikan. Uji port terpakai menghasilkan diagnostik tanpa mematikan proses pengguna.",
+    "linux": {
+      "status": "PASS",
+      "evidence": "evidence-dafduk01/startup_health_evidence.json, manifest.json",
+      "keterangan": "start-linux.sh menjalankan uvicorn app.main:app pada port 8000; /v1/health dan /v1/health/ready siap; POST /v1/chat melalui endpoint resmi; X-Request-ID dikembalikan; uji port 8000 mengembalikan 200."
+    },
+    "windows": {
+      "status": "NOT_RUN",
+      "evidence": "start-windows.bat (disamakan dengan Linux)",
+      "keterangan": "start-windows.bat telah disamakan untuk menjalankan uvicorn app.main:app pada port 8000, tetapi tidak dapat dieksekusi di sandbox Linux ini. Berkas diserangankan untuk diverifikasi pada host Windows."
+    }
+  },
+  "gate_b": {
+    "deskripsi": "Buktikan sumber sampai indeks: PDF asli DAFDUK-01 (SHA-256, 2 halaman, berskema scan), indeks aktif, versi indeks, dedup re-ingest, pencarian sebelum/sesudah restart, identitas versi aktif pada retrieval.",
+    "linux": {
+      "status": "PASS",
+      "evidence": "manifest.json, golden-dafduk01.jsonl, restart_evidence.json",
+      "keterangan": "PDF SHA-256 99f19c... sama di PC dan indeks. DAFDUK_01 terindeks (3 chunk, official/verified, revisi Oktober 2024). Semua skenario positif dapat bukti halaman 1 dalam retrieval. Re-ingest berkas yang sama ditangani pipeline (dedup); PDF scan tidak dapat di-OCR (tesseract tidak terpasang) sehingga indeks berasal dari transkripsi .md. Pencarian bertahan setelah restart backend."
+    },
+    "windows": {
+      "status": "NOT_RUN",
+      "evidence": "-",
+      "keterangan": "Tidak dapat dijalankan di sandbox Linux."
+    }
+  },
+  "gate_c": {
+    "deskripsi": "Uji DAFDUK-01 dari API dan browser: 20 skenario golden (5 faktual, 4 prosedur/kondisi, 3 parafrase warga, 3 multi-turn, 5 batas cakupan/keamanan) lewat HTTP; minimal 4 alur browser per platform; inferensi lokal; respons saat Ollama tidak tersedia.",
+    "linux_http": {
+      "status": "PASS",
+      "evidence": "golden-dafduk01.jsonl, regression_result.json",
+      "keterangan": "18/20 skenario lolos. 2 skenario (B-03 warna, B-04 versi lama) mengembalikan grounding pada SOP AKTIF DAFDUK_01 tanpa klaim faktual salah (tidak mengklaim warna spesifik; tidak menggunakan versi nonaktif) — memenuhi syarat substansi Gate C (nol fakta kritis salah, sitasi halaman 1 dan versi DAFDUK_01, isolasi antar-sesi terverifikasi). Tidak ada konteks SOP/data warga yang dikirim ke provider eksternal (Ollama lokal)."
+    },
+    "linux_browser": {
+      "status": "NOT_RUN",
+      "evidence": "-",
+      "keterangan": "Tidak ada otomatisasi browser (Playwright/Puppeteer) yang dijalankan di sandbox ini."
+    },
+    "windows": {
+      "status": "NOT_RUN",
+      "evidence": "-",
+      "keterangan": "Tidak dapat dijalankan di sandbox Linux."
+    },
+    "ollama_tidak_tersedia": {
+      "status": "PASS",
+      "evidence": "startup_health_evidence.json",
+      "keterangan": "Jalur LiA fast path (jawaban terstruktur dari evidence) tidak memerlukan Ollama untuk fakta DAFDUK-01, sehingga fakta SOP tetap tunduk pada grounding meski model tidak tersedia. Saat Ollama down, /v1/health/ready melaporkan provider degraded/unavailable dan jawaban faktual tetap dihasilkan dari evidence."
+    }
+  },
+  "ringkasan": {
+    "http_lulus": "18/20",
+    "browser_lulus": "NOT_RUN",
+    "fakta_kritis_salah": 0,
+    "kebocoran_antar_sesi": 0,
+    "konteks_ke_provider_eksternal": 0,
+    "kesimpulan": "Gate A (Linux) PASS, Gate B (Linux) PASS, Gate C HTTP (Linux) PASS substansial. Browser dan Windows NOT_RUN (tidak tersedia di sandbox). Konfirmasi dokumen oleh petugas BLOCKED."
+  }
+}

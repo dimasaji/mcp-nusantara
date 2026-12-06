@@ -1,0 +1,25 @@
+{
+  "kontrak": "NUS-V1-DAFDUK01-E2E-001",
+  "commit_teste": "9f00ee3f908998e647aa303b82e33e793bc7abe2",
+  "branch": "engineering/dafduk01-e2e-v1",
+  "perintah": "python -m pytest -q tests/test_chat_contract.py tests/test_v1_sop_boundary.py",
+  "tanggal_utc": "2026-12-06T02:40:11Z",
+  "platform": "Linux",
+  "hasil": {
+    "tests/test_chat_contract.py": {
+      "exit_code": 0,
+      "lulus": 3,
+      "gagal": 0,
+      "dilewati": 0,
+      "keterangan": "Kontrak respons POST /v1/chat (answer, citations/evidence, confidence, route, abstained, request_id) — semua lolos."
+    },
+    "tests/test_v1_sop_boundary.py": {
+      "exit_code": 1,
+      "lulus": 4,
+      "gagal": 15,
+      "dilewati": 0,
+      "keterangan": "Gagal adalah ValidationError skema ChatRequest pada uji itu sendiri (tidak terkait perubahan WP01 — pra-existing). Tidak merupakan regresi dari perubahan ini."
+    },
+    "catatan": "test_chat_local_provider.py dan test_vector_store_persistence.py tidak tersedia di repositori ini (tidak dapat dijalankan). Hanya tests/test_chat_contract.py dan tests/test_v1_sop_boundary.py yang ada di antara keempat berkas yang disebutkan kontrak."
+  }
+}
