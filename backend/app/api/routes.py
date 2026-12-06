@@ -27,6 +27,7 @@ from app.security.auth import require_admin
 from app.security.v1_knowledge import CHAT_SESSION_PATTERN, V1KnowledgeBoundary, v1_session_id, valid_chat_session
 from app.core.gate_integration import GateIntegration
 from app.developer_core.graph_bridge import GraphifyBridge
+from app.knowledge import public_dafduk24
 from app.knowledge.engine import KnowledgeEngine
 from app.knowledge.grounding import EvidenceGroundingGuard
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
@@ -1154,6 +1155,11 @@ def chat_history(x_chat_session: str = Header(default=''),
     session = v1_session_id(x_chat_session, operator=operator)
     turns = []
     for turn in _gate_integration.memory.chat_history(session):
+        answer = turn.get('answer')
+        if (not operator and isinstance(answer, dict)
+                and answer.get('route') == public_dafduk24.ROUTE
+                and not public_dafduk24.replay_allowed(_knowledge, answer, turn.get('source_versions'))):
+            continue
         safe = dict(turn)
         safe.pop('source_versions', None)
         safe.pop('source_access', None)
@@ -1202,6 +1208,9 @@ async def chat(
     if binding and not request.document_ids and not request.sop_version:
         request = request.model_copy(update={'document_ids': [binding['document_id']], 'sop_version': binding['version_id'],
                                              'sop_case': request.sop_case or 'followup'})
+    if (not operator and public_dafduk24.configured()
+            and (request.sop_hint or request.document_ids or request.sop_version)):
+        raise HTTPException(403, 'PUBLIC_PILOT_DOCUMENT_SELECTION_NOT_ALLOWED')
     if request.sop_hint and not request.document_ids:
         request = request.model_copy(update={'document_ids': [request.sop_hint]})
     if binding and (request.sop_version != binding['version_id'] or request.document_ids != [binding['document_id']]):
@@ -1325,8 +1334,14 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED') from None
             state = reservation.get('state')
             if state == 'SUCCEEDED':
-                knowledge.validate_response(reservation['answer'], reservation.get('source_versions'))
-                return reservation['answer']
+                saved = reservation['answer']
+                bindings = reservation.get('source_versions')
+                if not operator and saved.get('route') == public_dafduk24.ROUTE:
+                    if not public_dafduk24.replay_allowed(_knowledge, saved, bindings):
+                        raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                else:
+                    knowledge.validate_response(saved, bindings)
+                return saved
             if state == 'PROCESSING':
                 raise HTTPException(409, 'CHAT_REQUEST_IN_PROGRESS')
             if state == 'UNKNOWN':
@@ -1348,6 +1363,37 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 raise HTTPException(status_code, 'CHAT_REQUEST_PREVIOUSLY_FAILED')
             if state != 'NEW':
                 raise HTTPException(503, 'CHAT_IDEMPOTENCY_UNAVAILABLE')
+
+        if not operator and public_dafduk24.configured():
+            approved = public_dafduk24.approved_answer(
+                _knowledge, _lia, request.user_input, request.session_id,
+            )
+            if approved:
+                answer, citation, binding, intent = approved
+            else:
+                answer = 'Informasi DAFDUK-24 belum tersedia untuk pertanyaan ini.'
+                intent = {'intent': 'di luar knowledge', 'confidence': 0.0}
+            public = _project_lia_chat_response(
+                {'answer': answer, 'intent': intent, 'evidence': [citation] if approved else [],
+                 'citation_valid': bool(approved), 'abstained': not approved,
+                 'request_id': request_id, 'route': public_dafduk24.ROUTE},
+                request, configuration, intent_name=intent['intent'],
+            )
+            source_versions = {}
+            if approved:
+                public['citations'] = [citation]
+                public['evidence'] = [citation]
+                source_versions = {public_dafduk24.SOP_ID: binding}
+                if not public_dafduk24.replay_allowed(_knowledge, public, source_versions):
+                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+            if not _record_chat_result(request.session_id, request.user_input,
+                                       request_id=request_id, answer=public,
+                                       source_versions=source_versions):
+                raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
+            if approved:
+                _lia.context.set(request.session_id, public_dafduk24.SOP_ID,
+                                  'ktp_el', intent['intent'])
+            return public
 
         # WP01: LiA fast path behind the official /v1/chat endpoint.
         # Factual / document questions are answered by LiaEngine (verbatim from
