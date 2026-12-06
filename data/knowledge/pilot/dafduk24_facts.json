@@ -1,0 +1,102 @@
+{
+  "pilot": {
+    "sop_id": "DAFDUK_24",
+    "sop_alias": ["DAFDUK_24_new24"],
+    "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+    "service": "ktp_el",
+    "source_file": "DAFDUK_24_new24.md",
+    "source_pdf": "DAFDUK_24_new24.pdf",
+    "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+    "source_status": "official",
+    "authority": "official",
+    "verified": true,
+    "domain": "kependudukan",
+    "revisi": "Oktober 2024",
+    "pemilik_sumber": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang",
+    "metode_ekstraksi": "parser lokal (pypdf) pada PDF berteks; verifikasi halaman fisik",
+    "halaman_pdf": 2,
+    "catatan": "Berkas PDF asli berskema scan untuk halaman tertentu; tabel prosedur diverifikasi pada halaman fisik 2. OCR lokal (tesseract) tidak tersedia, tabel diambil dari transkripsi terverifikasi halaman 2."
+  },
+  "fakta_terverifikasi": [
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "identitas",
+      "value": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+      "conditions": "WNI dengan keterbatasan",
+      "physical_page": 1,
+      "block_id": "identitas_1",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "persyaratan",
+      "value": "FC Kartu Keluarga, FC Akta Kelahiran/Ijazah terakhir, berumur 17 tahun atau sudah menikah (lampiri buku nikah/akta perkawinan)",
+      "conditions": "WNI dengan keterbatasan",
+      "physical_page": 1,
+      "block_id": "persyaratan_1",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "biaya",
+      "value": "gratis",
+      "conditions": "WNI dengan keterbatasan",
+      "physical_page": 1,
+      "block_id": "biaya_1",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "waktu_penyelesaian",
+      "value": "1 Hari Kerja",
+      "conditions": "jika data KTP-el siap cetak",
+      "physical_page": 2,
+      "block_id": "tabel_prosedur_12",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "prosedur_lengkap",
+      "value": "1. Permohonan (Anggota keluarga / petugas kelurahan / organisasi disabilitas / instansi terkait) → Permohonan (5 Menit) [halaman 2]. 2. Verifikasi kelengkapan berkas (Petugas Pelayanan) → Berkas lengkap (5 Menit) [halaman 2]. 3. Pengecekan database (Petugas rekam) → Biodata pemohon (5 Menit) [halaman 2]. 4. Verifikasi dan Validasi Data (Petugas Cetak KTP-el) → Status NIK siap rekam (10 Menit) [halaman 2]. 5. Kirim Jadwal Perekaman KTP-el (Kasi Pendataan Penduduk) → Jadwal (5 Menit) [halaman 2]. 6. Terima Jadwal Perekaman KTP-el (Kasi Identitas Penduduk) → Jadwal (5 Menit) [halaman 2]. 7. Perekaman KTP-el (Petugas Arsip) → Data siap rekam (15 Menit) [halaman 2]. 8. Cek proses penunggalan data (Petugas Pelayanan) → Status data (10 Menit) [halaman 2]. 9. Verifikasi data cetak (Petugas Cetak KTP-el) → Pracetak KTP-el (10 Menit) [halaman 2]. 10. Cetak KTP-el (Petugas Cetak KTP-el) → KTP-el Tercetak / Status data Print Ready Record/PRR (10 Menit) [halaman 2]. 11. Pengambilan dokumen (Anggota keluarga / organisasi Disabilitas / Dinas / Instansi terkait) → KTP-el (10 Menit) [halaman 2]. 12. Selesai (-) → Tanda Terima / Rekap hasil perekaman KTP-el (1 Hari Kerja jika data KTP-el siap cetak) [halaman 2]",
+      "conditions": "WNI dengan keterbatasan",
+      "physical_page": 2,
+      "block_id": "tabel_prosedur_12",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "sop_id": "DAFDUK_24",
+      "version": "Oktober 2024",
+      "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "field": "dasar_hukum",
+      "value": "Undang-Undang Nomor 23 Tahun 2006",
+      "conditions": "WNI dengan keterbatasan",
+      "physical_page": 1,
+      "block_id": "dasar_hukum_1",
+      "verification_status": "VERIFIED"
+    }
+  ],
+  "langkah_prosedur": [
+    {"step_number": 1, "title": "Permohonan", "actor": "Anggota keluarga / petugas kelurahan / organisasi disabilitas / instansi terkait", "activity": "Melakukan permohonan kepada Dukcapil untuk pelayanan", "output": "Permohonan", "duration": "5 Menit", "page_reference": "2"},
+    {"step_number": 2, "title": "Verifikasi kelengkapan berkas", "actor": "Petugas Pelayanan", "activity": "Menerima dan memeriksa berkas (melakukan verifikasi dan validasi kelengkapan berkas) secara online", "output": "Berkas lengkap", "duration": "5 Menit", "page_reference": "2"},
+    {"step_number": 3, "title": "Pengecekan database", "actor": "Petugas rekam", "activity": "Melakukan pengecekan database", "output": "Biodata pemohon", "duration": "5 Menit", "page_reference": "2"},
+    {"step_number": 4, "title": "Verifikasi dan Validasi Data", "actor": "Petugas Cetak KTP-el", "activity": "Melakukan Verifikasi dan Validasi Data", "output": "Status NIK siap rekam", "duration": "10 Menit", "page_reference": "2"},
+    {"step_number": 5, "title": "Kirim Jadwal Perekaman KTP-el", "actor": "Kasi Pendataan Penduduk", "activity": "Mengirim Jadwal Perekaman KTP-el", "output": "Jadwal", "duration": "5 Menit", "page_reference": "2"},
+    {"step_number": 6, "title": "Terima Jadwal Perekaman KTP-el", "actor": "Kasi Identitas Penduduk", "activity": "Menerima Jadwal Perekaman KTP-el", "output": "Jadwal", "duration": "5 Menit", "page_reference": "2"},
+    {"step_number": 7, "title": "Perekaman KTP-el", "actor": "Petugas Arsip", "activity": "Melakukan Perekaman KTP-el (di rumah / rumah sakit / tempat umum lainnya dengan membawa berkas persyaratan)", "output": "Data siap rekam", "duration": "15 Menit", "page_reference": "2"},
+    {"step_number": 8, "title": "Cek proses penunggalan data", "actor": "Petugas Pelayanan", "activity": "Mengecek proses penunggalan data", "output": "Status data", "duration": "10 Menit", "page_reference": "2"},
+    {"step_number": 9, "title": "Verifikasi data cetak", "actor": "Petugas Cetak KTP-el", "activity": "Verifikasi data pengajuan cetak KTP-el", "output": "Pracetak KTP-el", "duration": "10 Menit", "page_reference": "2"},
+    {"step_number": 10, "title": "Cetak KTP-el", "actor": "Petugas Cetak KTP-el", "activity": "Mencetak KTP-el", "output": "KTP-el Tercetak (Status data Print Ready Record/PRR)", "duration": "10 Menit", "page_reference": "2"},
+    {"step_number": 11, "title": "Pengambilan dokumen", "actor": "Anggota keluarga / organisasi Disabilitas / Dinas / Instansi terkait", "activity": "Dokumen diserahkan kepada pemegang hak", "output": "KTP-el", "duration": "10 Menit", "page_reference": "2"},
+    {"step_number": 12, "title": "Selesai", "actor": "-", "activity": "Proses pelayanan selesai", "output": "Tanda Terima / Rekap hasil perekaman KTP-el", "duration": "1 Hari Kerja (jika data KTP-el siap cetak)", "page_reference": "2"}
+  ]
+}

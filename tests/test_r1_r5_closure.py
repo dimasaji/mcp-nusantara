@@ -1,8 +1,8 @@
 """Uji regresi R1-R5 untuk penutupan pilot DAFDUK-24 (NUS-V1-DAFDUK24-CLOSURE-002).
 
 Membuktikan perbaikan gejala audit:
-  R1 Resolver token-boundary (KIA->DAFDUK_23 saja, KTP-el baru WNI->DAFDUK_24 saja,
-     DAFDUK_240 tidak cocok, perbandingan eksplisit -> keduanya).
+  R1 Resolver token-boundary (hanya DAFDUK_24 yang cocok; DAFDUK_23/KIA di luar
+     cakupan; DAFDUK_240 tidak cocok).
   R2 Fakta terverifikasi per SOP/versi (tidak ada literal durasi/biaya ditanam).
   R3 Satu fakta per versi, durasi konsisten di semua jalur.
   R4 Citasi dari blok yang mendukung (halaman/blok terverifikasi, tidak fallback 1).
@@ -18,10 +18,10 @@ import lia_engine as le
 # ---------------------------------------------------------------------------
 # R1: Resolver token-boundary
 # ---------------------------------------------------------------------------
-def test_r1_resolver_kia_only_dafduk23():
+def test_r1_resolver_kia_out_of_scope():
+    """KIA/DAFDUK_23 di luar cakupan pilot tunggal DAFDUK_24."""
     found = le.resolve_sop_canonical("KIA melalui Website")
-    ids = {c for c, _ in found}
-    assert ids == {"DAFDUK_23"}, ids
+    assert found == [], found
 
 
 def test_r1_resolver_ktp_el_baru_wni_only_dafduk24():
@@ -33,12 +33,6 @@ def test_r1_resolver_ktp_el_baru_wni_only_dafduk24():
 def test_r1_resolver_dafduk240_no_match():
     found = le.resolve_sop_canonical("DAFDUK_240")
     assert found == [], found
-
-
-def test_r1_resolver_comparison_both():
-    found = le.resolve_sop_canonical("Bandingkan KIA dan DAFDUK-24")
-    ids = {c for c, _ in found}
-    assert ids == {"DAFDUK_23", "DAFDUK_24"}, ids
 
 
 def test_r1_resolver_alias_dafduk24_new24():
@@ -58,11 +52,9 @@ def test_r2_dafduk24_verified_facts():
     assert f["source_sha256"] == "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c"
 
 
-def test_r2_dafduk23_verified_facts():
-    f = le.get_verified_fact("DAFDUK_23", "waktu_penyelesaian")
-    assert f is not None
-    assert f["value"] == "3 hari kerja"
-    assert f["verification_status"] == "VERIFIED"
+def test_r2_dafduk23_not_available():
+    """DAFDUK_23/KIA di luar cakupan pilot tunggal."""
+    assert le.get_verified_fact("DAFDUK_23", "waktu_penyelesaian") is None
 
 
 def test_r2_unknown_sop_returns_none():
@@ -86,16 +78,17 @@ def test_r3_duration_consistent_identitas_vs_durasi():
     dur = e.chat("Waktu penyelesaian KTP-el baru WNI dengan keterbatasan?",
                  session_id="r3-2", request_id="r3-2")
     assert "1 Hari Kerja" in ident.get("answer", "")
-    assert "1 Hari Kerja" in dur.get("answer", "")
+    assert "1 Hari Kerja (jika data KTP-el siap cetak)" in dur.get("answer", "")
 
 
-def test_r3_duration_consistent_comparison():
+def test_r3_duration_consistent_repeat_call():
+    """Panggilan berulang harus menghasilkan durasi yang sama."""
     e = le.LiaEngine()
-    comp = e.chat("Bandingkan KIA dan DAFDUK-24, apa perbedaan waktu?",
-                  session_id="r3-3", request_id="r3-3")
-    answer = comp.get("answer", "")
-    assert "3 hari kerja" in answer.lower()
-    assert "1 Hari Kerja" in answer
+    r1 = e.chat("Waktu penyelesaian KTP-el baru WNI dengan keterbatasan?",
+                session_id="r3-a", request_id="r3-a")
+    r2 = e.chat("Waktu penyelesaian KTP-el baru WNI dengan keterbatasan?",
+                session_id="r3-b", request_id="r3-b")
+    assert r1.get("answer") == r2.get("answer")
 
 
 # ---------------------------------------------------------------------------

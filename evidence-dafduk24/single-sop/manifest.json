@@ -1,0 +1,43 @@
+{
+  "kontrak": "NUS-V1-DAFDUK24-SINGLE-SOP-003",
+  "pilot": "DAFDUK-24 — Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan (Disdukcapil Kota Tangerang)",
+  "regresi": "DAFDUK-01 — Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil",
+  "commit_uji": "ec05d651f981e95daf61ab2f3bb91b2b804517d1",
+  "branch": "engineering/dafduk24-single-sop-v1",
+  "timestamp_utc": "2026-12-06T04:45:00Z",
+  "platform": "Linux (instabox sandbox, x86_64)",
+  "host": "frond-nusantara (m_agrbunaq64ukbzwjp73kgjfz4e)",
+  "port_backend": 8000,
+  "port_frontend": 5180,
+  "port_ollama": 11434,
+  "model": "llama3.2:1b",
+  "ollama_url": "http://127.0.0.1:11434",
+  "baseline_audit_commit": "ec05d651f981e95daf61ab2f3bb91b2b804517d1",
+  "remote_head": "8b7f9b78105bb3dc8bdc23c6a58d19716eea711b",
+  "worktree_dirty": "backend/app/knowledge/{engine,grounding,v1_knowledge}.py (hapus jalur debug Windows C:/... pra-existing)",
+  "sop_aktif_tunggal": {
+    "sop_id": "DAFDUK_24",
+    "sop_alias": ["DAFDUK_24_new24"],
+    "judul": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+    "layanan": "ktp_el",
+    "berkas_md": "DAFDUK_24_new24.md",
+    "berkas_pdf": "DAFDUK_24_new24.pdf",
+    "sha256_pdf": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+    "halaman": 2,
+    "status": "official / verified",
+    "revisi": "Oktober 2024",
+    "pemilik": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang",
+    "konfirmasi_petugas": "BLOCKED_SOURCE (tidak ada akses petugas pemilik SOP untuk konfirmasi langsung)"
+  },
+  "versi_parser": "pypdf 7.2.0 (ekstraksi teks halaman fisik); OCR lokal (tesseract) tidak tersedia",
+  "versi_indeks": "pilot tunggal DAFDUK_24, indeks terpisah dari data bersama",
+  "sumber_fakta": "data/knowledge/pilot/dafduk24_facts.json (fakta terverifikasi dari ingest, bukan literal kode)",
+  "berkas_bukti": [
+    "manifest.json",
+    "acceptance.jsonl",
+    "wp0_replay.jsonl",
+    "regression-report.md",
+    "runbook.md"
+  ],
+  "catatan_penyimpanan": "PDF internal, kredensial, log mentah dan basis data warga disimpan di lokasi yang diotorisasi; bukti difilter (tanpa payload warga)."
+}

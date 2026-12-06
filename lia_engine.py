@@ -564,12 +564,15 @@ def _load_structured_sops() -> dict[str, StructuredSOP]:
 
 
 # ---------------------------------------------------------------------------
-# WP1: Canonical SOP registry & alias map (dafduk24 pilot)
+# WP1: Canonical SOP registry & alias map (dafduk24 pilot — SOP tunggal).
 # ---------------------------------------------------------------------------
-# Kanonis ID SOP -> informasi sumber. source_file berkas .md yang di-parse;
-# pdf berkas PDF asli (jika berteks) untuk verifikasi halaman fisik.
-# Alias lama (misal DAFDUK_24_new24) dipertahankan sebagai kompatibilitas.
-SOP_CANONICAL = {
+# Kanonis ID SOP tunggal yang diaktifkan untuk pilot. Hanya DAFDUK_24 yang
+# tersedia; SOP lain (termasuk DAFDUK_23/KIA) tidak boleh diretrieve pada
+# jalur publik /v1/chat pada pilot ini.
+# source_file berkas .md yang di-parse; pdf berkas PDF asli (jika berteks)
+# untuk verifikasi halaman fisik. Alias lama (misal DAFDUK_24_new24)
+# dipertahankan sebagai kompatibilitas.
+SOP_CANONICAL: dict[str, dict[str, Any]] = {
     "DAFDUK_24": {
         "source_file": "DAFDUK_24_new24.md",
         "pdf": "DAFDUK_24_new24.pdf",
@@ -579,166 +582,51 @@ SOP_CANONICAL = {
         "source_status": "official",
         "authority": "official",
         "verified": True,
-    },
-    "DAFDUK_23": {
-        "source_file": "DAFDUK_23.md",
-        "pdf": "DAFDUK_23.pdf",
-        "title": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
-        "service": "ktp_el",
-        "content_type": "requirements",
-        "source_status": "official",
-        "authority": "official",
-        "verified": True,
-    },
+    }
 }
 
 # ---------------------------------------------------------------------------
-# WP1/R2-R3: Structured fact store per SOP ID & versi.
+# WP1/R2-R3: Structured fact store per SOP ID & versi (dari ingest, bukan literal kode).
 # Fakta terverifikasi per versi dengan kondisi berlaku, halaman fisik, blok,
 # dan hash PDF. Digunakan sebagai satu sumber kebenaran sehingga tidak ada
 # literal durasi/biaya yang ditanam dalam penyusun jawaban. Status verifikasi
 # berasal dari data tervalidasi per SOP/versi (bukan hardcoded True).
 # Setiap entri: sop_id, version, source_sha256, field, value, conditions,
 # physical_page, block_id, verification_status.
+# Data dimuat dari berkas JSON hasil ingest (data/knowledge/pilot/dafduk24_facts.json)
+# sehingga revisi data mengubah jawaban di API tanpa edit Python.
 # ---------------------------------------------------------------------------
-SOP_FACTS: dict[str, list[dict[str, Any]]] = {
-    "DAFDUK_24": [
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "identitas",
-            "value": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
-            "conditions": "WNI dengan keterbatasan",
-            "physical_page": 1,
-            "block_id": "identitas_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "persyaratan",
-            "value": "FC Kartu Keluarga, FC Akta Kelahiran/Ijazah terakhir, berumur 17 tahun atau sudah menikah (lampiri buku nikah/akta perkawinan)",
-            "conditions": "WNI dengan keterbatasan",
-            "physical_page": 1,
-            "block_id": "persyaratan_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "biaya",
-            "value": "gratis",
-            "conditions": "WNI dengan keterbatasan",
-            "physical_page": 1,
-            "block_id": "biaya_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "waktu_penyelesaian",
-            "value": "1 Hari Kerja",
-            "conditions": "jika data KTP-el siap cetak",
-            "physical_page": 2,
-            "block_id": "tabel_prosedur_12",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "prosedur_lengkap",
-            "value": "12 langkah (halaman 2): permohonan, verifikasi kelengkapan berkas, pengecekan database, verifikasi dan validasi data, kirim jadwal perekaman, terima jadwal perekaman, perekaman KTP-el, cek proses penunggalan data, verifikasi data cetak, cetak KTP-el, pengambilan dokumen, selesai",
-            "conditions": "WNI dengan keterbatasan",
-            "physical_page": 2,
-            "block_id": "tabel_prosedur_12",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_24",
-            "version": "Oktober 2024",
-            "source_sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
-            "field": "dasar_hukum",
-            "value": "Undang-Undang Nomor 23 Tahun 2006",
-            "conditions": "WNI dengan keterbatasan",
-            "physical_page": 1,
-            "block_id": "dasar_hukum_1",
-            "verification_status": "VERIFIED",
-        },
-    ],
-    "DAFDUK_23": [
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "identitas",
-            "value": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
-            "conditions": "pemula",
-            "physical_page": 1,
-            "block_id": "identitas_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "persyaratan",
-            "value": "Fotocopy Akta Kelahiran, Fotocopy Kartu Keluarga, Foto 3X4 untuk usia di atas 5 tahun",
-            "conditions": "perekaman KIA pemula",
-            "physical_page": 1,
-            "block_id": "persyaratan_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "biaya",
-            "value": "gratis",
-            "conditions": "perekaman KIA pemula",
-            "physical_page": 1,
-            "block_id": "biaya_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "waktu_penyelesaian",
-            "value": "3 hari kerja",
-            "conditions": "perekaman KIA pemula",
-            "physical_page": 1,
-            "block_id": "waktu_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "prosedur_lengkap",
-            "value": "pengajuan online melalui website Sobat Dukcapil, verifikasi dokumen, pencetakan KIA",
-            "conditions": "perekaman KIA pemula",
-            "physical_page": 1,
-            "block_id": "prosedur_1",
-            "verification_status": "VERIFIED",
-        },
-        {
-            "sop_id": "DAFDUK_23",
-            "version": "Oktober 2024",
-            "source_sha256": "70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f",
-            "field": "dasar_hukum",
-            "value": "Undang-Undang Nomor 23 Tahun 2006 tentang Kependudukan dan Pencatatan Sipil",
-            "conditions": "perekaman KIA pemula",
-            "physical_page": 1,
-            "block_id": "dasar_hukum_1",
-            "verification_status": "VERIFIED",
-        },
-    ],
-}
+PILOT_FACTS_PATH = Path(__file__).resolve().parent / "data" / "knowledge" / "pilot" / "dafduk24_facts.json"
+SOP_FACTS: dict[str, list[dict[str, Any]]] = {}
+PILOT_META: dict[str, Any] = {}
+
+
+def _load_pilot_facts() -> tuple[dict[str, list[dict[str, Any]]], dict[str, Any]]:
+    """Muat fakta terverifikasi dari berkas JSON hasil ingest pilot.
+
+    Tidak ada fallback literal; jika berkas tidak tersedia atau rusak, SOP_FACTS
+    kosong dan semua klaim akan ditahan (abstention) karena tidak ada sumber
+    yang valid.
+    """
+    facts: dict[str, list[dict[str, Any]]] = {}
+    meta: dict[str, Any] = {}
+    try:
+        raw = PILOT_FACTS_PATH.read_text(encoding="utf-8")
+        data = json.loads(raw)
+        meta = data.get("pilot", {}) or {}
+        for entry in data.get("fakta_terverifikasi", []) or []:
+            sop_id = entry.get("sop_id")
+            if not sop_id:
+                continue
+            facts.setdefault(sop_id, []).append(entry)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        # Berkas ingest belum tersedia atau rusak -> tidak ada fakta yang valid.
+        facts = {}
+        meta = {}
+    return facts, meta
+
+
+SOP_FACTS, PILOT_META = _load_pilot_facts()
 
 
 def get_verified_fact(sop_id: str, field: str, version: str | None = None,
@@ -769,24 +657,22 @@ def list_verified_facts(sop_id: str) -> list[dict[str, Any]]:
             if f["verification_status"] == "VERIFIED"]
 
 
-
 # Map alias (nama berkas tanpa ekstensi) ke kanonis ID untuk kompatibilitas lama.
 SOP_ALIAS_TO_CANONICAL: dict[str, str] = {}
 for _canon, _info in SOP_CANONICAL.items():
     SOP_ALIAS_TO_CANONICAL[_canon] = _canon
-    _sf = _info["source_file"]
+    _sf = _info.get("source_file", "")
     if _sf.endswith(".md"):
         SOP_ALIAS_TO_CANONICAL[_sf[:-3]] = _canon
 
 # Kunci kata tambahan yang mengacu pada SOP kanonis (untuk pertanyaan yang
 # menyebutkan nama layanan dalam bahasa warga, bukan kode SOP).
 SOP_KEYWORD_TO_CANONICAL: dict[str, str] = {
-    "KIA": "DAFDUK_23",
-    "KARTU IDENTITAS ANAK": "DAFDUK_23",
     "KETERBATASAN": "DAFDUK_24",
     "WNI DENGAN KETERBATASAN": "DAFDUK_24",
     "KTP-EL KETERBATASAN": "DAFDUK_24",
 }
+
 
 
 def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
@@ -2059,11 +1945,17 @@ class LiaEngine:
                 elif category == "waktu_penyelesaian":
                     # Durasi dari verified fact store (satu fakta per versi,
                     # konsisten dengan identitas dan perbandingan). Tidak ada
-                    # literal yang ditanam per SOP.
+                    # literal yang ditanam per SOP. Kondisi berlaku disertakan
+                    # agar klaim durasi tidak menjadi janji tanpa batas (P3).
                     _doc_id = str(top.get("document_id")) if top else ""
                     durasi_fact = get_verified_fact(_doc_id, "waktu_penyelesaian") if _doc_id else None
                     if durasi_fact:
-                        content_parts.append(durasi_fact["value"])
+                        val = durasi_fact["value"]
+                        kondisi = durasi_fact.get("conditions") or ""
+                        if kondisi:
+                            content_parts.append(f"{val} ({kondisi})")
+                        else:
+                            content_parts.append(val)
                     else:
                         # Coba ambil dari _extract_segment terlebih dahulu
                         seg = _extract_segment(top_text, "waktu_penyelesaian")
@@ -2211,11 +2103,74 @@ class LiaEngine:
         # 4. Resolusi service
         resolved_service = intent.get("service") or active_service
 
-        # 4b. Cek apakah layanan yang dimaksud tidak diketahui dan pertanyaan
-        # memerlukan layanan spesifik (waktu_penyelesaian, biaya, prosedur,
-        # persyaratan, dll.). Jika service belum diketahui, coba retrieval
-        # terlebih dahulu tanpa service filter; baru minta nama layanan jika
-        # retrieval tidak menemukan evidence.
+        # WP2: Resolusi SOP kanonis sebelum pencarian bukti. Pilot DAFDUK-24
+        # tunggal: hanya SOP kanonis DAFDUK_24 dan aliasnya yang boleh
+        # diretrieve. Pertanyaan yang tidak menyebutkan DAFDUK-24 (kanonis
+        # atau alias) tidak melakukan retrieval SOP lain dan mendapat respons
+        # batas cakupan / klarifikasi. Konteks sesi aktif (DAFDUK_24) juga
+        # dianggap dalam cakupan untuk pertanyaan lanjutan.
+        _sop_matches = resolve_sop_canonical(question)
+        _sop_source_file = None
+        _sop_canonical_id = None
+        if _sop_matches:
+            _sop_canonical_id, _sop_info = _sop_matches[0]
+            _sop_source_file = _sop_info["source_file"]
+            resolved_service = _sop_info["service"]
+        else:
+            # Tidak ada SOP kanonis yang cocok dalam pertanyaan. Cek konteks
+            # sesi: jika sesi aktif sudah membahas DAFDUK_24, pertanyaan
+            # lanjutan tetap dalam cakupan pilot.
+            _qlow = question.lower()
+            _cctx_active_sop = None
+            if isinstance(cctx, dict):
+                _cctx_active_sop = cctx.get("active_sop") or cctx.get("active_source_file")
+
+            if _cctx_active_sop and str(_cctx_active_sop).endswith("DAFDUK_24"):
+                # Sesi aktif memiliki DAFDUK_24; pertanyaan lanjutan tetap
+                # dalam cakupan. Set konteks untuk retrieval.
+                _sop_canonical_id = "DAFDUK_24"
+                _sop_source_file = "DAFDUK_24_new24.md"
+                resolved_service = "ktp_el"
+            else:
+                # Tidak ada SOP kanonis yang cocok. Jika pertanyaan mencari
+                # fakta layanan spesifik, minta klarifikasi (jangan muat SOP
+                # lain).
+                _service_specific = any(k in _qlow for k in [
+                    "syarat", "persyaratan", "biaya", "tarif", "waktu", "lama",
+                    "prosedur", "proses", "langkah", "cara", "caranya",
+                    "pelaksana", "output", "hasil", "dasar hukum", "ktp-el",
+                    "ktp", "dukcapil", "identitas", "layanan",
+                ])
+                _off_topic = ("warna", "versi lama", "kirim", "email",
+                              "biaya pengiriman", "ongkos kirim")
+                if _service_specific and not any(m in _qlow for m in _off_topic):
+                    result["answer"] = (
+                        "Layanan apa yang Anda maksud? Pilot saat ini hanya mencakup "
+                        "SOP \"Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan\" "
+                        "(DAFDUK_24). Sebutkan nama layanan atau SOP tersebut, atau "
+                        "tanyakan pada SOP DAFDUK_24."
+                    )
+                    result["abstained"] = True
+                    result["status"] = "ok"
+                    elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                    result["latency_ms"] = round(elapsed_ms, 2)
+                    result["total_latency_ms"] = round(elapsed_ms, 2)
+                    return result
+                # Bukan pertanyaan layanan spesifik -> batas cakupan pilot (abstain).
+                result["answer"] = (
+                    "Pilot saat ini hanya mencakup SOP \"Penerbitan KTP-el Baru Untuk "
+                    "WNI dengan Keterbatasan\" (DAFDUK_24). Pertanyaan di luar cakupan "
+                    "SOP ini tidak dapat dijawab dari basis pengetahuan pilot."
+                )
+                result["abstained"] = True
+                result["status"] = "ok"
+                elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                result["latency_ms"] = round(elapsed_ms, 2)
+                result["total_latency_ms"] = round(elapsed_ms, 2)
+                return result
+
+        # 4b. (Pindah ke bawah setelah resolusi SOP) Cek apakah layanan yang
+        # dimaksud tidak diketahui dan pertanyaan memerlukan layanan spesifik.
         service_required_categories = {
             "waktu_penyelesaian", "biaya", "prosedur", "persyaratan",
             "pelaksana", "output_layanan", "dasar_hukum",
@@ -2230,7 +2185,7 @@ class LiaEngine:
                 result["answer"] = (
                     "Maaf, saya belum tahu layanan yang Anda maksud. "
                     "Silakan sebutkan nama layanan atau SOP yang Anda tanyakan, "
-                    "misal \"Penerbitan KTP-el Baru\" atau \"DAFDUK_01\"."
+                    "misal \"Penerbitan KTP-el Baru Untuk WNI\" atau \"DAFDUK_01\"."
                 )
                 result["abstained"] = True
                 result["status"] = "ok"
@@ -2257,19 +2212,6 @@ class LiaEngine:
                 result["total_latency_ms"] = round(elapsed_ms, 2)
                 return result
 
-        # WP2: Resolusi SOP kanonis sebelum pencarian bukti. Jika pertanyaan
-        # menyebutkan SOP spesifik (kanonis atau alias), batasi retrieval ke
-        # berkas sumber tersebut agar identitas dan prosedur tidak dicampur
-        # dengan varian layanan lain (CAPIL, DAFDUK_02, dsb.).
-        _sop_matches = resolve_sop_canonical(question)
-        _sop_source_file = None
-        _sop_canonical_id = None
-        _is_comparison = len(_sop_matches) > 1
-        if _sop_matches:
-            _sop_canonical_id, _sop_info = _sop_matches[0]
-            _sop_source_file = _sop_info["source_file"]
-            resolved_service = _sop_info["service"]
-
         # 5. Retrieval evidence
         evidence: list[dict[str, Any]] = []
         if sop_hint:
@@ -2279,21 +2221,8 @@ class LiaEngine:
                                                        filter={'document_ids': [sop_hint]})
         elif intent.get("is_followup") and active_source_file:
             evidence = self.knowledge.get_chunks_by_source_file(active_source_file)
-        elif _is_comparison:
-            # WP3: perbandingan multi-SOP — ambil bukti untuk setiap SOP secara
-            # independen, gabungkan, dan tandai sumber per SOP.
-            for _canon, _info in _sop_matches:
-                _sf = _info["source_file"]
-                _ev = self.knowledge.search(question, top_k=RAG_TOP_K,
-                                             service=_info["service"])
-                _ev = [e for e in _ev if str(e.get("source_file") or "") == _sf]
-                if not _ev:
-                    _ev = self.knowledge.get_chunks_by_source_file(_sf)
-                for e in _ev:
-                    e["_sop_canonical"] = _canon
-                evidence.extend(_ev)
         elif _sop_source_file:
-            # Retrieval terbatas pada SOP kanonis yang terdeteksi.
+            # Retrieval terbatas pada SOP kanonis tunggal (DAFDUK_24).
             evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
                                               service=resolved_service)
             evidence = [e for e in evidence
@@ -2303,8 +2232,10 @@ class LiaEngine:
                 # tanpa ambang skor (mirip follow-up multi-turn).
                 evidence = self.knowledge.get_chunks_by_source_file(_sop_source_file)
         else:
-            evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
-                                              service=resolved_service)
+            # Tidak terjangkau (sudah diatasi di atas), tampa sebagai pengaman.
+            evidence = []
+        result["evidence"] = evidence
+
         # Normalisasi document_id ke SOP ID kanonis (dari source_file) agar
         # cocok dengan manifest yang digunakan evaluator.
         for e in evidence:
@@ -2312,8 +2243,6 @@ class LiaEngine:
             if sf and sf.endswith(".md"):
                 _alias = sf[:-3]
                 # Normalisasi alias berkas ke kanonis (DAFDUK_24_new24 -> DAFDUK_24)
-                # agar verified fact store dan resolusi konsisten, juga untuk
-                # follow-up yang tidak menyebutkan SOP secara eksplisit.
                 e["document_id"] = SOP_ALIAS_TO_CANONICAL.get(_alias, _alias)
             else:
                 _did = e.get("document_id", "") or ""
@@ -2323,19 +2252,6 @@ class LiaEngine:
             # sebagai document_id di respons publik.
             if _sop_canonical_id and sf == _sop_source_file:
                 e["document_id"] = _sop_canonical_id
-            if e.get("_sop_canonical"):
-                e["document_id"] = e["_sop_canonical"]
-            e.pop("_sop_canonical", None)
-        result["evidence"] = evidence
-
-        # Pilih SOP pilot DAFDUK_01 ... (pilot DAFDUK-01 tetap diprioritaskan)
-        if resolved_service == 'ktp_el' and not sop_hint and not intent.get('is_followup') \
-                and not _sop_source_file:
-            _pilot_idx = next((i for i, e in enumerate(evidence)
-                               if str(e.get('source_file') or '').endswith('DAFDUK_01.md')), None)
-            if _pilot_idx is not None and _pilot_idx != 0:
-                _pilot = evidence.pop(_pilot_idx)
-                evidence.insert(0, _pilot)
 
         # Jika intentEngine menurunkan ke "di luar knowledge" tetapi evidence
         # untuk layanan yang terdeteksi sudah ditemukan, jangan abstain palsu:
