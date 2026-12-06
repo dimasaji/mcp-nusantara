@@ -81,3 +81,61 @@ def test_chat_request_id_echoed():
     assert resp.status_code == 200, resp.text
     body = resp.json()
     assert body.get("request_id") == request_id, body
+
+
+def test_dafduk24_sa04_traces_procedure_before_public_approval(monkeypatch):
+    """Replay SA-04 with a fixture source and the real public access policy."""
+    from types import SimpleNamespace
+
+    from app.api import routes
+
+    source = {
+        "document_id": "DAFDUK_24",
+        "source_file": "DAFDUK_24_new24.md",
+        "title": "Fixture pilot DAFDUK-24",
+        "service": "ktp_el",
+        "content_type": "prosedur",
+        "page_no": 2,
+        "score": 1.0,
+        "text": "Fixture untuk menguji alur prosedur.",
+    }
+    knowledge = SimpleNamespace(
+        search=lambda *args, **kwargs: [source.copy()],
+        get_chunks_by_source_file=lambda *args, **kwargs: [source.copy()],
+    )
+    monkeypatch.setattr(routes._lia, "knowledge", knowledge)
+    original_chat = routes._lia.chat
+    traced = []
+
+    def record_lia_result(*args, **kwargs):
+        result = original_chat(*args, **kwargs)
+        traced.append(result)
+        return result
+
+    monkeypatch.setattr(routes._lia, "chat", record_lia_result)
+    def unexpected_provider(*args, **kwargs):
+        raise AssertionError("provider fallback must not run for an access refusal")
+
+    monkeypatch.setattr(routes, "OllamaProvider", unexpected_provider)
+    response = TestClient(app).post(
+        "/v1/chat",
+        json={
+            "session_id": _valid_session_id(),
+            "input": (
+                "Tata cara pengajuan KTP-el baru WNI dengan keterbatasan "
+                "dari awal hingga akhir? (follow-up)"
+            ),
+        },
+    )
+
+    assert len(traced) == 1, traced
+    result = traced[0]
+    assert result["intent"]["intent"] == "prosedur", result
+    assert result["answer"].startswith("1. "), result["answer"]
+    assert "12. " in result["answer"], result["answer"]
+    assert response.status_code == 200, response.text
+    public = response.json()
+    assert public["abstained"] and public["route"] == "lia_engine", public
+    assert not public.get("grounding", {}).get("grounded"), public
+    assert not public.get("evidence") and not public.get("citations"), public
+    assert result["answer"] not in (public.get("answer"), public.get("response")), public
