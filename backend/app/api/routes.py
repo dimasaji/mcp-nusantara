@@ -1392,6 +1392,8 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                                                source_versions=source_versions):
                         raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
                     return _public
+            except HTTPException:
+                raise
             except Exception as _lia_exc:
                 import logging
                 logging.getLogger(__name__).warning('Lia fast path unavailable, falling back to Hermes: %s',
