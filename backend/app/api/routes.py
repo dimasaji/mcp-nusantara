@@ -249,10 +249,11 @@ def _project_lia_chat_response(lia_result: dict, request, configuration, *, inte
     grounded = bool(lia_result.get('evidence')) and not bool(lia_result.get('abstained')) and citation_valid
     citations = []
     for c in (lia_result.get('citations') or []):
+        document_id = c.get('document_id') or c.get('sop_id')
         block_id = c.get('block_id')
         pdf_page = c.get('pdf_page')
         citations.append({
-            'document_id': c.get('sop_id'),
+            'document_id': document_id,
             'title': c.get('title'),
             'source': c.get('source_file'),
             'chunk': None,
