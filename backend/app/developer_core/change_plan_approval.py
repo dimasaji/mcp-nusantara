@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 15 Operational Approval Binding.
+"""Nusantara V1 - Gate 15 Operational Approval Binding.
 
 ChangePlan -> ApprovalQueue -> Human Approval -> ChangeRequest.
 

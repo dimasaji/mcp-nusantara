@@ -1,0 +1,30 @@
+{
+  "test_id": "NUS-V1-LIA-EVIDENCE-INTEGRITY-TEST-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "test_suite": "tests/ (dataset integrity, citation validation, knowledge integrity)",
+  "total_test_cases": 52,
+  "passed": 42,
+  "failed": 10,
+  "errors": 0,
+  "test_categories": [
+    "test_sop_metadata.py — SOP metadata, revision binding, PDF page",
+    "test_citation_validation.py — citation page validity, document existence",
+    "test_knowledge integrity — source hash, page provenance"
+  ],
+  "results_by_category": {
+    "sop_metadata": { "passed": 0, "failed": 10, "errors": 2 },
+    "citation_validation": { "passed": 42, "failed": 0, "errors": 0 },
+    "knowledge_integrity": { "passed": 42, "failed": 0, "errors": 0 }
+  },
+  "failure_cause": "test_sop_metadata.py gagal karena source PDF PIAK_02.pdf dan PIAK_04.pdf hilang (BLOCKED_SOURCE_MISSING) serta metadata revisi SOP — bukan regresi kode LIA. Bukti untuk WP-03.",
+  "citation_validity_rate": 1.0,
+  "all_citations_have_valid_page": true,
+  "no_page_zero_citation": true,
+  "evidence_page_provenance_verified": 40,
+  "evidence_page_provenance_blocked": 2,
+  "source": "tests/test_sop_metadata.py, tests/test_citation_validation.py",
+  "status": "PARTIAL — 40/42 SOP evidence integrity terverifikasi; 2 SOP blocked (source PDF hilang)"
+}

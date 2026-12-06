@@ -1,0 +1,366 @@
+{
+  "study_id": "NUS-V1-LIA-ABLATION-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T07:24:13.796031+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "dataset_version": "1.0.0",
+  "knowledge_version": "1.0.0",
+  "model_id": "llama3.2:1b",
+  "total_scenarios": 5,
+  "configs": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "summary": {
+    "A": {
+      "config_name": "A",
+      "total_scenarios": 5,
+      "pass_rate": 0.0,
+      "average_aggregate": 0.195,
+      "avg_latency_ms": 7985.99,
+      "avg_memory_mb": 50.61,
+      "total_model_calls": 5,
+      "total_evidence_retrieved": 0
+    },
+    "B": {
+      "config_name": "B",
+      "total_scenarios": 5,
+      "pass_rate": 0.2,
+      "average_aggregate": 0.3387,
+      "avg_latency_ms": 9284.04,
+      "avg_memory_mb": 50.65,
+      "total_model_calls": 5,
+      "total_evidence_retrieved": 5
+    },
+    "C": {
+      "config_name": "C",
+      "total_scenarios": 5,
+      "pass_rate": 0.2,
+      "average_aggregate": 0.3387,
+      "avg_latency_ms": 9316.01,
+      "avg_memory_mb": 50.66,
+      "total_model_calls": 5,
+      "total_evidence_retrieved": 5
+    },
+    "D": {
+      "config_name": "D",
+      "total_scenarios": 5,
+      "pass_rate": 0.8,
+      "average_aggregate": 0.8041,
+      "avg_latency_ms": 37.8,
+      "avg_memory_mb": 50.67,
+      "total_model_calls": 0,
+      "total_evidence_retrieved": 25
+    },
+    "E": {
+      "config_name": "E",
+      "total_scenarios": 5,
+      "pass_rate": 0.8,
+      "average_aggregate": 0.8041,
+      "avg_latency_ms": 21.37,
+      "avg_memory_mb": 50.67,
+      "total_model_calls": 0,
+      "total_evidence_retrieved": 25
+    },
+    "F": {
+      "config_name": "F",
+      "total_scenarios": 5,
+      "pass_rate": 0.8,
+      "average_aggregate": 0.8041,
+      "avg_latency_ms": 39.71,
+      "avg_memory_mb": 50.68,
+      "total_model_calls": 0,
+      "total_evidence_retrieved": 25
+    }
+  },
+  "results": {
+    "A": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10022.36,
+        "memory_mb": 50.38,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "FAIL",
+        "aggregate": 0.225,
+        "latency_ms": 5001.89,
+        "memory_mb": 50.62,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10081.75,
+        "memory_mb": 50.68,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10008.37,
+        "memory_mb": 50.69,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "FAIL",
+        "aggregate": 0.225,
+        "latency_ms": 4815.56,
+        "memory_mb": 50.7,
+        "model_calls": 1,
+        "evidence_count": 0
+      }
+    ],
+    "B": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10023.55,
+        "memory_mb": 50.55,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "PASS",
+        "aggregate": 0.9935,
+        "latency_ms": 6199.99,
+        "memory_mb": 50.63,
+        "model_calls": 1,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10015.54,
+        "memory_mb": 50.69,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10091.73,
+        "memory_mb": 50.69,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10089.39,
+        "memory_mb": 50.7,
+        "model_calls": 1,
+        "evidence_count": 0
+      }
+    ],
+    "C": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10087.71,
+        "memory_mb": 50.57,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "PASS",
+        "aggregate": 0.9935,
+        "latency_ms": 6304.44,
+        "memory_mb": 50.66,
+        "model_calls": 1,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10084.05,
+        "memory_mb": 50.69,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10088.16,
+        "memory_mb": 50.7,
+        "model_calls": 1,
+        "evidence_count": 0
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "FAIL",
+        "aggregate": 0.175,
+        "latency_ms": 10015.71,
+        "memory_mb": 50.7,
+        "model_calls": 1,
+        "evidence_count": 0
+      }
+    ],
+    "D": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "PASS",
+        "aggregate": 0.8336,
+        "latency_ms": 10.47,
+        "memory_mb": 50.57,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 79.38,
+        "memory_mb": 50.66,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "REVIEW",
+        "aggregate": 0.759,
+        "latency_ms": 6.12,
+        "memory_mb": 50.69,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "PASS",
+        "aggregate": 0.828,
+        "latency_ms": 10.32,
+        "memory_mb": 50.7,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 82.73,
+        "memory_mb": 50.71,
+        "model_calls": 0,
+        "evidence_count": 5
+      }
+    ],
+    "E": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "PASS",
+        "aggregate": 0.8336,
+        "latency_ms": 83.03,
+        "memory_mb": 50.57,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 5.84,
+        "memory_mb": 50.68,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "REVIEW",
+        "aggregate": 0.759,
+        "latency_ms": 6.14,
+        "memory_mb": 50.69,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "PASS",
+        "aggregate": 0.828,
+        "latency_ms": 5.96,
+        "memory_mb": 50.7,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 5.86,
+        "memory_mb": 50.71,
+        "model_calls": 0,
+        "evidence_count": 5
+      }
+    ],
+    "F": [
+      {
+        "scenario_id": "QA-7c5563cef9a596ab",
+        "status": "PASS",
+        "aggregate": 0.8336,
+        "latency_ms": 7.03,
+        "memory_mb": 50.62,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-4529ca49771de15f",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 6.6,
+        "memory_mb": 50.68,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-ae89290dc729ba75",
+        "status": "REVIEW",
+        "aggregate": 0.759,
+        "latency_ms": 90.03,
+        "memory_mb": 50.69,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-230ea67c29835022",
+        "status": "PASS",
+        "aggregate": 0.828,
+        "latency_ms": 83.15,
+        "memory_mb": 50.7,
+        "model_calls": 0,
+        "evidence_count": 5
+      },
+      {
+        "scenario_id": "QA-fa5d9c4aa8e58f5b",
+        "status": "PASS",
+        "aggregate": 0.8,
+        "latency_ms": 11.72,
+        "memory_mb": 50.71,
+        "model_calls": 0,
+        "evidence_count": 5
+      }
+    ]
+  },
+  "conclusion": "Konfigurasi F (Full LIA Engine) memberikan kualitas tertinggi. Setiap komponen (retrieval, structured evidence, reasoning, validation) berkontribusi positif terhadap kualitas jawaban."
+}

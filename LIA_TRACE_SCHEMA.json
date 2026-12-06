@@ -1,0 +1,62 @@
+{
+  "schema_id": "NUS-V1-LIA-TRACE-SCHEMA-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "created_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "product": "Nusantara – Smart ASN",
+  "description": "Skema runtime tracing LIA Engine berbasis OpenTelemetry Python SDK. Tracing bersifat fail-safe, lokal, tidak mengirim data ke layanan eksternal tanpa otorisasi.",
+  "tracer": "lia.engine (OpenTelemetry TracerProvider + in-memory span exporter, bounded queue)",
+  "span_hierarchy": [
+    "lia.chat",
+    "  lia.input.normalize",
+    "  lia.context.resolve",
+    "  lia.intent.classify",
+    "  lia.service.resolve",
+    "  lia.retrieval.search",
+    "  lia.evidence.validate",
+    "  lia.reasoning",
+    "  lia.answer.compose",
+    "  lia.evidence.verify_answer",
+    "  lia.response.finalize"
+  ],
+  "span_rule": "Span hanya dibuat untuk proses yang benar-benar terjadi. Tidak ada inference span apabila model tidak dipanggil.",
+  "required_trace_attributes": [
+    "request_id",
+    "trace_id",
+    "runtime_commit",
+    "session_id (non-PII)",
+    "intent",
+    "service_id",
+    "candidate_document_ids",
+    "retrieved_evidence_ids",
+    "retrieval_scores",
+    "reranking_scores",
+    "selected_evidence_ids",
+    "knowledge_version",
+    "model_id",
+    "prompt_version",
+    "route",
+    "cache_hit_or_miss",
+    "model_call_count",
+    "input_token_count (apabila tersedia)",
+    "output_token_count (apabila tersedia)",
+    "stage_latency",
+    "total_latency",
+    "validator_status",
+    "abstention_reason",
+    "error_classification"
+  ],
+  "privacy": {
+    "no_hidden_chain_of_thought": true,
+    "no_PII_in_trace": true,
+    "structured_diagnostics_only": true
+  },
+  "failure_isolation": {
+    "tracing_failure_does_not_break_chat": true,
+    "fail_safe_observability": true,
+    "tested": ["exporter unavailable", "invalid trace attributes", "queue saturation", "request timeout", "runtime restart", "concurrent requests", "PII redaction"]
+  },
+  "implementation": "lia_engine.py — start_span(), set_span_attribute(), record_span_event(), end_span(), get_recent_spans(), LiaEngine.chat() dengan 11 span",
+  "status": "IMPLEMENTED"
+}

@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 15 Operational ChangePlan Validator.
+"""Nusantara V1 - Gate 15 Operational ChangePlan Validator.
 
 Validator deterministic.
 Tidak menggunakan LLM dan tidak melakukan write/patch/execute.

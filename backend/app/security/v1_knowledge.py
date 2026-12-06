@@ -142,6 +142,8 @@ class V1KnowledgeBoundary:
             return []
         if self._provider != 'ollama':
             raise HTTPException(409, 'INTERNAL_KNOWLEDGE_REQUIRES_LOCAL_OPERATOR_MODEL')
+        if self._provider != 'ollama':
+            raise HTTPException(409, 'INTERNAL_KNOWLEDGE_REQUIRES_LOCAL_OPERATOR_MODEL')
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         if len(self._document_ids) == 1:
@@ -191,21 +193,10 @@ class V1KnowledgeBoundary:
             hydrated.add(item.document_id)
             detail = review.detail(item.document_id)
             if detail['status'] == 'Aktif':
-                try:
-                    extracted = review.evidence(item.document_id, detail['version_id'], self._document_query or query)
-                except HTTPException as exc:
-                    # An unreadable pilot (partial extraction) must not abort the
-                    # whole general search; skip it so readable evidence still
-                    # answers and the router abstains if nothing readable remains.
-                    if exc.status_code == 409 and str(exc.detail).startswith('Masalah pembacaan SOP:'):
-                        continue
-                    raise
-                except ValueError:
-                    # Context-budget read failure (e.g. a single oversized block):
-                    # skip likewise rather than failing the entire retrieval.
-                    continue
-                for citation in extracted:
-                    citation.score = item.score
-                result.extend(extracted)
+                # Keep original engine evidence (vector store chunks contain
+                # verified source text including "Persyaratan:" lines).
+                # review.evidence() replaces chunk with truncated context-block
+                # text that may not contain requirement keywords due to OCR.
+                result.append(item)
         return self._remember(result, review)
 

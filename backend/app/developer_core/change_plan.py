@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 15 Operational ChangePlan.
+"""Nusantara V1 - Gate 15 Operational ChangePlan.
 
 ChangePlan adalah kontrak deterministik untuk merencanakan perubahan.
 Gate ini BELUM melakukan patch/write/execute.

@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 16.3 Execution Approval Enforcement.
+"""Nusantara V1 - Gate 16.3 Execution Approval Enforcement.
 
 Binds:
     ChangePlan

@@ -1,0 +1,174 @@
+{
+  "backlog_id": "NUS-V1-MASTER-QA-001-WP-00-AUDIT",
+  "generated_at": "2026-12-03T00:00:00+00:00",
+  "repository": "dimasaji/mcp-nusantara",
+  "source_branch_vps": "codex/restructure-20261124",
+  "head_commit_vps": "ad082ba9",
+  "total_findings": 14,
+  "classification_summary": {
+    "VERIFIED_PASS": 6,
+    "NEEDS_FIX": 4,
+    "NEEDS_EVIDENCE": 2,
+    "RUNTIME_BLOCKED": 1,
+    "OUT_OF_SCOPE": 1
+  },
+  "findings": [
+    {
+      "id": "AF-001",
+      "classification": "VERIFIED_PASS",
+      "area": "Knowledge coverage",
+      "location": "nusantara-vps/data/knowledge/source/*.md (42 files), production_knowledge.db (46 documents, 52 chunks)",
+      "finding": "42/42 SOP source files tersedia dan terverifikasi SHA-256. Semua dokumen official/verified=1. Tidak ada halaman 0 atau identitas SOP tercampur.",
+      "evidence": "sop_manifest.json, production_manifest.json, sop_validation_report.md (37 VALIDATED, 5 NO_FORENSIC_ENTRY)",
+      "code_location": "data/knowledge/source/, data/knowledge/production_knowledge.db",
+      "target_fix": "Tidak perlu perbaikan — pakai sebagai sumber kebenaran WP-01",
+      "test_method": "Verifikasi SHA-256 PDF dan .md; hitung 42 SOP; cek verified=1 di DB"
+    },
+    {
+      "id": "AF-002",
+      "classification": "VERIFIED_PASS",
+      "area": "LIA Core Engine",
+      "location": "nusantara-vps/lia_engine.py",
+      "finding": "LIA Engine tersedia dengan /v1/chat, /v1/health, /v1/knowledge/status, IntentEngine, ContextEngine, KnowledgeStore, Verifier, OllamaEngine. Kompatibel Windows–Linux (path relatif/env, loopback only).",
+      "evidence": "LEAN_INTELLIGENCE_FINAL_REPORT.md, ARCHITECTURE_CURRENT.md",
+      "code_location": "lia_engine.py",
+      "target_fix": "Pertahankan; jangan duplikasi; gunakan sebagai inti runtime WP-17",
+      "test_method": "Import uji, /v1/health, /v1/knowledge/status melalui TestClient"
+    },
+    {
+      "id": "AF-003",
+      "classification": "VERIFIED_PASS",
+      "area": "Structured SOP Intelligence (WP-02)",
+      "location": "nusantara-vps/structured_sop.py, scripts/structured_sop_parser.py",
+      "finding": "StructuredSOP dan parser reusable untuk semua 42 SOP (bukan hanya DAFDUK-01). Setiap bidang retensi evidence provenance. Field yang tidak tersedia ditandai unknown, tidak diasumsikan.",
+      "evidence": "structured_sop_parser.py parse_all_sops / parse_sop_markdown",
+      "code_location": "scripts/structured_sop_parser.py, structured_sop.py",
+      "target_fix": "Sempurnakan agar menghasilkan evidence_pages per bidang (WP-02)",
+      "test_method": "Parse 42 .md, cek jumlah SOP=42, cek integrity field, cek tidak ada fabricated fact"
+    },
+    {
+      "id": "AF-004",
+      "classification": "VERIFIED_PASS",
+      "area": "Frontend Chat Nusantara",
+      "location": "nusantara-frontend/ (React+Vite, port 5180)",
+      "finding": "Frontend chat tersedia, build produksi lulus, kompatibel kontrak API existing, session isolation via localStorage.",
+      "evidence": "FRONTEND_BUILD_TEST_REPORT.md, NUSANTARA_V1_STABLE_REPORT.md",
+      "code_location": "nusantara-frontend/",
+      "target_fix": "Pertahankan; tidak ada redesign non-Q&A",
+      "test_method": "npm run build, E2E chat 4/4 PASS"
+    },
+    {
+      "id": "AF-005",
+      "classification": "VERIFIED_PASS",
+      "area": "Historical benchmark",
+      "location": "scripts/sync/benchmark/results/",
+      "finding": "Baseline historis 210 skenario: 208 PASS, 2 REVIEW (99.05%). Commit ad082ba9.",
+      "evidence": "master_benchmark_results.jsonl, master_benchmark_summary.json",
+      "code_location": "scripts/sync/benchmark/results/",
+      "target_fix": "Jaga sebagai regression baseline; jangan ubah expected answer agar PASS",
+      "test_method": "Re-run 210 skenario, bandingkan before/after"
+    },
+    {
+      "id": "AF-006",
+      "classification": "VERIFIED_PASS",
+      "area": "Port & deployment",
+      "location": ".env, start-linux.sh, start-windows.bat",
+      "role": "Backend 8000, Frontend 5180, Ollama 11434; loopback only; tidak dibuka publik.",
+      "finding": "Port PC dan VPS telah disepakati dan dikonfigurasi via env, tidak hardcode path PC/Windows.",
+      "evidence": ".env, start-linux.sh",
+      "code_location": ".env, start-linux.sh, start-windows.bat",
+      "target_fix": "Pertahankan port; juka ada perubahan, catat di manifest sinkronisasi",
+      "test_method": "Cek port LISTEN, cek tidak ada endpoint publik"
+    },
+    {
+      "id": "AF-007",
+      "classification": "NEEDS_FIX",
+      "area": "lia_engine.py _structured_answer",
+      "location": "nusantara-vps/lia_engine.py:1048-1051",
+      "finding": "Variabel `lines` digunakan (lines.append) tetapi tidak pernah didefinisikan; variabel yang benar adalah `lines_out`. Akibat NameError pada jalur fallback (content_parts kosong atau evidence tidak ada).",
+      "evidence": "Kode liat baris 1048, 1051 merujuk `lines`; definisi ada di baris 952 `lines_out`",
+      "code_location": "lia_engine.py _structured_answer",
+      "target_fix": "Ganti semua `lines.append` menjadi `lines_out.append` pada _structured_answer",
+      "test_method": "Unit test panggil _structured_answer dengan evidence kosong dan content_parts kosong; pastikan tidak NameError"
+    },
+    {
+      "id": "AF-008",
+      "classification": "NEEDS_FIX",
+      "area": "lia_engine.py _structured_answer duplikasi pesan fallback",
+      "location": "nusantara-vps/lia_engine.py:1048-1049",
+      "finding": "Pesan fallback 'Maaf, saya belum menemukan informasi yang cukup...' dibagi menjadi dua lines.append berturut-turut, menghasilkan kalimat terpotong/duplikat.",
+      "evidence": "Baris 1048-1049",
+      "code_location": "lia_engine.py _structured_answer",
+      "target_fix": "Gabungkan menjadi satu pesan utuh, hindari pengulangan",
+      "test_method": "Cek output fallback tidak mengandung kalimat terpotong atau duplikat"
+    },
+    {
+      "id": "AF-009",
+      "classification": "NEEDS_FIX",
+      "area": "Halaman PDF = 0 pada structured result",
+      "location": "nusantara-vps/lia_engine.py:_search_structured_sops (page_no=0)",
+      "finding": "Hasil structured SOP selalu page_no=0, melanggar aturan 'Tidak ada halaman PDF 0'.",
+      "evidence": "Baris 563: \"page_no\": 0",
+      "code_location": "lia_engine.py _search_structured_sops",
+      "target_fix": "Gunakan page_no 1-based dari evidence_pages atau chunk_index+1",
+      "test_method": "Citation validation: pastikan tidak ada pdf_page 0 pada semua skenario PASS"
+    },
+    {
+      "id": "AF-010",
+      "classification": "NEEDS_EVIDENCE",
+      "area": "Source PDF hilang untuk 2 SOP",
+      "location": "data/knowledge/source/PIAK_02.pdf, PIAK_04.pdf",
+      "finding": "PIAK_02.md dan PIAK_04.md tersedia tetapi file PDF aslinya tidak ada di source directory. Tidak dapat verifikasi SHA-256 PDF, pdf_page, printed_page.",
+      "evidence": "Hash scan data/knowledge/source — PIAK_02 pdf=NO, PIAK_04 pdf=NO",
+      "code_location": "data/knowledge/source/",
+      "target_fix": "Restore PDF asli atau tandai evidence PIAK_02/PIAK_04 sebagai NEEDS_EVIDENCE; jangan gunakan untuk expected answer final",
+      "test_method": "Verifikasi keberadaan PDF 42/42; dokumentasikan kesiapan coverage"
+    },
+    {
+      "id": "AF-011",
+      "classification": "NEEDS_EVIDENCE",
+      "area": "Master Q&A existing (210 skenario)",
+      "location": "scripts/sync/benchmark/results/master_benchmark_results.jsonl",
+      "finding": "2 REVIEW masih belum diselesaikan. Root cause aktual belum diketahui (apakah extraction, structured knowledge, retrieval, expected answer, atau evaluator).",
+      "evidence": "master_benchmark_summary.json (208 PASS, 2 REVIEW)",
+      "code_location": "scripts/sync/benchmark/results/",
+      "target_fix": "Selesaikan 2 REVIEW melalui WP-03 remediation sebelum WP-04",
+      "test_method": "Re-run 2 skenario REVIEW, klasifikasikan root cause, perbaiki record yang bermasalah"
+    },
+    {
+      "id": "AF-012",
+      "classification": "RUNTIME_BLOCKED",
+      "area": "Ollama model tersedia di runtime",
+      "location": "nusantara-vps/lia_engine.py OllamaEngine",
+      "finding": "Ollama llama3.2:1b tidak terbukti tersedia di VPS (fallback struktural sudah ada). Deep Path LLM tidak dapat diuji tanpa model.",
+      "evidence": ".env OLLAMA_MODEL=llama3.2:1b; lean report menyatakan fallback struktural",
+      "code_location": "lia_engine.py OllamaEngine, _should_use_llm",
+      "target_fix": "Pastikan fallback struktural bekerja; Deep Path hanya jika model tersedia",
+      "test_method": "Jalankan skenario tanpa Ollama; pastikan fallback jawaban benar dan tidak palsu"
+    },
+    {
+      "id": "AF-013",
+      "classification": "OUT_OF_SCOPE",
+      "area": "OCR ulang seluruh SOP",
+      "location": "data/knowledge/source/*.pdf",
+      "finding": "Kontrak dilarang OCR ulang seluruh SOP tanpa alasan. .md yang sudah diekstrak cukup sebagai evidence.",
+      "evidence": "Kontrak WP-01 'Jangan mengulang audit menyeluruh'",
+      "code_location": "Tidak ada",
+      "target_fix": "Tidak perlu tindakan",
+      "test_method": "Tidak perlu"
+    },
+    {
+      "id": "AF-014",
+      "classification": "NEEDS_FIX",
+      "area": "Master Q&A dataset & evaluator belum ada",
+      "location": "(belum ada file)",
+      "finding": "Belum ada master_qa_generator.py, ground_truth_validator.py, semantic_evaluator.py, citation_validator.py, answer_composer.py, answer_quality_gate.py, benchmark_runner.py, root_cause_classifier.py. Belum ada dataset 420 skenario.",
+      "evidence": "Tidak ada file master_qa_* di repository",
+      "code_location": "(baru akan dibuat)",
+      "target_fix": "Implementasikan WP-04 s.d. WP-18 sesuai kontrak",
+      "test_method": "Unit test setiap modul; jalankan benchmark 420 skenario melalui runtime"
+    }
+  ],
+  "rollback_point": "commit ad082ba9 (codex/restructure-20261124) — 208/210 PASS, core engine intact",
+  "status": "BACKLOG_CAPTURED"
+}

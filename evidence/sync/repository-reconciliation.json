@@ -1,0 +1,80 @@
+{
+  "reconciliation": {
+    "timestamp": "2026-12-02T10:45:00+07:00",
+    "phase": "2",
+    "phase_name": "GITHUB_REPOSITORY_RECONCILIATION",
+    "status": "COMPLETED"
+  },
+  "repository": {
+    "root_directory": "C:\\Users\\dmaza\\mcp-starter",
+    "git_remote": "https://github.com/dimasaji/mcp-nusantara.git",
+    "active_branch": "codex/restructure-20261124",
+    "local_head_commit": "f7e74f947f6db14cafda00ecd447948862e5c01f",
+    "remote_head_commit": "f7e74f947f6db14cafda00ecd447948862e5c01f",
+    "remote_branch": "origin/codex/restructure-20261124",
+    "commit_comparison": {
+      "local_ahead_count": 0,
+      "remote_ahead_count": 0,
+      "diverged": false
+    },
+    "branch_sync_status": "UP_TO_DATE"
+  },
+  "worktree": {
+    "modified_files_count": 6,
+    "modified_files": [
+      "backend/app/hermes/agent.py",
+      "backend/app/knowledge/document_tools.py",
+      "backend/app/knowledge/engine.py",
+      "backend/app/knowledge/grounding.py",
+      "backend/app/security/v1_knowledge.py",
+      "frontend/src/router.tsx"
+    ],
+    "staged_files_count": 0,
+    "staged_files": [],
+    "untracked_files_count": 228,
+    "untracked_samples": [
+      "Modelfile",
+      "PC_VPS_RECONCILIATION_REPORT.md",
+      "V1_STABILIZATION_VERDICT.md",
+      "docs/audit/",
+      "nusantara-models/",
+      "tools/cloudflared.exe",
+      "evidence/sync/environment-audit.json"
+    ],
+    "is_dirty": true
+  },
+  "stash": {
+    "stash_count": 3,
+    "stash_samples": [
+      "stash@{0}: On codex/fullroot-control-20261007: wip-autopilot",
+      "stash@{1}: On codex/fullroot-control-20261007: wip-stash-before-rebase",
+      "stash@{2}: WIP on codex/fullroot-control-20261007: 99a4d2db feat: OCR ground truth files for 5 SOPs"
+    ]
+  },
+  "classification": {
+    "condition": "DIRTY_WORKTREE",
+    "description": "Branch sinkron dengan remote (0 commit selisih), tetapi working tree memiliki perubahan lokal yang belum disimpan (6 file dimodifikasi, 228 file tidak terlacak).",
+    "requires_action": true,
+    "action": "Amankan perubahan lokal sebelum integrasi. Tidak ada overwrite otomatis."
+  },
+  "integration_branch": {
+    "recommended": "codex/restructure-20261124",
+    "reason": "Branch aktif saat ini, commit lokal dan remote identik, riwayat development terverifikasi.",
+    "is_latest_by_time_best": false,
+    "note": "Branch terbaru secara waktu bukan otomatis berarti branch terbaik. Branch ini dipilih karena commit lokal dan remote sama, tidak ada divergensi."
+  },
+  "fast_forward_possible": true,
+  "conflict_detected": false,
+  "rules_applied": [
+    "Jangan menjalankan git reset --hard, git clean -fd, atau force push secara otomatis.",
+    "Jangan menimpa perubahan lokal yang belum diamankan.",
+    "Amankan seluruh perubahan lokal sebelum integrasi.",
+    "Gunakan fast-forward update apabila memungkinkan."
+  ],
+  "next_steps": [
+    "1. Commit atau stash 6 file yang dimodifikasi untuk menyimpan perubahan lokal.",
+    "2. Evaluasi 228 file tidak terlacak: mana yang perlu di-commit, mana yang harus tetap lokal (backup, model, secrets).",
+    "3. Setelah bekerja bersih, lakukan fast-forward pull dari origin.",
+    "4. Implementasikan Sync Agent untuk mengelola proses ini secara otomatis dan terkontrol."
+  ]
+}

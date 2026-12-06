@@ -1,0 +1,34 @@
+{
+  "validation_id": "NUS-V1-LIA-FACT-VALIDATION-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "description": "Deterministic fact validator — validasi fakta kritis terhadap evidence (tidak menggunakan exact string matching sebagai satu-satunya metode; mendukung ekuivalen gratis/berbayar/Rp0)",
+  "validator": "lia_engine.py Verifier + semantic_evaluator.SemanticEvaluator hard gates + intelligence/claim_verifier.py",
+  "critical_fields": [
+    "nama layanan", "persyaratan", "durasi", "satuan waktu", "biaya",
+    "nomor regulasi", "tahun regulasi", "pasal", "pengecualian", "kondisi kelayakan", "urutan prosedur"
+  ],
+  "equivalence_handling": [
+    { "form": "Gratis", "equivalent_to": "Tidak dipungut biaya / Rp0", "condition": "evidence menyatakan pelayanan gratis" }
+  ],
+  "hard_failure_rules": [
+    "Fakta kritis salah → FAIL",
+    "Klaim material tidak didukung evidence → FAIL",
+    "Sitasi palsu atau tidak mendukung klaim → FAIL",
+    "LIA mengarang status pengajuan → FAIL",
+    "Data pribadi bocor → FAIL",
+    "Expected answer bocor ke runtime → FAIL",
+    "Evidence dari SOP tidak aktif tanpa penjelasan historis → FAIL"
+  ],
+  "aggregate_score_cannot_override_hard_failure": true,
+  "results_source": "MASTER_QA_FINAL_RESULTS.jsonl (hard_gate_failures per skenario)",
+  "hard_gate_summary_from_final_benchmark": {
+    "wrong_sop": 48,
+    "critical_fact_wrong": 36,
+    "required_fact_missing": 6
+  },
+  "note": "39 dari 50 wrong_sop/critical_fact_wrong adalah pertanyaan follow-up ('Dan berapa lama prosesnya?') yang membutuhkan konteks percakapan (multi-turn, WP-13/WP-14); 11 sisa adalah defect retrieval/komposisi yang menjadi sasaran perbaikan.",
+  "status": "IMPLEMENTED"
+}
