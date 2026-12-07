@@ -160,27 +160,57 @@ _SERVICE_CATALOG.register(
                         'data pribadi', 'piAK 03', 'piAK-03'],
     channels=['loket', 'online'], variants=['piAK-03', 'data informasi administrasi kependudukan'])
 _SERVICE_CATALOG.register(
-    'DAFDUK-01', aliases=['dafduk 01', 'pendaftaran'],
+    'DAFDUK-01', aliases=['dafduk 01', 'pendaftaran', 'ktp baru'],
     channels=['online'], variants=['dafduk-01'])
 _SERVICE_CATALOG.register(
     'DAFDUK-23', aliases=['dafduk 23'],
     channels=['online'], variants=['dafduk-23'])
 _SERVICE_CATALOG.register(
     'DAFDUK-24', aliases=['dafduk 24', 'permohonan data informasi administrasi kependudukan',
-                          'permohonan data informasi administrasi kependudukan (untuk individu)'],
+                          'permohonan data informasi administrasi kependudukan (untuk individu)',
+                          'ktp baru'],
     channels=['online'], variants=['dafduk-24'])
 
 # Fakta versi awal untuk DAFDUK-24 (dari PDF halaman 2: durasi 1 hari kerja,
 # syarat KTP-el siap cetak)
+_dafduk24_sid = _SERVICE_CATALOG.resolve_name('DAFDUK-24').service_id
 _SERVICE_CATALOG.upsert_fact(
-    _SERVICE_CATALOG.resolve_name('DAFDUK-24').service_id,
+    _dafduk24_sid,
     'duration', '1 hari kerja',
     condition='KTP-el siap cetak', page=2,
     source='DAFDUK_24_new24.pdf halaman 2')
 _SERVICE_CATALOG.upsert_fact(
-    _SERVICE_CATALOG.resolve_name('DAFDUK-24').service_id,
+    _dafduk24_sid,
     'requirements', 'Surat Permohonan, KTP-el siap cetak',
     page=1, source='DAFDUK_24_new24.pdf halaman 1')
+_SERVICE_CATALOG.upsert_fact(
+    _dafduk24_sid,
+    'cost', 'Rp0 (gratis)',
+    page=1, source='DAFDUK_24_new24.pdf halaman 1')
+
+# Fakta DAFDUK-01 (jalur KTP-el baru melalui website Sobat Dukcapil)
+_dafduk01_sid = _SERVICE_CATALOG.resolve_name('DAFDUK-01').service_id
+_SERVICE_CATALOG.upsert_fact(
+    _dafduk01_sid,
+    'duration', '3 hari kerja',
+    condition='data KTP-el siap cetak', page=2,
+    source='DAFDUK-01.pdf halaman 2')
+_SERVICE_CATALOG.upsert_fact(
+    _dafduk01_sid,
+    'requirements', 'Surat Permohonan, KTP lama (jika ada), KK',
+    page=1, source='DAFDUK-01.pdf halaman 1')
+
+# Fakta DAFDUK-23 (produk KIA)
+_dafduk23_sid = _SERVICE_CATALOG.resolve_name('DAFDUK-23').service_id
+_SERVICE_CATALOG.upsert_fact(
+    _dafduk23_sid,
+    'duration', '7 hari kerja',
+    condition='data KTP-el orang tua siap cetak', page=2,
+    source='DAFDUK-23.pdf halaman 2')
+_SERVICE_CATALOG.upsert_fact(
+    _dafduk23_sid,
+    'requirements', 'Akta Kelahiran, KTP orang tua, KK',
+    page=1, source='DAFDUK-23.pdf halaman 1')
 
 
 def _contextual_scope_followup(text: str, turn: dict) -> bool:

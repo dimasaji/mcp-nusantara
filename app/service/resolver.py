@@ -88,15 +88,36 @@ class ServiceResolver:
         q = user_input.strip()
         q_low = q.casefold()
 
-        # 1. Lookup eksak: ID stabil atau alias yang cocok persis
-        exact = self._exact_match(q_low)
-        if exact is not None:
+        # 1. Lookup eksak: ID stabil atau nama resmi yang cocok persis
+        entry = self.catalog.resolve_name(q_low)
+        if entry is not None:
             return ResolutionResult(
-                service=exact,
-                service_id=exact.service_id,
+                service=entry,
+                service_id=entry.service_id,
                 match_type='exact',
                 confidence=1.0,
-                topic_hint=self._topic_hint(exact.service_id),
+                topic_hint=self._topic_hint(entry.service_id),
+            )
+        # Jika alias ambigu (banyak kandidat), ajukan klarifikasi.
+        ambiguous = self.catalog.resolve_ambiguous_aliases(q_low)
+        if ambiguous is not None:
+            return ResolutionResult(
+                service=None,
+                service_id=None,
+                match_type='ambiguous',
+                confidence=0.0,
+                clarification=self._build_clarification(ambiguous),
+                candidates=ambiguous,
+            )
+        # Coba sebagai service_id
+        entry = self.catalog.resolve_id(q_low)
+        if entry is not None:
+            return ResolutionResult(
+                service=entry,
+                service_id=entry.service_id,
+                match_type='exact',
+                confidence=1.0,
+                topic_hint=self._topic_hint(entry.service_id),
             )
 
         # 2. Lookup lexical: kata kunci topik. Jika satu kandidat, kembalikan.
@@ -166,6 +187,10 @@ class ServiceResolver:
         entry = self.catalog.resolve_name(q_low)
         if entry is not None:
             return entry
+        # Jika alias ambigu (banyak kandidat), jangan diam-diam pilih salah satu.
+        ambiguous = self.catalog.resolve_ambiguous_aliases(q_low)
+        if ambiguous is not None:
+            return None  # Akan ditangani sebagai ambiguous di pemanggil
         # Coba sebagai service_id
         entry = self.catalog.resolve_id(q_low)
         if entry is not None:
