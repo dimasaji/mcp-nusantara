@@ -426,7 +426,7 @@ def _extract_segment(text: str, section: str) -> str:
         "waktu_penyelesaian": r"(?i)waktu pelayanan\s*:",
         "biaya": r"(?i)biaya\s*:",
         "output_layanan": r"(?i)(output|hasil)\s*:",
-        "dasar_hukum": r"(?i)dasar hukum\s*:",
+        "dasar_hukum": r"(?i)dasar hukum\s*:?",
         "pelaksana": r"(?i)(pelaksana|petugas|penanggung jawab)\s*:",
         "prosedur": r"(?i)(prosedur|proses)\s*:",
     }
@@ -1080,6 +1080,41 @@ SOP_KEYWORD_TO_CANONICAL: dict[str, str] = {
     # --- CAPIL_01: Akta kelahiran via Tangerang Live ---
     "TANGERANG LIVE": "DOC-SHA256-f9ad8a5dbdc7e16570122966ccad6dcfc3c36f447385789ae9b051a0838d7f1f",
     "APLIKASI TANGERANG LIVE": "DOC-SHA256-f9ad8a5dbdc7e16570122966ccad6dcfc3c36f447385789ae9b051a0838d7f1f",
+    # --- DAFDUK_09: SKPWNI via website ---
+    "SKPWNI": "DOC-SHA256-164f2bbacaa081a7b6d02b850c993cb749df6c9b8d92da8e239d8d08dff2798a",
+    "PERPINDAHAN PENDUDUK WNI": "DOC-SHA256-164f2bbacaa081a7b6d02b850c993cb749df6c9b8d92da8e239d8d08dff2798a",
+    # --- DAFDUK_08: Legalisir KTP-el via Dropbox ---
+    "LEGALISIR KTP-EL": "DOC-SHA256-1f3d6ae3cb4a1953aa918e13d841e99a389247663957ea300367755a2451d1be",
+    "LEGALISIR KARTU TANDA": "DOC-SHA256-1f3d6ae3cb4a1953aa918e13d841e99a389247663957ea300367755a2451d1be",
+    # --- CAPIL_02: Akta kelahiran online ---
+    "AKTA KELAHIRAN ONLINE": "DOC-SHA256-282658f23a8578ca50b1135a589449635681cdadb725fc957e52355b959a7244",
+    # --- CAPIL_19: Pelaporan perkawinan luar negeri ---
+    "PELAPORAN PERKAWINAN": "DOC-SHA256-44ca04908a66af03f944d3e42f1df70add5ed72d87a150e8f4595692d76fc808",
+    # --- CAPIL_14: Pelaporan kematian luar negeri ---
+    "PELAPORAN KEMATIAN": "DOC-SHA256-4a4299ca45b38bc74f68b526885598dd28b6be398a10edf28453885e5629ed94",
+    # --- PIAK_01: Dasar hukum kualifikasi ---
+    "DASAR HUKUM KUALIFIKASI": "DOC-SHA256-55e8c2f39d6bb93d52609607432aef6c0f5f36c6f8d3b4c6dcf111f55383ea51",
+    # --- CAPIL_17: Pembatalan perkawinan ---
+    "PEMBATALAN PERKAWINAN": "DOC-SHA256-7392fda99ceb2b7dfa209c7a8f28bac8dc8ea75220626a93aa2476fecfad4421",
+    # --- CAPIL_13: CAK3P akta kematian ---
+    "CAK3P AKTA KEMATIAN": "DOC-SHA256-97d22340a35af502e49490caca37787ecbb1505abe3fb28f7554f515cae984e8",
+    # --- CAPIL_24: Legalisir akta ---
+    "LEGALISIR AKTA-AKTA": "DOC-SHA256-9d3556a569103012f2baff2fd1d75c3f335225dbbdf8e3bf6316d928336436ee",
+    # --- CAPIL_04: Pelaporan kelahiran luar negeri ---
+    "PELAPORAN KELAHIRAN": "DOC-SHA256-b8a5ba5335343c342d8564da6b7dbc3a1c8835ad6080125085009bcee03a237c",
+    # --- CAPIL_23: Pelaporan perceraian luar negeri ---
+    "PELAPORAN PERCERAIAN": "DOC-SHA256-bcf8fd46ee58077bd320e52baf9ec222df0435cbb1b786192016254abd3567dd",
+    # --- DAFDUK_12: Perpindahan penduduk WNA ---
+    "PERPINDAHAN PENDUDUK WNA": "DOC-SHA256-d2ce440c3df0173885908ef1780d6ead2bcec9c7c93207ac9a76d31a22b16b29",
+    # --- DAFDUK_03: Perubahan foto tanda tangan ---
+    "KTP-EL KARENA PERUBAHAN": "DOC-SHA256-d3698677eaf125158236fa59a3199cfe2b08c1a9eb7b7f99620f07a59af6aef5",
+    # --- CAPIL_05: Kutipan ke II akta kelahiran ---
+    "KUTIPAN KE II AKTA KELAHIRAN": "DOC-SHA256-d39f5a4d4cc0f3f7fb686d4923a67a1670ada364a989179fb9b61c1d3d0fea38",
+    # --- CAPIL_22: Kutipan ke II akta perceraian ---
+    "KUTIPAN KE II AKTA PERCERAIAN": "DOC-SHA256-e01ea0890155a64d880da410caa2efbf8fadaed8d56764e458f92ed488cdfd37",
+    # --- DAFDUK_16: Kartu keluarga baru ---
+    "KARTU KELUARGA BARU": "DOC-SHA256-e490bcbe862ae427f0fbe75968e3b235556f15037eddf6e62d46496edfa67c95",
+    # --- PIAK_03: Permohonan data pribadi ---
     "PERMOHONAN DATA PRIBADI": "PIAK_03",
     "PERSYARATAN PERMOHONAN DATA PRIBADI": "PIAK_03",
     "PERMOHONAN DATA PRIBADI UNTUK INDIVIDU": "PIAK_03",
@@ -2307,8 +2342,9 @@ class LiaEngine:
                         val = getattr(structured, "biaya", None) or ""
                     if not val and source_file:
                         # Coba cari structured SOP melalui source_file
+                        _sf = str(source_file or "").replace(".md", "").replace(".pdf", "")
                         for sop in all_sops.values():
-                            if sop.source_file == source_file:
+                            if str(sop.source_file or "").replace(".md", "").replace(".pdf", "") == _sf:
                                 val = getattr(sop, "biaya", None) or ""
                                 structured = sop
                                 break
@@ -2402,6 +2438,15 @@ class LiaEngine:
                         val = getattr(structured, "legal_references", None) or ""
                         if val:
                             content_parts.append(val)
+                    elif source_file:
+                        # Fallback: cari structured SOP melalui source_file (extension-agnostik)
+                        _sf = str(source_file or "").replace(".md", "").replace(".pdf", "")
+                        for sop in all_sops.values():
+                            if str(sop.source_file or "").replace(".md", "").replace(".pdf", "") == _sf:
+                                val = getattr(sop, "legal_references", None) or ""
+                                if val:
+                                    content_parts.append(val)
+                                break
                 elif category == "biaya":
                     # Biaya dari verified fact store (satu fakta per versi).
                     _doc_id = str(top.get("document_id")) if top else ""
