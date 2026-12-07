@@ -131,7 +131,7 @@ def test_projection_matches_aligned_ui_contract():
     assert public['grounding']['unsupported_sentences'] == []
     assert public['evidence'][0]['chunk'] == ''
     assert public['evidence'][0]['pages'] == [1]
-    assert 'block_ids' not in public['evidence'][0]
+    assert public['evidence'][0]['block_ids'] == []
 
 
 def test_projection_drops_internal_fields():

@@ -1,29 +1,30 @@
 """Outbound privacy tests with synthetic internal state; no model/DB mutation."""
-from copy import deepcopy
-from contextlib import contextmanager
-from types import SimpleNamespace
 import json
 import sqlite3
+from contextlib import contextmanager
+from copy import deepcopy
+from types import SimpleNamespace
 
+import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
-import pytest
 
 from app.api import routes
 from app.main import app
 from app.trust.schemas import RiskLevel, TrustAssessment
 
-
 PRIVATE = "INTERNAL_SENTINEL_7219"
 ROOT_KEYS = {
-    "session_id", "response", "trust", "model", "provider_status", "latency_ms",
-    "grounding", "understanding", "problem", "evidence", "timestamp",
+    "session_id", "request_id", "response", "trust", "model", "provider_status",
+    "latency_ms", "grounding", "understanding", "problem", "evidence", "timestamp",
 }
 TRUST_KEYS = {
     "supports_claim", "confidence", "risk_level", "requires_human",
     "evidence_count", "evidence_available",
 }
+GROUNDING_KEYS = {"enabled", "grounded", "reason", "unsupported_sentences"}
+EVIDENCE_KEYS = {"document_id", "title", "chunk", "score", "pages", "block_ids"}
 
 
 def internal_context():
@@ -62,11 +63,11 @@ def sample_payload():
 def assert_public(data):
     assert set(data) == ROOT_KEYS
     assert set(data["trust"]) == TRUST_KEYS
-    assert set(data["grounding"]) == {"enabled", "grounded", "reason"}
+    assert set(data["grounding"]) == GROUNDING_KEYS
     assert set(data["understanding"]) == {"intent"}
     assert set(data["problem"]) == {"goal"}
     for item in data["evidence"]:
-        assert set(item) == {"document_id", "title", "chunk", "score"}
+        assert set(item) == EVIDENCE_KEYS
     assert PRIVATE not in json.dumps(data)
 
 
@@ -112,8 +113,8 @@ def test_oversized_citation_is_removed_without_mutating_source():
 @pytest.fixture
 def controlled_pipeline(monkeypatch, tmp_path):
     monkeypatch.setenv("NUSANTARA_ADMIN_TOKEN", "projection-fixture")
-    from app.memory.engine import MemoryEngine
     from app.core.nusantara_config import load_nusantara_config
+    from app.memory.engine import MemoryEngine
     configuration = load_nusantara_config(overrides={'llm': {'provider': 'ollama'}})
     monkeypatch.setattr(type(routes.settings), 'configuration_snapshot', lambda self: (configuration, 0))
     state = {"available": True, "reject": False, "empty": False,
