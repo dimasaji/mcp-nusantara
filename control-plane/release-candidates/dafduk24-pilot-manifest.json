@@ -27,9 +27,9 @@
   },
   "e4_release_status": {
     "status": "DITUNDA",
-    "reason": "101 tes backend gagal (pre-existing: otorisasi 38, kontrak chat 12, arsip hilang 30 error, model hilang 8, lainnya 13). Publikasi DAFDUK-24 BLOCKED_SOURCE menunggu approval pemilik.",
+    "reason": "101 tes backend gagal (pre-existing). DAFDUK-24 dipublikasikan. 38 PDF scan perlu OCR (tidak tersedia: tesseract, torch, docling). Disk 98% penuh, tidak dapat install dependensi OCR.",
     "backend_tests": "1540 passed, 101 failed, 63 skipped, 30 errors",
-    "frontend_tests": "218 passed, 3 failed (JSON docs/reports hilang)"
+    "frontend_tests": "218 passed, 3 failed"
   },
   "documents": [
     {
@@ -71,5 +71,51 @@
     "Perbaiki 101 tes backend gagal sebelum rilis V1",
     "Jalankan DAFDUK-01 sebagai regresi setelah pilot lulus",
     "Perluasan ke 42 SOP menunggu hasil pilot"
+  ],
+  "wp5_expansion": {
+    "total_pdf": 43,
+    "in_kb": 7,
+    "not_in_kb": 36,
+    "scanned_need_ocr": 38,
+    "text_pdf_ingested": 5,
+    "blocker": "38 PDF scan perlu OCR (tesseract/torch/docling tidak tersedia, disk 98% penuh)",
+    "recommendation": "Install torch + docling + tesseract, lalu ingest 38 PDF scan, lalu lakukan acceptance test per SOP"
+  },
+  "documents_final": [
+    {
+      "source_id": "DAFDUK-01",
+      "status": "IN_KB",
+      "chunks": 3
+    },
+    {
+      "source_id": "DAFDUK-02",
+      "status": "IN_KB",
+      "chunks": 2
+    },
+    {
+      "source_id": "DAFDUK-24",
+      "status": "IN_KB_PUBLISHED",
+      "chunks": 2
+    },
+    {
+      "source_id": "PIAK-03",
+      "status": "IN_KB",
+      "chunks": 2
+    },
+    {
+      "source_id": "PIAK-02",
+      "status": "IN_KB",
+      "chunks": 8
+    },
+    {
+      "source_id": "PIAK-04",
+      "status": "IN_KB",
+      "chunks": 10
+    },
+    {
+      "source_id": "PERMOHONAN-DATA_PRIBADI",
+      "status": "IN_KB",
+      "chunks": 8
+    }
   ]
 }
