@@ -561,6 +561,86 @@ class HermesAgent:
         if not conversation and repeated_text is None and not getattr(request, 'sop_version', None):
             previous_doc_id = previous.get('document_id') if isinstance(previous, dict) else None
             previous_topic = previous.get('topic') if isinstance(previous, dict) else ''
+            previous_service_ctx = previous.get('service_context') if isinstance(previous, dict) else None
+
+            # Jika ada klarifikasi yang tertunda dari gilisan sebelumnya, gunakan
+            # jawaban pengguna untuk mempersempit pilihan kandidat yang disimpan.
+            if (isinstance(previous_service_ctx, dict)
+                    and previous_service_ctx.get('pending_clarification')):
+                candidate_ids = previous_service_ctx.get('candidate_service_ids', [])
+                candidate_names = previous_service_ctx.get('candidate_service_names', [])
+                q_low = request.user_input.strip().casefold()
+                matched = None
+                for cid, cname in zip(candidate_ids, candidate_names):
+                    entry = _SERVICE_CATALOG.resolve_id(cid)
+                    if entry is None:
+                        continue
+                    keys = {entry.official_name.casefold()}
+                    keys.update(a.casefold() for a in entry.aliases)
+                    keys.update(v.casefold() for v in entry.variants)
+                    if q_low in keys or any(k and k in q_low for k in keys):
+                        matched = entry
+                        break
+                if matched is not None:
+                    # Pengguna memilih salah satu kandidat secara eksplisit.
+                    resolution = ResolutionResult(
+                        service=matched,
+                        service_id=matched.service_id,
+                        match_type='exact',
+                        confidence=1.0,
+                        topic_hint=matched.official_name,
+                    )
+                else:
+                    # Tidak ada kecocokan — tetapkan sebagai ambigu dan minta klarifikasi ulang.
+                    from app.knowledge.grounding import GroundingResult
+                    clarification = previous_service_ctx.get(
+                        'clarification_question', 'Layanan apa yang Anda maksud?')
+                    ambiguous_candidates = [
+                        _SERVICE_CATALOG.resolve_id(cid)
+                        for cid in candidate_ids if _SERVICE_CATALOG.resolve_id(cid)
+                    ]
+                    grounding_result = GroundingResult(
+                        clarification, False, 'clarify_needs_service', [])
+                    await _run_sync_v1(_gate_integration.remember_response,
+                        session_id=request.session_id, response=clarification,
+                        service_context={
+                            'pending_clarification': True,
+                            'candidate_service_ids': candidate_ids,
+                            'candidate_service_names': candidate_names,
+                            'clarification_question': clarification,
+                        })
+                    return V1CoreResult(payload={
+                        'developer_core': await _run_sync_v1(_developer_core.runtime_snapshot,
+                            session_id=request.session_id, user_input=request.user_input,
+                            gate_pipeline={}, provider_status='local_rule',
+                            latency_ms=0, grounded=False),
+                        'session_id': request.session_id,
+                        'policy': None,
+                        'trust': {
+                            'supports_claim': False, 'confidence': 0.0,
+                            'risk_level': 'high', 'requires_human': True,
+                            'evidence_count': 0, 'evidence_available': False,
+                        },
+                        'handoff': None, 'mcp': None,
+                        'response': clarification,
+                        'gate_pipeline': {},
+                        'model': provider.model, 'provider_status': 'local_rule',
+                        'latency_ms': 0,
+                        'grounding': {
+                            'enabled': True, 'grounded': False,
+                            'reason': 'clarify_needs_service',
+                            'unsupported_sentences': [],
+                        },
+                        'sop_intent_hint': {
+                            'status': 'DISABLED_OR_FALLBACK',
+                            'label': None, 'probability': None, 'margin': None,
+                        },
+                        'understanding': {'intent': initial_intent},
+                        'problem': {'goal': clarification},
+                        'evidence': [],
+                        'timestamp': datetime.now(UTC).isoformat(),
+                    }, intent_name=initial_intent, response_policy='clarify')
+
             resolution = resolve_service(
                 request.user_input, _SERVICE_CATALOG,
                 previous_service_id=previous_doc_id,
@@ -574,12 +654,21 @@ class HermesAgent:
             }
             if resolution.match_type == 'ambiguous':
                 # Dua kandidat mirip -> ajukan satu klarifikasi spesifik.
+                # Simpan kandidat ke sesi agar jawaban susulan dapat mempersempit pilihan.
                 from app.knowledge.grounding import GroundingResult
                 clarification = resolution.clarification or 'Layanan apa yang Anda maksud?'
+                candidate_ids = [c.service_id for c in (resolution.candidates or [])]
+                candidate_names = [c.official_name for c in (resolution.candidates or [])]
                 grounding_result = GroundingResult(
                     clarification, False, 'clarify_needs_service', [])
                 await _run_sync_v1(_gate_integration.remember_response,
-                    session_id=request.session_id, response=clarification)
+                    session_id=request.session_id, response=clarification,
+                    service_context={
+                        'pending_clarification': True,
+                        'candidate_service_ids': candidate_ids,
+                        'candidate_service_names': candidate_names,
+                        'clarification_question': clarification,
+                    })
                 return V1CoreResult(payload={
                     'developer_core': await _run_sync_v1(_developer_core.runtime_snapshot,
                         session_id=request.session_id, user_input=request.user_input,

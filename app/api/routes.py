@@ -1358,9 +1358,11 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                         'evidence': [{'document_id': e.get('document_id'), 'title': e.get('title', ''), 'chunk': '', 'score': e.get('score', 0.0), 'pages': e.get('pages', []), 'block_ids': e.get('block_ids', [])} for e in _lg_evidence],
                         'timestamp': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(),
                     }, intent_name=_wf_result.get('intent', 'unknown'), request_id=request.request_id)
-                    # Skip validate_response in LangGraph path (versions not tracked)
+                    # LangGraph path MUST use the same validation gate as Hermes:
+                    # validate_response with source_versions binding. No bypass.
+                    knowledge.validate_response(public)
                     if not _record_chat_result(request.session_id, request.user_input, request_id=request_id, answer=public,
-                                               source_versions={}):
+                                               source_versions=knowledge.source_versions(public)):
                         raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
                     return public
             except Exception as _lg_exc:
