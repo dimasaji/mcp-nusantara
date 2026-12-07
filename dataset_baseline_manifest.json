@@ -1,0 +1,19 @@
+{
+  "contract": "NUS-V1-LIA-RUNTIME-INTELLIGENCE-MASTER-001",
+  "article": "04",
+  "created_at": "2026-12-04T00:00:00+00:00",
+  "branch": "codex/restructure-20261124",
+  "head_commit": "c7a0ecca",
+  "dataset": {
+    "master_qa_dataset.jsonl": {"sha256": "20978c7d874ca6fe7c3003f851ae87072b7d0741260c013320194a4483b4b6e9", "lines": 525},
+    "master_qa_dataset.validated.jsonl": {"sha256": "3a58d4210015cbe6518c7822558a4eb1e2d50d8ece1b12e0a82cb340ba4d6753", "lines": 525},
+    "master_qa_development.jsonl": {"sha256": "5757cac863d56758e7ba38ebc50312734377fa5559bd2de16f5628d35a238a31", "lines": 165},
+    "master_qa_validation.jsonl": {"sha256": "04e41da904ccae2b038c16bbd54c21da9cf141e66d23a697f8e02ac09e76ffa2", "lines": 185},
+    "master_qa_holdout.jsonl": {"sha256": "8abbe20f4a14fc5e7ed191238a10f901adf8f10afd869cf84195a9114ec9a9dd", "lines": 175},
+    "dataset_manifest.json": {"sha256": "5c48d60d896535aec7cc4fada371c3201b53a9f1780adf38dce0861f3f0b9de2", "lines": 39},
+    "ground_truth_validation_report.json": {"sha256": "2c7f2fee0dc7d6284c3ed961c58a73ece657ca8613a008b09812ad9e9cba75e9", "lines": 11057},
+    "qa_dataset_validation_report.json": {"sha256": "a2375c8610c7ae28e74feb5c1b3d7977f52cf14b53aca94af709d4f1c9f81e42", "lines": 3193}
+  },
+  "totals": {"total_scenarios": 525, "development": 165, "validation": 185, "holdout": 175, "sop_coverage": 42},
+  "note": "Dataset frozen. Expected answers must NOT be exposed to LIA runtime."
+}

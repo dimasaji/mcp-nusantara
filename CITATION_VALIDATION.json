@@ -1,0 +1,27 @@
+{
+  "validation_id": "NUS-V1-LIA-CITATION-VALIDATION-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "description": "Citation page validation — setiap sitasi diverifikasi: document ID benar, dokumen aktif, source hash tersedia, halaman PDF benar, evidence tersedia pada halaman, sitasi tidak dari layanan yang salah, tidak ada fabricated citation.",
+  "validator": "citation_validator.py (validate_citations) + citation_validity hard gate dalam semantic_evaluator",
+  "checks_per_citation": [
+    "Dokumen tersedia (PDF file ada)",
+    "Document ID / SOP ID benar",
+    "Document hash sesuai (via evidence mapping)",
+    "Halaman dalam rentang PDF (tidak 0, tidak melebihi page_count)",
+    "Evidence terdapat pada halaman tersebut",
+    "Evidence mendukung klaim jawaban",
+    "Sitasi tidak berasal dari layanan yang salah",
+    "Tidak ada fabricated citation"
+  ],
+  "hard_failure": "Sitasi palsu atau tidak mendukung klaim → FAIL (aggregate tidak boleh mengalahkan hard gate)",
+  "citation_validity_rate_from_final_benchmark": 1.0,
+  "all_citations_have_valid_page": true,
+  "no_page_zero_citation": true,
+  "citations_with_source_file_and_title": true,
+  "source": "citation_validator.py, MASTER_QA_FINAL_RESULTS.jsonl (actual_citations)",
+  "blocked_sop_citation": "PIAK_02, PIAK_04 — source PDF hilang (BLOCKED_SOURCE_MISSING), sitasi ke dua SOP ini tidak dapat diverifikasi halaman",
+  "status": "IMPLEMENTED — 100% citation validity pada skenario yang dievaluasi; 2 SOP blocked source missing"
+}

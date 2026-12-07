@@ -1,4 +1,4 @@
-﻿"""Phase 20 - pemindai secret statis. Temuan tidak pernah menampilkan nilai secret."""
+"""Phase 20 - pemindai secret statis. Temuan tidak pernah menampilkan nilai secret."""
 from __future__ import annotations
 
 import os

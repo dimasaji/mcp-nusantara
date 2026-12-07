@@ -1,4 +1,4 @@
-﻿"""Persistent, fail-closed SQLite ledger for V1 provider cost reservations."""
+"""Persistent, fail-closed SQLite ledger for V1 provider cost reservations."""
 from __future__ import annotations
 
 import sqlite3

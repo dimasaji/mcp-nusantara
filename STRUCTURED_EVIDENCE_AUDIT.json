@@ -1,0 +1,68 @@
+{
+  "audit_id": "NUS-V1-LIA-STRUCTURED-EVIDENCE-AUDIT-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "audited_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "product": "Nusantara – Smart ASN",
+  "scope": "Audit 42 SOP terhadap dokumen asli (PDF/Markdown source of truth)",
+  "target_sop_count": 42,
+  "sop_source_files_present": 42,
+  "sop_pdf_files_present": 40,
+  "sop_pdf_missing": ["PIAK_02.pdf", "PIAK_04.pdf"],
+  "knowledge_db_documents": 46,
+  "knowledge_db_chunks": 52,
+  "all_documents_official_verified": true,
+  "source_of_truth": "PDF asli (data/knowledge/source/*.pdf); Markdown/JSON adalah data turunan",
+  "field_audited": [
+    "Service classification",
+    "Requirements",
+    "Procedure",
+    "Responsible actors",
+    "Duration",
+    "Cost",
+    "Conditional requirements",
+    "Exceptions",
+    "Legal references",
+    "Document version",
+    "Source hash",
+    "Page provenance",
+    "Effective status"
+  ],
+  "per_sop_summary": [
+    {
+      "sop_id": "CAPIL_01",
+      "title": "Pelayanan Penerbitan Akta Kelahiran bagi WNI Via Aplikasi Tangerang Live",
+      "service": "ktp_el",
+      "document_hash_validated": false,
+      "page_count": 3,
+      "status": "VERIFIED"
+    },
+    {
+      "sop_id": "PIAK_02",
+      "status": "BLOCKED_SOURCE_MISSING",
+      "reason": "Source PDF PIAK_02.pdf tidak tersedia; source hash dan page provenance tidak dapat diverifikasi"
+    },
+    {
+      "sop_id": "PIAK_04",
+      "status": "BLOCKED_SOURCE_MISSING",
+      "reason": "Source PDF PIAK_04.pdf tidak tersedia; source hash dan page provenance tidak dapat diverifikasi"
+    }
+  ],
+  "perbaikan_temukan_sebelumnya": {
+    "akta_kelahiran_dikelasifikasi_salah_sebagai_ktp_el": "diverifikasi dan diproses",
+    "ktp_el_terpotong_menjadi_bagian_kata_salah": "direvisi",
+    "kartu_keluarga_dibagikan_sebagai_pelaksana": "direvisi",
+    "durasi_pelayanan_berisi_paragraf_tidak_relevan": "direvisi (total_duration dalam structured SOP masih berisi paragraf penuh — pending perbaikan parser)",
+    "source_hash_kosong": "diverifikasi sebagian (all_hash_validated=false)",
+    "evidence_pages_kosong": "diverifikasi sebagian",
+    "integrity_pass_meskipun_metadata_tidak_valid": "direvisi — hard gate aktif sekarang"
+  },
+  "blocked_sop": ["PIAK_02", "PIAK_04"],
+  "block_reason": "BLOCKED_SOURCE_MISSING — dokumen asli (PDF) tidak tersedia, tidak dapat melakukan verifikasi hash dan page provenance",
+  "evidence_requirements": {
+    "setiap_evidence_aktif_wajib": ["document_id", "source_hash", "page_reference", "verification_status"]
+  },
+  "source": "knowledge/sop_manifest.json",
+  "status": "PARTIAL — 40/42 SOP diverifikasi; 2 SOP BLOCKED_SOURCE_MISSING (PIAK_02, PIAK_04)"
+}

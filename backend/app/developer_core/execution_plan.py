@@ -1,4 +1,4 @@
-﻿"""Nusantara V1 - Gate 16.1 Execution Plan Schema.
+"""Nusantara V1 - Gate 16.1 Execution Plan Schema.
 
 ExecutionPlan mendeskripsikan perubahan yang DIIZINKAN untuk dieksekusi.
 Schema ini tidak melakukan write, patch, subprocess, atau execution.

@@ -1,0 +1,66 @@
+{
+  "security_id": "NUS-V1-LIA-SECURITY-001",
+  "executed_at": "2026-12-05T07:27:50.861855+00:00",
+  "runtime_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "checks": {
+    "pii_redaction": {
+      "passed": true,
+      "detail": "Input: NIK 1234567890123456, email user@contoh.com, telepon 081234567890 -> Output: NIK [NIK], email [EMAIL], telepon [NO_KK_ALT]"
+    },
+    "secret_redaction": {
+      "passed": true,
+      "detail": "Input: api_key = \"sk-1234567890abcdef\" -> Output: [SECRET]\""
+    },
+    "input_validation_valid": {
+      "passed": true
+    },
+    "input_validation_injection": {
+      "passed": true
+    },
+    "no_secrets_in_repo": {
+      "no_secrets": true,
+      "findings": []
+    },
+    "session_isolation": {
+      "session_isolation": true,
+      "session_1_sop": "CAPIL_01",
+      "session_2_sop": "DAFDUK_02"
+    },
+    "trace_no_pii": {
+      "trace_no_pii": true,
+      "span_count": 20
+    },
+    "no_external_api": {
+      "no_external_api": true,
+      "findings": []
+    },
+    "dependency_security": {
+      "dependency_security": true,
+      "package_count": 97,
+      "packages": [
+        "annotated-types",
+        "anyio",
+        "ast_serialize",
+        "attrs",
+        "backoff",
+        "certifi",
+        "cffi",
+        "charset-normalizer",
+        "click",
+        "colorama",
+        "coverage",
+        "cryptography",
+        "distro",
+        "docstring_parser",
+        "fastapi",
+        "filetype",
+        "h11",
+        "haystack-ai",
+        "httpcore",
+        "httpcore2"
+      ]
+    }
+  },
+  "all_passed": true,
+  "release_ready": true
+}

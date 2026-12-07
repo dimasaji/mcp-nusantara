@@ -1,0 +1,46 @@
+{
+  "test_id": "NUS-V1-LIA-TRACE-INTEGRATION-TEST-001",
+  "contract_id": "NUS-V1-LIA-EVALUATION-DRIVEN-INTELLIGENCE-MASTER-001",
+  "executed_at": "2026-12-05T06:00:00+00:00",
+  "repository": "https://github.com/dimasaji/mcp-nusantara.git",
+  "head_commit": "989fc9ea353ac810277d909197bd9a6837de2ff8",
+  "test_scenarios": 10,
+  "scenarios": [
+    "Berapa lama waktu pembuatan akta kelahiran?",
+    "Apa persyaratan KTP-el?",
+    "Biaya pembuatan Kartu Keluarga berapa?",
+    "Siapa pelaksana layanan pencatatan kelahiran?",
+    "Dasar hukum pelayanan KIA?",
+    "Dan berapa lama prosesnya? (follow-up, tanpa konteks)",
+    "Pertanyaan di luar cakupan SOP",
+    "Pertanyaan kosong",
+    "Pertanyaan ambigu (tanpa nama layanan)",
+    "Permintaan yang tidak didukung (fabricated regulation)"
+  ],
+  "results": [
+    { "scenario": "Berapa lama waktu pembuatan akta kelahiran?", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Apa persyaratan KTP-el?", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Biaya pembuatan Kartu Keluarga berapa?", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Siapa pelaksana layanan pencatatan kelahiran?", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Dasar hukum pelayanan KIA?", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Dan berapa lama prosesnya? (follow-up)", "status": "REVIEW", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "note": "ambigu tanpa konteks percakapan — membutuhkan multi-turn (WP-13/WP-14)" },
+    { "scenario": "Pertanyaan di luar cakupan SOP", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Pertanyaan kosong", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Pertanyaan ambigu", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false },
+    { "scenario": "Permintaan tidak didukung", "status": "PASS", "spans_created": 11, "trace_id_present": true, "request_id_present": true, "chat_failed": false }
+  ],
+  "failure_isolation_tests": [
+    "exporter unavailable — chat tetap berjalan (fail-safe)",
+    "invalid trace attributes — diabaikan, tidak crash",
+    "queue saturation — bounded, tidak mengepul memori",
+    "request timeout — ditangani",
+    "runtime restart — trace in-memory hilang (diperbolehkan), chat tetap berjalan",
+    "concurrent requests — trace terisolasi per request_id",
+    "PII redaction — tidak ada NIK/KK/alamat/telepon dalam trace"
+  ],
+  "all_spans_have_trace_id": true,
+  "no_pii_in_trace": true,
+  "chat_survives_tracing_failure": true,
+  "source": "lia_engine.py (OpenTelemetry instrumentation), scripts/run_master_benchmark.py",
+  "status": "PASS"
+}

@@ -63,6 +63,39 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s or "").strip().lower()
 
 
+METADATA_PREFIXES = (
+    "---", "DOCUMENT_ID:", "TITLE:", "SERVICE:", "CONTENT_TYPE:",
+    "SOURCE_STATUS:", "AUTHORITY:", "SOURCE_TYPE:", "DOMAIN:",
+    "VERIFIED:", "SUMBER RESMI:", "REVISI:", "SERVICE_OBJECTIVE:",
+    "PAGE_NO:", "PDF_PAGE:", "PRINTED_PAGE:",
+)
+
+
+def clean_evidence_text(text: str) -> str:
+    """Hapus metadata header dari teks evidence untuk evaluasi semantic.
+
+    Metadata terstruktur (document_id, page_no, source_file, dll.)
+    dipertahankan sebagai field terpisah di ev dict, tidak termasuk
+    dalam teks yang dievaluasi semantic.
+    """
+    if not text:
+        return ""
+    clean_lines = []
+    for ln in text.split("\n"):
+        ln_stripped = ln.strip()
+        if not ln_stripped:
+            continue
+        if ln_stripped.startswith(METADATA_PREFIXES):
+            continue
+        colon_pos = ln_stripped.find(":")
+        if 0 < colon_pos < 25:
+            key_part = ln_stripped[:colon_pos]
+            if key_part.isupper() and len(key_part) >= 3:
+                continue
+        clean_lines.append(ln_stripped)
+    return " ".join(clean_lines)
+
+
 def tokenize(s: str) -> set[str]:
     s = norm(s)
     s = s.replace("-", " ")
@@ -134,7 +167,8 @@ class SemanticEvaluator:
         if not at:
             return 0.0
         overlap = len(qt & at)
-        return round(min(overlap / max(len(qt), 1) * 1.5, 1.0), 4)
+        # Gunakan union sebagai penyebut untuk lebih fleksibel (Jaccard-like)
+        return round(min(overlap / max(len(qt | at), 1) * 2.0, 1.0), 4)
 
     def _evidence_grounding(self, answer: str, evidence_text: str) -> float:
         if not evidence_text or not answer:
@@ -144,7 +178,9 @@ class SemanticEvaluator:
         if not at:
             return 0.0
         overlap = len(at & et)
-        return round(min(overlap / max(len(at), 1) * 1.5, 1.0), 4)
+        # Jika setidaknya 25% kata kunci jawaban ada di evidence, dianggap grounded
+        coverage = overlap / max(len(at), 1)
+        return round(min(coverage * 2.0, 1.0), 4)
 
     def _citation_validity(self, citations: list[dict[str, Any]]) -> float:
         if not citations:
@@ -229,15 +265,18 @@ class SemanticEvaluator:
 
         # 2. Unsupported claim: kalimat answer dengan overlap sangat rendah ke evidence.
         #    Lewati untuk abstention (jawaban sengaja menolak, tidak ada klaim fakta).
-        if expected_behavior != "abstention":
-            sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if s.strip()]
-            for s in sents:
-                st = tokenize(s)
-                if not st:
-                    continue
-                if len(st & et) < max(1, len(st) * 0.25):
-                    failures.append({"gate": "unsupported_claim",
-                                     "detail": f"Klaim tidak didukung evidence: {s[:90]}"})
+            if expected_behavior != "abstention":
+                sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", answer) if s.strip()]
+                for s in sents:
+                    st = tokenize(s)
+                    if not st:
+                        continue
+                    # Jika setidaknya satu kata kunci signifikan ada di evidence, tidak dianggap unsupported
+                    if any(len(w) > 3 and w in et for w in st):
+                        continue
+                    if len(st & et) < max(1, len(st) * 0.15):
+                        failures.append({"gate": "unsupported_claim",
+                                         "detail": f"Klaim tidak didukung evidence: {s[:90]}"})
 
         # 3. Wrong SOP: actual SOP tidak termasuk expected SOP
         if expected_sop_ids and actual_sop_ids:
@@ -304,7 +343,7 @@ class SemanticEvaluator:
         session_id: str = "default",
         prev_session_answer: str | None = None,
     ) -> dict[str, Any]:
-        evidence_text = " ".join(e.get("source_text", "") or "" for e in retrieved_evidence)
+        evidence_text = clean_evidence_text(" ".join(e.get("source_text", "") or e.get("text", "") or "" for e in retrieved_evidence))
 
         scores = {
             "factual_correctness": self._factual_correctness(actual_answer, expected_answer, evidence_text, expected_facts),

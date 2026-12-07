@@ -1,4 +1,4 @@
-﻿"""
+"""
 Nusantara Core - Language Engine
 ================================
 
