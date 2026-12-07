@@ -1,1 +1,11 @@
 
+gh auth login
+gh repo clone dimasaji/mcp-nusantara
+cd mcp-nusantara
+mkdir -p docs
+# simpan isi markdown ke docs/NUSANTARA-CONTRACT.md
+git checkout -b docs/contract-v0.1
+git add docs/NUSANTARA-CONTRACT.md
+git commit -m "docs: add Nusantara development contract v0.1"
+git push -u origin docs/contract-v0.1
+gh pr create --title "docs: Nusantara contract v0.1" --body "Additive development contract (health, request-id, CORS, API client, contract tests)."
