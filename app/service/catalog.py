@@ -103,12 +103,19 @@ class ServiceCatalog:
 
     def _rebuild_alias_index(self) -> None:
         self._alias_index = {}
+        self._ambiguous_aliases: set[str] = set()
+        alias_to_services: dict[str, set[str]] = {}
         for sid, entry in self._services.items():
             keys = {entry.official_name.casefold()}
             keys.update(a.casefold() for a in entry.aliases)
             keys.update(v.casefold() for v in entry.variants)
             for k in keys:
-                self._alias_index[k] = sid
+                alias_to_services.setdefault(k, set()).add(sid)
+        for k, sids in alias_to_services.items():
+            if len(sids) > 1:
+                self._ambiguous_aliases.add(k)
+            else:
+                self._alias_index[k] = next(iter(sids))
 
     # ------------------------------------------------------------------
     # Fakta dan versi
@@ -191,6 +198,26 @@ class ServiceCatalog:
             if sid is None:
                 return None
             return self._services[sid]
+
+    def resolve_ambiguous_aliases(self, name: str) -> list[ServiceEntry] | None:
+        """Jika alias ambigu (memetakan ke banyak layanan), kembalikan semua
+        kandidat. Jika tidak ambigu atau tidak ditemukan, kembalikan None."""
+        with self._lock:
+            key = name.casefold()
+            if key not in self._ambiguous_aliases:
+                return None
+            sids = {
+                sid
+                for sid, entry in self._services.items()
+                if key in {
+                    entry.official_name.casefold(),
+                    *{a.casefold() for a in entry.aliases},
+                    *{v.casefold() for v in entry.variants},
+                }
+            }
+            if not sids:
+                return None
+            return [self._services[sid] for sid in sids]
 
     def list_services(self) -> list[ServiceEntry]:
         with self._lock:
