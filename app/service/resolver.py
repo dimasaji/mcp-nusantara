@@ -109,6 +109,18 @@ class ServiceResolver:
                 clarification=self._build_clarification(ambiguous),
                 candidates=ambiguous,
             )
+        # Coba deteksi alias ambigu sebagai substring dalam input
+        # (mis. "mau bikin ktp baru" mengandung "ktp baru" yang ambigu)
+        ambiguous_in_text = self.catalog.find_ambiguous_alias_in_text(q_low)
+        if ambiguous_in_text is not None:
+            return ResolutionResult(
+                service=None,
+                service_id=None,
+                match_type='ambiguous',
+                confidence=0.0,
+                clarification=self._build_clarification(ambiguous_in_text),
+                candidates=ambiguous_in_text,
+            )
         # Coba sebagai service_id
         entry = self.catalog.resolve_id(q_low)
         if entry is not None:

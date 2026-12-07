@@ -219,6 +219,28 @@ class ServiceCatalog:
                 return None
             return [self._services[sid] for sid in sids]
 
+    def find_ambiguous_alias_in_text(self, text: str) -> list[ServiceEntry] | None:
+        """Jika teks mengandung alias ambigu (seperti 'ktp baru' yang cocok
+        baik DAFDUK-01 maupun DAFDUK-24), kembalikan semua kandidat.
+        Digunakan saat input pengguna tidak persis sama dengan alias, tapi
+        mengandungnya sebagai substring."""
+        with self._lock:
+            text_low = text.casefold()
+            for alias in self._ambiguous_aliases:
+                if alias in text_low:
+                    sids = {
+                        sid
+                        for sid, entry in self._services.items()
+                        if alias in {
+                            entry.official_name.casefold(),
+                            *{a.casefold() for a in entry.aliases},
+                            *{v.casefold() for v in entry.variants},
+                        }
+                    }
+                    if sids:
+                        return [self._services[sid] for sid in sids]
+            return None
+
     def list_services(self) -> list[ServiceEntry]:
         with self._lock:
             return list(self._services.values())
