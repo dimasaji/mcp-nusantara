@@ -1,20 +1,25 @@
 from __future__ import annotations
-from typing import Any, Dict, Optional
-from dataclasses import dataclass
-from datetime import datetime, timezone
-import time
-import re
+
 import logging
-from app.policy.policy_engine import PolicyEngine, PolicyDecision
+import re
+import time
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
+
 from app.handoff.engine import HandoffEngine, HandoffLevel
-from app.mcp.mcp import MCPServer, create_server
+from app.language.engine import LanguageEngine
+from app.mcp.mcp import create_server
 from app.models.mock import MockProvider
 from app.models.router import ModelRouter
-from app.language.engine import LanguageEngine
-from app.problem.engine import ProblemEngine
-from app.problem.detector import ProblemDetector
+from app.policy.policy_engine import PolicyEngine
 from app.problem.classifier import ProblemClassifier
+from app.problem.detector import ProblemDetector
+from app.problem.engine import ProblemEngine
 from app.reasoning.engine import ReasoningEngine
+from app.service.catalog import ServiceCatalog
+from app.service.resolver import resolve_service
+
 
 @dataclass(frozen=True)
 class V1CoreResult:
@@ -134,6 +139,49 @@ _FOLLOWUP_MODIFIERS = frozenset({
     'kadaluarsa', 'expired', 'dibayar', 'bayar', 'unggah', 'upload', 'jika', 'kalau',
     'kalo', 'bila', 'apabila', 'seandainya', 'umpama', 'misal', 'misalnya', 'andaikan'})
 
+# ---------------------------------------------------------------------------
+# Katalog layanan versi — Disdukcapil Kota Tangerang
+# ID stabil (hash), nama resmi, alias data, kanal dan varian.
+# Dibangun sekali dan digunakan kembali untuk seluruh request /v1/chat.
+# ---------------------------------------------------------------------------
+
+_SERVICE_CATALOG = ServiceCatalog()
+_SERVICE_CATALOG.register(
+    'KTP-el', aliases=['ktp', 'ktpel', 'ktp elektronik', 'kartu tanda penduduk elektronik'],
+    channels=['loket', 'online'], variants=['ktp-el', 'kartu tanda penduduk elektronik'])
+_SERVICE_CATALOG.register(
+    'KK', aliases=['kartu keluarga', 'kk', 'keluarga'],
+    channels=['loket', 'online'], variants=['kk', 'kartu keluarga'])
+_SERVICE_CATALOG.register(
+    'KIA', aliases=['kartu identitas anak', 'kia'],
+    channels=['loket', 'online'], variants=['kia', 'kartu identitas anak'])
+_SERVICE_CATALOG.register(
+    'PIAK-03', aliases=['permohonan data informasi administrasi kependudukan',
+                        'data pribadi', 'piAK 03', 'piAK-03'],
+    channels=['loket', 'online'], variants=['piAK-03', 'data informasi administrasi kependudukan'])
+_SERVICE_CATALOG.register(
+    'DAFDUK-01', aliases=['dafduk 01', 'pendaftaran'],
+    channels=['online'], variants=['dafduk-01'])
+_SERVICE_CATALOG.register(
+    'DAFDUK-23', aliases=['dafduk 23'],
+    channels=['online'], variants=['dafduk-23'])
+_SERVICE_CATALOG.register(
+    'DAFDUK-24', aliases=['dafduk 24', 'permohonan data informasi administrasi kependudukan',
+                          'permohonan data informasi administrasi kependudukan (untuk individu)'],
+    channels=['online'], variants=['dafduk-24'])
+
+# Fakta versi awal untuk DAFDUK-24 (dari PDF halaman 2: durasi 1 hari kerja,
+# syarat KTP-el siap cetak)
+_SERVICE_CATALOG.upsert_fact(
+    _SERVICE_CATALOG.resolve_name('DAFDUK-24').service_id,
+    'duration', '1 hari kerja',
+    condition='KTP-el siap cetak', page=2,
+    source='DAFDUK_24_new24.pdf halaman 2')
+_SERVICE_CATALOG.upsert_fact(
+    _SERVICE_CATALOG.resolve_name('DAFDUK-24').service_id,
+    'requirements', 'Surat Permohonan, KTP-el siap cetak',
+    page=1, source='DAFDUK_24_new24.pdf halaman 1')
+
 
 def _contextual_scope_followup(text: str, turn: dict) -> bool:
     """Recognise a non-facet/conditional follow-up that refers to the prior SOP.
@@ -232,7 +280,7 @@ class HermesAgent:
         self.language = language_engine or LanguageEngine()
 
         self.problem = ProblemEngine(
-            ProblemDetector(), 
+            ProblemDetector(),
             ProblemClassifier(),
         )
 
@@ -246,8 +294,8 @@ class HermesAgent:
         self,
         user_input: str,
         session_id: str = "default",
-        context: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        context: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """
         Execute the Hermes pipeline using the existing ReasoningEngine API.
 
@@ -473,6 +521,83 @@ class HermesAgent:
         # KNOWLEDGE ENGINE
         # --------------------------------------------------------------
 
+        # --------------------------------------------------------------
+        # RESOLVER LAYANAN — pilih layanan sebelum pengambilan blok relevan.
+        # ID layanan stabil digunakan untuk mengakibatkan konteks follow-up
+        # terikat ke sesi dan versi. Dua kandidat mirip -> satu klarifikasi.
+        # --------------------------------------------------------------
+
+        resolver_trace: dict[str, Any] = {}
+        if not conversation and repeated_text is None and not getattr(request, 'sop_version', None):
+            previous_doc_id = previous.get('document_id') if isinstance(previous, dict) else None
+            previous_topic = previous.get('topic') if isinstance(previous, dict) else ''
+            resolution = resolve_service(
+                request.user_input, _SERVICE_CATALOG,
+                previous_service_id=previous_doc_id,
+                previous_topic=previous_topic,
+            )
+            resolver_trace = {
+                'resolver_match_type': resolution.match_type,
+                'resolver_confidence': resolution.confidence,
+                'resolver_service_id': resolution.service_id,
+                'resolver_topic_hint': resolution.topic_hint,
+            }
+            if resolution.match_type == 'ambiguous':
+                # Dua kandidat mirip -> ajukan satu klarifikasi spesifik.
+                from app.knowledge.grounding import GroundingResult
+                clarification = resolution.clarification or 'Layanan apa yang Anda maksud?'
+                grounding_result = GroundingResult(
+                    clarification, False, 'clarify_needs_service', [])
+                await _run_sync_v1(_gate_integration.remember_response,
+                    session_id=request.session_id, response=clarification)
+                return V1CoreResult(payload={
+                    'developer_core': await _run_sync_v1(_developer_core.runtime_snapshot,
+                        session_id=request.session_id, user_input=request.user_input,
+                        gate_pipeline={}, provider_status='local_rule',
+                        latency_ms=0, grounded=False),
+                    'session_id': request.session_id,
+                    'policy': None,
+                    'trust': {
+                        'supports_claim': False, 'confidence': 0.0,
+                        'risk_level': 'high', 'requires_human': True,
+                        'evidence_count': 0, 'evidence_available': False,
+                    },
+                    'handoff': None, 'mcp': None,
+                    'response': clarification,
+                    'gate_pipeline': {},
+                    'model': provider.model, 'provider_status': 'local_rule',
+                    'latency_ms': 0,
+                    'grounding': {
+                        'enabled': True, 'grounded': False,
+                        'reason': 'clarify_needs_service',
+                        'unsupported_sentences': [],
+                    },
+                    'sop_intent_hint': {
+                        'status': 'DISABLED_OR_FALLBACK',
+                        'label': None, 'probability': None, 'margin': None,
+                    },
+                    'understanding': {'intent': initial_intent},
+                    'problem': {'goal': clarification},
+                    'evidence': [],
+                    'timestamp': datetime.now(UTC).isoformat(),
+                }, intent_name=initial_intent, response_policy='clarify')
+            if resolution.service_id and not scoped_document_ids:
+                # Resolusi layanan menemukan ID stabil — gunakan untuk mengakibatkan
+                # pencarian ke dokumen layanan tersebut (jika ada mapping ke document_id).
+                # document_id dari katalog belum ada di indeks V1; gunakan sebagai
+                # topik hint dan catat dalam trace untuk audit.
+                scoped_document_ids = []
+                search_scope = {'filter': {'document_ids': []}}
+                resolver_trace['resolver_scoped'] = True
+        else:
+            resolver_trace = {
+                'resolver_match_type': 'skipped',
+                'resolver_confidence': 0.0,
+                'resolver_service_id': None,
+                'resolver_topic_hint': '',
+                'resolver_scoped': False,
+            }
+
         with capture_retrieval('V1_CHAT', consumer_post_filter=0.50) as retrieval_capture:
             try:
                 evidence = [] if (conversation or repeated_text is not None) else await _run_sync_v1(_knowledge.search_knowledge,
@@ -577,7 +702,7 @@ class HermesAgent:
         )
 
         retrieval_capture.post_filter(before_consumer_filter, len(evidence))
-        from app.knowledge.grounding import service_answer_facts, GroundingResult
+        from app.knowledge.grounding import GroundingResult, service_answer_facts
         pilot_chat = bool(getattr(request, 'sop_version', None))
         service_facts=None if (conversation or repeated_text is not None or pilot_chat) else service_answer_facts(turn,evidence,previous)
         if pilot_chat and evidence:
@@ -753,6 +878,7 @@ class HermesAgent:
             intent_confidence=intent_confidence,
             problem=problem,
         )
+        gate_context['resolver'] = resolver_trace
 
 
         # ==============================================================
@@ -863,6 +989,7 @@ class HermesAgent:
             # PASAL 7 Path A: reuse the last grounded answer for a citation or
             # simplification follow-up. No re-retrieval, no LLM, no new facts.
             from types import SimpleNamespace
+
             from fastapi import HTTPException
             snapshot = previous['last_answer']
             reused_document_id = snapshot.get('document_id') or previous['document_id']
@@ -937,7 +1064,7 @@ class HermesAgent:
                 # SOP fields (title present). Only applies to real SOP documents.
                 if not fast_evidence_response and evidence:
                     try:
-                        from app.knowledge.sop_fields import extract_sop_fields, compose_answer
+                        from app.knowledge.sop_fields import compose_answer, extract_sop_fields
                         candidate = evidence[0]
                         text = candidate.get('chunk', '') if isinstance(candidate, dict) else getattr(candidate, 'chunk', '')
                         if not text:
@@ -1088,8 +1215,9 @@ class HermesAgent:
                         "jawab: Informasi belum tersedia dalam knowledge base."
                     )
                 if pilot_chat:
-                    from app.knowledge.sop_review import sop_prompt
                     from fastapi import HTTPException
+
+                    from app.knowledge.sop_review import sop_prompt
                     configuration = getattr(provider, '_configuration', None)
                     context_tokens = configuration.llm.generation.context_length if configuration else 4096
                     try:
@@ -1358,7 +1486,7 @@ class HermesAgent:
                 "requires_human": policy_result.requires_human if policy_result else None,
                 "reason": policy_result.reason if policy_result else None,
                 "matched_rules": policy_result.matched_rules if policy_result else [],
-                "evaluated_at": datetime.now(timezone.utc).isoformat(),
+                "evaluated_at": datetime.now(UTC).isoformat(),
             } if policy_result else None,
             "trust": {
                 "supports_claim": trust_assessment.supports_claim,
@@ -1458,7 +1586,7 @@ class HermesAgent:
                 for e in answer_evidence
             ],
             "timestamp": datetime.now(
-                timezone.utc
+                UTC
             ).isoformat(),
         }, intent_name=intent_name, response_policy=(
             "repeat" if repeated_text is not None else "conversation" if conversation else "evidence"

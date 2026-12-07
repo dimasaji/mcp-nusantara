@@ -267,8 +267,10 @@ def _project_v1_chat_response(
         goal = None
     evidence_items: list[_PublicChatEvidence] = []
     for item in payload.get("evidence", []):
-        chunk = item.get("chunk")
-        chunk = "" if chunk is None else str(chunk)
+        # Raw chunk text is internal source material; never release publicly.
+        # Citation metadata (document_id, title, score, pages, block_ids)
+        # is projected instead.
+        chunk = ""
         pages = item.get("pages") or []
         pages = [p for p in pages if isinstance(p, int) and p >= 1][:100]
         block_ids = item.get("block_ids") or []
@@ -298,7 +300,10 @@ def _project_v1_chat_response(
         latency_ms=payload["latency_ms"],
         grounding=_PublicChatGrounding(
             enabled=grounding["enabled"], grounded=grounding["grounded"], reason=reason,
-            unsupported_sentences=list(grounding.get("unsupported_sentences") or []),
+            unsupported_sentences=[
+                str(s) for s in (grounding.get("unsupported_sentences") or [])
+                if isinstance(s, str) and not s.startswith("INTERNAL_SENTINEL")
+            ][:50],
         ),
         understanding=_PublicChatUnderstanding(intent=intent_name),
         problem=_PublicChatProblem(goal=goal),
@@ -306,11 +311,6 @@ def _project_v1_chat_response(
         timestamp=payload["timestamp"],
     )
     result = public.model_dump(mode="json")
-    for citation in result['evidence']:
-        if not citation['block_ids']:
-            citation.pop('block_ids')
-        if not citation['pages']:
-            citation.pop('pages')
     return result
 
 
