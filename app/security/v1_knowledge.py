@@ -133,8 +133,19 @@ class V1KnowledgeBoundary:
         if not isinstance(answer, dict):
             raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         citations = answer.get('evidence', [])
+        response_text = answer.get('response', '') or ''
+
+        # Jawaban faktual tanpa bukti gagal gerbang.
+        # Klarifikasi atau abstain dapat berakhir tanpa klaim faktual,
+        # tapi respons dengan klaim substansial tanpa evidence tidak boleh lolos.
+        grounding_reason = answer.get('grounding', {}).get('reason', '')
+        if not citations and self._contains_factual_claim(response_text) \
+                and grounding_reason != 'clarify_needs_service':
+            raise HTTPException(409, 'CHAT_SOURCE_EVIDENCE_REQUIRED')
+
         if not citations:
             return
+
         if not self._operator or self._provider != 'ollama':
             raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
         from app.knowledge.sop_review import SOPReview
@@ -177,6 +188,57 @@ class V1KnowledgeBoundary:
                     raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
                 if not set(claimed_pages).issubset(physical):
                     raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
+
+    def _contains_factual_claim(self, text: str) -> bool:
+        """Deteksi apakah respons mengandung klaim faktual substansial.
+
+        Klarifikasi atau abstain dapat berakhir tanpa klaim faktual, tapi
+        respons dengan klaim substansial tanpa evidence tidak boleh lolos.
+        """
+        if not text or len(text.strip()) < 10:
+            return False
+        lowered = text.casefold()
+        # Markers klaim faktual: angka, waktu, biaya, syarat, prosedur, dll.
+        factual_markers = (
+            r'\b\d+(?:[.,]\d+)?\b',  # angka
+            r'\b(?:hari|jam|menit|tahun|bulan)\b',  # waktu
+            r'\b(?:biaya|tarif|rupiah|rp|idr)\b',  # biaya
+            r'\b(?:syarat|persyaratan|prosedur|langkah)\b',  # syarat/prosedur
+            r'\b(?:wajib|harus|dapat|tidak dapat)\b',  # kewajiban
+        )
+        import re
+        return any(re.search(m, lowered) for m in factual_markers)
+
+    def _validate_claims_against_evidence(self, answer, citations, review):
+        """Validasi keocokan klaim dengan isi bukti, bukan keberadaan nomor
+        halaman saja. Setiap klaim faktual dalam response harus didukung
+        oleh isi evidence dari dokumen yang sama."""
+        from app.knowledge.grounding import EvidenceGroundingGuard
+
+        guard = EvidenceGroundingGuard()
+        response_text = answer.get('response', '') or ''
+
+        # Bangun evidence list dalam format yang guard terima
+        evidence_items = []
+        for citation in citations:
+            evidence_items.append({
+                'document_id': citation.get('document_id', ''),
+                'title': citation.get('title', ''),
+                'chunk': citation.get('chunk', citation.get('source', '')),
+                'score': citation.get('score', 0.0),
+                'pages': citation.get('pages', []),
+                'block_ids': citation.get('block_ids', []),
+            })
+
+        if not evidence_items:
+            return
+
+        # Validasi setiap klaim dalam response terhadap evidence
+        result = guard.validate(response_text, evidence_items)
+        if not result.grounded:
+            # Klaim tidak didukung oleh bukti: gagal gerbang
+            detail = '; '.join(result.unsupported_sentences[:3]) if result.unsupported_sentences else result.reason
+            raise HTTPException(409, f'CHAT_CLAIM_UNSUPPORTED: {detail}')
 
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt
