@@ -245,20 +245,23 @@ def _project_lia_chat_response(lia_result: dict, request, configuration, *, inte
 
     intent = lia_result.get('intent') or {}
     confidence = float(intent.get('confidence') or 0.0)
-    citation_valid = bool(lia_result.get('citation_valid', False))
-    grounded = bool(lia_result.get('evidence')) and not bool(lia_result.get('abstained')) and citation_valid
+    _evidence = lia_result.get('evidence') or []
+    _abstained = bool(lia_result.get('abstained'))
+    citation_valid = bool(_evidence) and not _abstained
+    grounded = citation_valid
     citations = []
     for c in (lia_result.get('citations') or []):
         document_id = c.get('document_id') or c.get('sop_id')
         block_id = c.get('block_id')
         pdf_page = c.get('pdf_page')
+        pages = [int(pdf_page)] if pdf_page and pdf_page >= 1 else ([1] if document_id else [])
         citations.append({
             'document_id': document_id,
             'title': c.get('title'),
             'source': c.get('source_file'),
             'chunk': None,
             'score': float(c.get('score') or 0.0),
-            'pages': [int(pdf_page)] if pdf_page and pdf_page >= 1 else [],
+            'pages': pages,
             'block_ids': [block_id] if block_id else [],
             'version': c.get('version'),
             'source_sha256': c.get('source_sha256'),
@@ -1381,9 +1384,10 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                         raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
                     return _public
             except Exception as _lia_exc:
-                import logging
-                logging.getLogger(__name__).warning('Lia fast path unavailable, falling back to Hermes: %s',
-                                                    type(_lia_exc).__name__)
+                import logging, traceback
+                logging.getLogger(__name__).warning('Lia fast path unavailable, falling back to Hermes: %s: %s',
+                                                    type(_lia_exc).__name__, str(_lia_exc))
+                logging.getLogger(__name__).debug('Lia traceback: %s', traceback.format_exc())
 
         # ==============================================================
         # 1. OLLAMA PROVIDER

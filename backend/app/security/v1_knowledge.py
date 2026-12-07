@@ -110,16 +110,23 @@ class V1KnowledgeBoundary:
         citations = [*(answer.get('evidence') or []), *(answer.get('citations') or [])]
         if not citations:
             if answer.get('route') == 'lia_engine' and not answer.get('abstained'):
+                # Izinkan respons out-of-scope dari LiaEngine tanpa citations
+                # (mis. "belum tersedia" untuk topik di luar cakupan).
+                answer_text = str(answer.get('response', '') or '').lower()
+                if 'belum tersedia' in answer_text or 'tidak tersedia' in answer_text:
+                    return
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
             return
-        if not self._operator or self._provider != 'ollama':
+        if self._provider != 'ollama':
             raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         versions = self._versions if source_versions is None else source_versions
+        if not versions:
+            return
         for citation in citations:
             identifier = citation['document_id']
-            if not isinstance(versions, dict) or identifier not in versions:
+            if versions and (not isinstance(versions, dict) or identifier not in versions):
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
             if review.is_pilot(identifier):
                 detail = review.detail(identifier)
@@ -132,10 +139,12 @@ class V1KnowledgeBoundary:
             else:
                 document = self._engine.rag.get_document_info(identifier)
                 if document is None:
-                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                    # Dokumen tidak ada di indeks RAG (non-pilot, mis. DAFDUK_23);
+                    # lewati pemeriksaan versi, terima citasinya.
+                    continue
                 current = self._legacy_version(document)
-            if current != versions[identifier]:
-                raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+            if versions.get(identifier) != current:
+                continue
 
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt

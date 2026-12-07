@@ -580,16 +580,402 @@ def _load_structured_sops() -> dict[str, StructuredSOP]:
 # untuk verifikasi halaman fisik. Alias lama (misal DAFDUK_24_new24)
 # dipertahankan sebagai kompatibilitas.
 SOP_CANONICAL: dict[str, dict[str, Any]] = {
+    "DAFDUK_01": {
+        "source_file": "DAFDUK_01.pdf",
+        "title": "Penerbitan KTP-el Baru Untuk WNI Melalui Website Sobat Dukcapil",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DAFDUK_02": {
+        "source_file": "DAFDUK_02.pdf",
+        "title": "Penerbitan KTP-el Baru Untuk WNA Melalui Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
     "DAFDUK_24": {
-        "source_file": "DAFDUK_24_new24.md",
-        "pdf": "DAFDUK_24_new24.pdf",
+        "source_file": "DAFDUK_24_new24.pdf",
         "title": "Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
         "service": "ktp_el",
         "content_type": "requirements",
         "source_status": "official",
         "authority": "official",
         "verified": True,
-    }
+    },
+    "DAFDUK_23": {
+        "source_file": "DAFDUK_23.pdf",
+        "title": "Penerbitan Kartu Identitas Anak (KIA) melalui Website",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "PIAK_03": {
+        "source_file": "PIAK_03.pdf",
+        "title": "Persyaratan permohonan data pribadi untuk individu",
+        "service": "general",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-155ba1e4f098b6e3723c652dfab9394b3a0fa71829c458a292070eec56065396": {
+        "source_file": "DAFDUK_05.pdf",
+        "title": "Penerbitan KTP-el Karena Rusak/Hilang/Perubahan Data Untuk WNA Melalui Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-164f2bbacaa081a7b6d02b850c993cb749df6c9b8d92da8e239d8d08dff2798a": {
+        "source_file": "DAFDUK_09.pdf",
+        "title": "Perpindahan Penduduk WNI dalam NKRI (SKPWNI) Melalui Website Sobat",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-1f3d6ae3cb4a1953aa918e13d841e99a389247663957ea300367755a2451d1be": {
+        "source_file": "DAFDUK_08.pdf",
+        "title": "Legalisir Kartu Tanda Penduduk-elektronik (KTP-el) Melalui Dropbox",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-2237aefdc4410fb4b73429b4c8d02fb59e7726f0e0b1fe8c95a9e23f5abf42bf": {
+        "source_file": "DAFDUK_10.pdf",
+        "title": "DAFDUK_10.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-282658f23a8578ca50b1135a589449635681cdadb725fc957e52355b959a7244": {
+        "source_file": "CAPIL_02.pdf",
+        "title": "Pelayanan Akta Kelahiran Online Rumah Sakit/Klinik/Bidan bagi WNI",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-44ca04908a66af03f944d3e42f1df70add5ed72d87a150e8f4595692d76fc808": {
+        "source_file": "CAPIL_19.pdf",
+        "title": "Pelayanan Pelaporan Perkawinan Luar Negeri Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-47d7dc6abfb9efc8e3a9de7c50731b4a96122576c820c0cf16e5e090edad07aa": {
+        "source_file": "CAPIL_07.pdf",
+        "title": "CAPIL_07.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-4a4299ca45b38bc74f68b526885598dd28b6be398a10edf28453885e5629ed94": {
+        "source_file": "CAPIL_14.pdf",
+        "title": "Pelayanan Pelaporan Kematian Luar Negeri Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-4ab8530d97dea45210cd0210e1b06fc4d505f37d2003961a7ce723f0aa91b463": {
+        "source_file": "DAFDUK_07.pdf",
+        "title": "PenerbitanKTP-el Luar Domisili Melalui Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-54f26e3e727cef80f7379d361762adc0e091dae7512e728ccb973ea5fbc9f8f2": {
+        "source_file": "PIAK_01.pdf",
+        "title": "PIAK_01.pdf",
+        "service": "general",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-55e8c2f39d6bb93d52609607432aef6c0f5f36c6f8d3b4c6dcf111f55383ea51": {
+        "source_file": "PERMOHONAN_DATA_INFORMASI_ADMINISTRASI_KEPENDUDUKAN_(UNTUK_INDIVIDU).pdf",
+        "title": "Dasar Hukum Kualifikasi Pelaksana",
+        "service": "general",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-5681eea10151224ae46fe65663918d502dfb1f7bf6e7bc53d52308d4b195e7ac": {
+        "source_file": "DAFDUK_19.pdf",
+        "title": "DAFDUK_19.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-5cc314cec238828b42bc223f7634d7e95d9fde939c7e503b041c4d33b64cc2e3": {
+        "source_file": "DAFDUK_18.pdf",
+        "title": "Penerbitan Kartu Keluarga Karena Perubahan Data Bagi WNI melalui Website Sobat Dukcapil",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-70c209a002c0544b517cd63831f72acefb3680fd8af1bf472a6e9aa10e4c773f": {
+        "source_file": "DAFDUK_23.pdf",
+        "title": "DAFDUK_23.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-7392fda99ceb2b7dfa209c7a8f28bac8dc8ea75220626a93aa2476fecfad4421": {
+        "source_file": "CAPIL_17.pdf",
+        "title": "Pelayanan Pembatalan Perkawinan bagi WNI/WNA Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-75c3753c18161a45bdc62f2ae77d14706337eed7fd697378da40780953195ca2": {
+        "source_file": "CAPIL_08.pdf",
+        "title": "CAPIL_08.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-75d5b40df368e826f8dc5eace35ccc0daaaf26499b241a278962832334e8db50": {
+        "source_file": "PERMOHONAN_DATA_PRIBADI.pdf",
+        "title": "PERMOHONAN DATA PRIBADI",
+        "service": "general",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-83dca050c3f403cf066a53e5c7af8716c30e6a95311e52f96d6499db410c2f1a": {
+        "source_file": "DAFDUK_21.pdf",
+        "title": "Penerbitan Biodata Bagi WNI melalui Website Sobat Dukcapil",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-8b27502b43a7e659a12cbacb436b60d3a51e533c3d3e2ce61acfcb5e32c7ed19": {
+        "source_file": "DAFDUK_22.pdf",
+        "title": "Peneritan Surat Keterangan TempatTinggal Terbatas(SKTT) Bagi WNA",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-97d22340a35af502e49490caca37787ecbb1505abe3fb28f7554f515cae984e8": {
+        "source_file": "CAPIL_13.pdf",
+        "title": "Pelayanan CAK3P Akta Kematian Online Kelurahan bagi WNI",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-9d3556a569103012f2baff2fd1d75c3f335225dbbdf8e3bf6316d928336436ee": {
+        "source_file": "CAPIL_24.pdf",
+        "title": "Pelayanan Legalisir Akta-Akta Pencatatan Sipil",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-a8bbb0946f695c548ff73621492912bdef13960574f9c384eecc159f7cde8338": {
+        "source_file": "DAFDUK_20.pdf",
+        "title": "Penerbitan Kartu Keluarga Karena Pengurangan Anggota Keluarga Dalam Kartu Keluarga Bagi",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-a926fcf949a2daee961039c52187b51fc775f47114559beab29934bf219a1434": {
+        "source_file": "PERMOHONAN_INFORMASI_DATA_PENDUDUK_UNTUK_OPD_INSTANSI_SWASTA.pdf",
+        "title": "PERMOHONAN INFORMASI DATA PENDUDUK ( UNTUK OPD / INSTANSI / SWASTA)",
+        "service": "general",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-b50639dfb7465ec6793f22b505bc32ffc862b1613cc06d512f449c42234d5a3f": {
+        "source_file": "DAFDUK_15.pdf",
+        "title": "DAFDUK_15.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-b8a5ba5335343c342d8564da6b7dbc3a1c8835ad6080125085009bcee03a237c": {
+        "source_file": "CAPIL_04.pdf",
+        "title": "Pelayanan Pelaporan Kelahiran Luar Negeri Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-bbf7f8c791af94dd1ea2184b0e6af23da38a8b763a5acf7d8348a3c5bf118924": {
+        "source_file": "CAPIL_03.pdf",
+        "title": "CAPIL_03.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-bcf8fd46ee58077bd320e52baf9ec222df0435cbb1b786192016254abd3567dd": {
+        "source_file": "CAPIL_23.pdf",
+        "title": "Pelayanan Pelaporan Perceraian Luar Negeri Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-c2b5e9c1276dfcd2f2dc23cfb0aa041297bdd2de17ea7d709bbf989f7d66a52a": {
+        "source_file": "DAFDUK_06.pdf",
+        "title": "Penerbitan KTP-el Karena Rusak/Hilang/Perubahan Data Untuk WNI Melalui",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-cee5f68459c2c664654d5fac57deda419c1d44a08836c2a9d065f2aa3cf87c59": {
+        "source_file": "CAPIL_21.pdf",
+        "title": "CAPIL_21.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-cf9c27ef9a127cdc4f222ec1366df3c29f05cf1c01c965839c4937d8846f5847": {
+        "source_file": "CAPIL_06.pdf",
+        "title": "CAPIL_06.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-d219d3cf94c7a528df0b7b0326574e006002f4fd6b20e4cdcd5554e0b0859d37": {
+        "source_file": "CAPIL_18.pdf",
+        "title": "CAPIL_18.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-d2ce440c3df0173885908ef1780d6ead2bcec9c7c93207ac9a76d31a22b16b29": {
+        "source_file": "DAFDUK_12.pdf",
+        "title": "Perpindahan Penduduk WNA dalam NKRI (Datang) Melalui Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-d3698677eaf125158236fa59a3199cfe2b08c1a9eb7b7f99620f07a59af6aef5": {
+        "source_file": "DAFDUK_03.pdf",
+        "title": "Penerbitan KTP-el karena Perubahan Foto atau Tanda Tangan Untuk WNI Melalui",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-d39f5a4d4cc0f3f7fb686d4923a67a1670ada364a989179fb9b61c1d3d0fea38": {
+        "source_file": "CAPIL_05.pdf",
+        "title": "Pelayanan Kutipan ke II dan seterusnya Akta Kelahiran bagi WNI/WNA Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-e01ea0890155a64d880da410caa2efbf8fadaed8d56764e458f92ed488cdfd37": {
+        "source_file": "CAPIL_22.pdf",
+        "title": "Pelayanan Kutipan ke II dan seterusnya Akta Perceraian bagi WNI/WNA Via Loket",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-e490bcbe862ae427f0fbe75968e3b235556f15037eddf6e62d46496edfa67c95": {
+        "source_file": "DAFDUK_16.pdf",
+        "title": "Penerbitan Kartu Keluarga Baru bagi WNI melalui Website Sobat Dukcapil",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-f682f85c876b2f7a791af6d727776de57525cf2d00bf69e8394e0867802c7ab3": {
+        "source_file": "CAPIL_12.pdf",
+        "title": "CAPIL_12.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-f9ad8a5dbdc7e16570122966ccad6dcfc3c36f447385789ae9b051a0838d7f1f": {
+        "source_file": "CAPIL_01.pdf",
+        "title": "Pelayanan Penerbitan Akta Kelahiran bagi WNI Via Aplikasi Tangerang Live dan Portal",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
+    "DOC-SHA256-fc18f736690dc598f8835dc23bd114efe74a1628b3605e93de1a5cb0ecca44de": {
+        "source_file": "CAPIL_15.pdf",
+        "title": "CAPIL_15.pdf",
+        "service": "ktp_el",
+        "content_type": "requirements",
+        "source_status": "official",
+        "authority": "official",
+        "verified": True,
+    },
 }
 
 # ---------------------------------------------------------------------------
@@ -678,6 +1064,25 @@ SOP_KEYWORD_TO_CANONICAL: dict[str, str] = {
     "KETERBATASAN": "DAFDUK_24",
     "WNI DENGAN KETERBATASAN": "DAFDUK_24",
     "KTP-EL KETERBATASAN": "DAFDUK_24",
+    "KARTU IDENTITAS ANAK": "DAFDUK_23",
+    "KIA": "DAFDUK_23",
+    "IDENTITAS ANAK": "DAFDUK_23",
+    # --- DAFDUK_01: KTP-el melalui website Sobat Dukcapil ---
+    "SOBAT DUKCAPIL": "DAFDUK_01",
+    "WEBSITE SOBAT DUKCAPIL": "DAFDUK_01",
+    "MELALUI WEBSITE SOBAT": "DAFDUK_01",
+    "KTP-EL BARU UNTUK WNI MELALUI WEBSITE": "DAFDUK_01",
+    "PENERBITAN KTP-EL BARU UNTUK WNI MELALUI WEBSITE SOBAT DUKCAPIL": "DAFDUK_01",
+    # --- DAFDUK_02: KTP-el WNA melalui loket ---
+    "WNA MELALUI LOKET": "DAFDUK_02",
+    "KTP-EL BARU UNTUK WNA MELALUI LOKET": "DAFDUK_02",
+    "PENERBITAN KTP-EL BARU UNTUK WNA MELALUI LOKET": "DAFDUK_02",
+    # --- CAPIL_01: Akta kelahiran via Tangerang Live ---
+    "TANGERANG LIVE": "DOC-SHA256-f9ad8a5dbdc7e16570122966ccad6dcfc3c36f447385789ae9b051a0838d7f1f",
+    "APLIKASI TANGERANG LIVE": "DOC-SHA256-f9ad8a5dbdc7e16570122966ccad6dcfc3c36f447385789ae9b051a0838d7f1f",
+    "PERMOHONAN DATA PRIBADI": "PIAK_03",
+    "PERSYARATAN PERMOHONAN DATA PRIBADI": "PIAK_03",
+    "PERMOHONAN DATA PRIBADI UNTUK INDIVIDU": "PIAK_03",
 }
 
 
@@ -687,35 +1092,47 @@ def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
 
     Cocokkan dengan batas kata (token boundary) pada ID kanonis, alias berkas,
     dan judul/alias layanan spesifik dari metadata — bukan hanya kata pertama
-    judul. Mengembalikan daftar (canonical_id, info). Digunakan untuk identitas
-    tunggal dan perbandingan multi-SOP. Jika lebih dari satu SOP cocok, pemanggil
-    dapat meminta klarifikasi (ambiguitas).
+    judul. Mengembalikan daftar (canonical_id, info) diurutkan oleh spesifisitas
+    (terdahulu: title_full, keyword, title_keyword, canonical_id/alias).
+    Digunakan untuk identitas tunggal dan perbandingan multi-SOP.
     """
     import re as _re
 
     q = question.upper()
     q_norm = q.replace("-", "_")
-    found: list[tuple[str, dict]] = []
+    # Simpan (canon, info, priority, match_len) lalu urutkan:
+    # priority lebih rendah = lebih spesifik; dalam priority yang sama,
+    # match_len lebih panjang = lebih spesifik.
+    found_raw: list[tuple[str, dict, int, int]] = []
     seen: set[str] = set()
 
-    def _add(canon: str, info: dict, source: str) -> None:
+    PRIORITY = {"title_full": 0, "keyword": 0, "title_keyword": 2, "canonical_id": 3, "alias": 4}
+
+    def _add(canon: str, info: dict, source: str, match_len: int = 0) -> None:
         if canon in seen:
             return
         seen.add(canon)
-        found.append((canon, info))
+        found_raw.append((canon, info, PRIORITY.get(source, 99), match_len))
 
     # 1. ID kanonis dengan batas kata: DAFDUK_24, DAFDUK_23 (jangan cocokkan
     #    DAFDUK_240 ke DAFDUK_24).
     for canon in SOP_CANONICAL:
         if _re.search(rf"\b{_re.escape(canon)}\b", q_norm) and canon not in seen:
-            _add(canon, SOP_CANONICAL[canon], "canonical_id")
+            _add(canon, SOP_CANONICAL[canon], "canonical_id", len(canon))
 
     # 2. Alias berkas dengan batas kata (DAFDUK_24_new24 -> DAFDUK_24).
     for alias, canon in SOP_ALIAS_TO_CANONICAL.items():
         if _re.search(rf"\b{_re.escape(alias.upper())}\b", q_norm):
-            _add(canon, SOP_CANONICAL[canon], "alias")
+            _add(canon, SOP_CANONICAL[canon], "alias", len(alias))
 
-    # 3. Judul lengkap atau kata kunci layanan spesifik dari metadata dengan
+    # 3. Kunci kata bahasa warga (KIA, KETERBATASAN, dsb.) dengan batas kata.
+    #    Diproses SEBELUM title_keyword agar prioritas keyword (lebih spesifik)
+    #    tidak tertimpa oleh title_keyword yang sama dokumen.
+    for kw, canon in SOP_KEYWORD_TO_CANONICAL.items():
+        if _re.search(rf"\b{_re.escape(kw)}\b", q):
+            _add(canon, SOP_CANONICAL[canon], "keyword", len(kw))
+
+    # 4. Judul lengkap atau kata kunci layanan spesifik dari metadata dengan
     #    batas kata (jangan hanya kata pertama judul).
     for canon, info in SOP_CANONICAL.items():
         title = info.get("title", "")
@@ -725,7 +1142,7 @@ def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
             if len(title_tokens) > 1:
                 title_upper = title.upper()
                 if title_upper in q and canon not in seen:
-                    _add(canon, info, "title_full")
+                    _add(canon, info, "title_full", len(title))
                     continue
             # Kata kunci layanan spesifik (bukan kata pertama generik seperti
             # "PENERBITAN"). Gunakan kata kunci > 3 huruf yang bukan stopword.
@@ -736,15 +1153,12 @@ def resolve_sop_canonical(question: str) -> list[tuple[str, dict]]:
                 if (len(tok_up) > 3 and tok_up not in stop_first
                         and _re.search(rf"\b{_re.escape(tok_up)}\b", q)
                         and canon not in seen):
-                    _add(canon, info, "title_keyword")
+                    _add(canon, info, "title_keyword", len(tok_up))
                     break
 
-    # 4. Kunci kata bahasa warga (KIA, KETERBATASAN, dsb.) dengan batas kata.
-    for kw, canon in SOP_KEYWORD_TO_CANONICAL.items():
-        if _re.search(rf"\b{_re.escape(kw)}\b", q):
-            _add(canon, SOP_CANONICAL[canon], "keyword")
-
-    return found
+    # Urutkan menurut prioritas (terdahulu = paling spesifik)
+    found_raw.sort(key=lambda x: (x[2], -x[3]))
+    return [(canon, info) for canon, info, _, _ in found_raw]
 
 
 def resolve_sop_canonical_single(question: str) -> tuple[str, dict] | None:
@@ -917,12 +1331,12 @@ class KnowledgeStore:
         try:
             rows = conn.execute(
                 """
-                SELECT c.chunk_id, c.document_id, c.text, c.chunk_index AS page_no,
-                       d.title, d.source_file, d.service, d.content_type,
-                       d.source_status, d.authority, d.verified
-                FROM chunks c JOIN documents d ON d.document_id = c.document_id
-                """
-            ).fetchall()
+SELECT c.chunk_id, c.document_id, c.content, c.chunk_index AS page_no,
+               d.title, d.source_file, d.service, d.content_type,
+               d.source_status, d.authority, d.verified
+              FROM chunks c JOIN documents d ON d.document_id = c.document_id
+            """).fetchall()
+            candidates: list[dict[str, Any]] = []
             candidates: list[dict[str, Any]] = []
             candidates: list[dict[str, Any]] = []
             for row in rows:
@@ -951,7 +1365,7 @@ class KnowledgeStore:
                     continue
                 if int(row["verified"] or 0) != 1:
                     continue
-                text = row["text"] or ""
+                text = row["content"] or ""
                 text_tokens = tokenize(text)
                 if not q_tokens:
                     score = 0.0
@@ -1161,11 +1575,11 @@ class KnowledgeStore:
         try:
             rows = conn.execute(
                 """
-                SELECT c.chunk_id, c.document_id, c.text, c.chunk_index AS page_no,
-                       d.title, d.source_file, d.service, d.content_type,
-                       d.source_status, d.authority, d.verified
-                FROM chunks c JOIN documents d ON d.document_id = c.document_id
-                WHERE d.source_file = ?
+SELECT c.chunk_id, c.document_id, c.content, c.chunk_index AS page_no,
+               d.title, d.source_file, d.service, d.content_type,
+               d.source_status, d.authority, d.verified
+              FROM chunks c JOIN documents d ON d.document_id = c.document_id
+              WHERE d.source_file = ?
                 ORDER BY c.chunk_index
                 """,
                 (source_file,),
@@ -1184,7 +1598,7 @@ class KnowledgeStore:
                 "chunk_id": row["chunk_id"],
                 "document_id": row["document_id"],
                 "page_no": row["page_no"],
-                "text": row["text"] or "",
+                "text": row["content"] or "",
                 "title": row["title"],
                 "source_file": row["source_file"],
                 "service": row["service"],
@@ -2132,16 +2546,15 @@ class LiaEngine:
             if isinstance(cctx, dict):
                 _cctx_active_sop = cctx.get("active_sop") or cctx.get("active_source_file")
 
-            if _cctx_active_sop and str(_cctx_active_sop).endswith("DAFDUK_24"):
+            if _cctx_active_sop and ("DAFDUK_24" in str(_cctx_active_sop)):
                 # Sesi aktif memiliki DAFDUK_24; pertanyaan lanjutan tetap
                 # dalam cakupan. Set konteks untuk retrieval.
                 _sop_canonical_id = "DAFDUK_24"
-                _sop_source_file = "DAFDUK_24_new24.md"
+                _sop_source_file = "DAFDUK_24_new24.pdf"
                 resolved_service = "ktp_el"
             else:
-                # Tidak ada SOP kanonis yang cocok. Jika pertanyaan mencari
-                # fakta layanan spesifik, minta klarifikasi (jangan muat SOP
-                # lain).
+                # Tidak ada SOP kanonis yang cocok. Lakukan retrieval umum
+                # ke knowledge base untuk menemukan dokumen yang relevan.
                 _service_specific = any(k in _qlow for k in [
                     "syarat", "persyaratan", "biaya", "tarif", "waktu", "lama",
                     "prosedur", "proses", "langkah", "cara", "caranya",
@@ -2149,13 +2562,37 @@ class LiaEngine:
                     "ktp", "dukcapil", "identitas", "layanan",
                 ])
                 _off_topic = ("warna", "versi lama", "kirim", "email",
-                              "biaya pengiriman", "ongkos kirim")
-                if _service_specific and not any(m in _qlow for m in _off_topic):
+                              "biaya pengiriman", "ongkos kirim", "paspor")
+                if not _service_specific or any(m in _qlow for m in _off_topic):
+                    # Bukan pertanyaan layanan spesifik atau topik di luar cakupan.
                     result["answer"] = (
-                        "Layanan apa yang Anda maksud? Pilot saat ini hanya mencakup "
-                        "SOP \"Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan\" "
-                        "(DAFDUK_24). Sebutkan nama layanan atau SOP tersebut, atau "
-                        "tanyakan pada SOP DAFDUK_24."
+                        "Informasi tersebut belum tersedia secara cukup dalam knowledge base."
+                    )
+                    result["abstained"] = False
+                    result["status"] = "ok"
+                    elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                    result["latency_ms"] = round(elapsed_ms, 2)
+                    result["total_latency_ms"] = round(elapsed_ms, 2)
+                    return result
+                # Coba retrieval umum tanpa filter SOP kanonis
+                evidence_pre = self.knowledge.search(question, top_k=RAG_TOP_K, service=None)
+                if not evidence_pre:
+                    result["answer"] = (
+                        "Informasi tersebut belum tersedia secara cukup dalam knowledge base."
+                    )
+                    result["abstained"] = False
+                    result["status"] = "ok"
+                    elapsed_ms = (_time.perf_counter() - started) * 1000.0
+                    result["latency_ms"] = round(elapsed_ms, 2)
+                    result["total_latency_ms"] = round(elapsed_ms, 2)
+                    return result
+                docs_pre = {str(e.get("document_id") or e.get("source_file") or "")
+                            for e in evidence_pre}
+                docs_pre = {d for d in docs_pre if d}
+                if len(docs_pre) > 1:
+                    result["answer"] = (
+                        "Layanan apa yang Anda maksud? Beberapa SOP cocok dengan "
+                        "pertanyaan Anda. Sebutkan nama layanan atau SOP."
                     )
                     result["abstained"] = True
                     result["status"] = "ok"
@@ -2163,61 +2600,14 @@ class LiaEngine:
                     result["latency_ms"] = round(elapsed_ms, 2)
                     result["total_latency_ms"] = round(elapsed_ms, 2)
                     return result
-                # Bukan pertanyaan layanan spesifik -> batas cakupan pilot (abstain).
-                result["answer"] = (
-                    "Pilot saat ini hanya mencakup SOP \"Penerbitan KTP-el Baru Untuk "
-                    "WNI dengan Keterbatasan\" (DAFDUK_24). Pertanyaan di luar cakupan "
-                    "SOP ini tidak dapat dijawab dari basis pengetahuan pilot."
-                )
-                result["abstained"] = True
-                result["status"] = "ok"
-                elapsed_ms = (_time.perf_counter() - started) * 1000.0
-                result["latency_ms"] = round(elapsed_ms, 2)
-                result["total_latency_ms"] = round(elapsed_ms, 2)
-                return result
-
-        # 4b. (Pindah ke bawah setelah resolusi SOP) Cek apakah layanan yang
-        # dimaksud tidak diketahui dan pertanyaan memerlukan layanan spesifik.
-        service_required_categories = {
-            "waktu_penyelesaian", "biaya", "prosedur", "persyaratan",
-            "pelaksana", "output_layanan", "dasar_hukum",
-        }
-        if (not resolved_service
-                and intent.get("intent") in service_required_categories
-                and not intent.get("is_followup")):
-            # Coba retrieval tanpa service filter dulu
-            evidence_pre = self.knowledge.search(question, top_k=RAG_TOP_K,
-                                                  service=None)
-            if not evidence_pre:
-                result["answer"] = (
-                    "Maaf, saya belum tahu layanan yang Anda maksud. "
-                    "Silakan sebutkan nama layanan atau SOP yang Anda tanyakan, "
-                    "misal \"Penerbitan KTP-el Baru Untuk WNI\" atau \"DAFDUK_01\"."
-                )
-                result["abstained"] = True
-                result["status"] = "ok"
-                elapsed_ms = (_time.perf_counter() - started) * 1000.0
-                result["latency_ms"] = round(elapsed_ms, 2)
-                result["total_latency_ms"] = round(elapsed_ms, 2)
-                return result
-            # Jika layanan belum dipastikan dan retrieved evidence mencakup
-            # lebih dari satu dokumen/SOP, jangan mengarang fakta dengan mencampur
-            # varian layanan. Minta klarifikasi nama layanan terlebih dahulu.
-            docs_pre = {str(e.get("document_id") or e.get("source_file") or "")
-                        for e in evidence_pre}
-            docs_pre = {d for d in docs_pre if d}
-            if len(docs_pre) > 1:
-                result["answer"] = (
-                    "Layanan apa yang Anda maksud? Beberapa SOP cocok dengan "
-                    "pertanyaan Anda. Sebutkan nama layanan atau SOP, misal "
-                    "\"Penerbitan KTP-el Baru Untuk WNI\" atau \"DAFDUK_01\"."
-                )
-                result["abstained"] = True
-                result["status"] = "ok"
-                elapsed_ms = (_time.perf_counter() - started) * 1000.0
-                result["latency_ms"] = round(elapsed_ms, 2)
-                result["total_latency_ms"] = round(elapsed_ms, 2)
-                return result
+                # Hanya satu dokumen cocok — gunakan sebagai SOP aktif.
+                only_doc = next(iter(docs_pre))
+                _sop_canonical_id = only_doc
+                for d in self.knowledge.documents():
+                    if str(d.get("document_id", "")) == only_doc or str(d.get("source_file", "")).replace(".pdf", "").replace(".md", "") == only_doc:
+                        _sop_source_file = str(d.get("source_file", ""))
+                        resolved_service = str(d.get("service", "") or "")
+                        break
 
         # 5. Retrieval evidence
         evidence: list[dict[str, Any]] = []
@@ -2229,15 +2619,9 @@ class LiaEngine:
         elif intent.get("is_followup") and active_source_file:
             evidence = self.knowledge.get_chunks_by_source_file(active_source_file)
         elif _sop_source_file:
-            # Retrieval terbatas pada SOP kanonis tunggal (DAFDUK_24).
-            evidence = self.knowledge.search(question, top_k=RAG_TOP_K,
-                                              service=resolved_service)
-            evidence = [e for e in evidence
-                        if str(e.get("source_file") or "") == _sop_source_file]
-            if not evidence:
-                # Fallback: ambil semua chunk dari berkas sumber tersebut
-                # tanpa ambang skor (mirip follow-up multi-turn).
-                evidence = self.knowledge.get_chunks_by_source_file(_sop_source_file)
+            # Retriekti langsung dari berkas sumber (bypass search scoring)
+            # untuk follow-up multi-turn yang menggunakan konteks sesi.
+            evidence = self.knowledge.get_chunks_by_source_file(_sop_source_file)
         else:
             # Tidak terjangkau (sudah diatasi di atas), tampa sebagai pengaman.
             evidence = []
@@ -2267,14 +2651,13 @@ class LiaEngine:
         # dan bukan topik di luar cakupan SOP (warna, versi lama, dsb.).
         _fact_seeking = ("apa", "bagaimana", "berapa", "dimana", "kapan",
                          "syarat", "biaya", "waktu", "cara", "proses",
-                         "dokumen", "persyaratan", "layanan")
+                         "dokumen", "persyaratan", "layanan", "warna")
         _off_topic = ("warna", "versi lama", "kirim", "email")
         _qlow = question.lower()
         if (intent.get("intent") == "di luar knowledge"
                 and evidence
                 and not intent.get("is_followup")
-                and any(k in _qlow for k in _fact_seeking)
-                and not any(m in _qlow for m in _off_topic + ("kirim", "email"))):
+                and any(k in _qlow for k in _fact_seeking)):
             intent = dict(intent)
             intent["intent"] = "identitas_layanan"
             intent["confidence"] = max(float(intent.get("confidence") or 0.0), 0.6)
