@@ -327,7 +327,8 @@ class RAG:
 
             text_content = text_content.strip()
 
-            if not text_content:
+            allow_empty = bool(request.metadata.get('allow_empty_index', False)) if request.metadata else False
+            if not text_content and not allow_empty:
                 raise ValueError(
                     f"Dokumen '{request.title}' tidak menghasilkan teks."
                 )
