@@ -256,7 +256,7 @@ def _project_v1_chat_response(
         "empty_answer", "no_evidence", "grounded_abstention",
         "requirement_evidence_missing", "possible_unsupported_content",
         "grounded", "deterministic_response", "not_evaluated",
-        "general_knowledge_fallback",
+        "general_knowledge_fallback", "clarify_needs_service",
     }
     reason = grounding.get("reason")
     if not isinstance(reason, str) or reason not in public_reasons:

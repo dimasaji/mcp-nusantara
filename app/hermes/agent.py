@@ -559,9 +559,12 @@ class HermesAgent:
 
         resolver_trace: dict[str, Any] = {}
         if not conversation and repeated_text is None and not getattr(request, 'sop_version', None):
+            # previous IS the service_context dict (from memory.service_context()),
+            # not a wrapper. previous.get('service_context') would look for a
+            # nested key that does not exist.
             previous_doc_id = previous.get('document_id') if isinstance(previous, dict) else None
             previous_topic = previous.get('topic') if isinstance(previous, dict) else ''
-            previous_service_ctx = previous.get('service_context') if isinstance(previous, dict) else None
+            previous_service_ctx = previous if isinstance(previous, dict) else None
 
             # Jika ada klarifikasi yang tertunda dari gilisan sebelumnya, gunakan
             # jawaban pengguna untuk mempersempit pilihan kandidat yang disimpan.
@@ -608,6 +611,9 @@ class HermesAgent:
                             'candidate_service_ids': candidate_ids,
                             'candidate_service_names': candidate_names,
                             'clarification_question': clarification,
+                            'service_id': None,
+                            'document_id': None,
+                            'topic': None,
                         })
                     return V1CoreResult(payload={
                         'developer_core': await _run_sync_v1(_developer_core.runtime_snapshot,
