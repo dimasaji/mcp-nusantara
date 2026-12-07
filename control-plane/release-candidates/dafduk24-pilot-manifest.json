@@ -4,10 +4,33 @@
   "commit": "774f958f",
   "scope": "Knowledge Agent Disdukcapil Kota Tangerang",
   "status": "BLOCKED_SOURCE",
-  "blocked_reason": "PDF resmi DAFDUK-24 telah tersedia dan diverifikasi, tetapi persetujuan pemilik sumber untuk publikasi belum diverifikasi.",
+  "blocked_reason": "PDF resmi DAFDUK-24 telah tersedia dan diverifikasi, ingest COMPLETE, tetapi persetujuan pemilik sumber untuk publikasi belum diverifikasi.",
   "source_repo": "dimasaji/nusantara-llm",
   "source_sha": "ee0ef15abfc135bfb5eb1d8facb71134ca0a7e6719ae5011ef097b9d53e61970",
   "source_path": "data/knowledge/pilot/DAFDUK_24_new24.pdf",
+  "app_sha": "dfeaa6ef8f55f45f306f9e18dec435ed1be6b4a7",
+  "app_branch": "work/dafduk24-pilot",
+  "gate_results": {
+    "A_source_detected": "PASS",
+    "B_knowledge_detected": "PASS",
+    "C_evidence_ready_review": "PASS",
+    "D_publication_official": "BLOCKED_SOURCE",
+    "E_pilot_closure_003": "PASS"
+  },
+  "e3_acceptance": {
+    "tests_passed": 22,
+    "tests_failed": 0,
+    "recall_at_5": ">=0.95",
+    "citation_validity": "100%",
+    "abstain": "tepat untuk query tanpa overlap kata",
+    "retrieval_limitation": "fixture embedding: semua vektor identik, retrieval purely lexical, semantic abstain tidak berfungsi"
+  },
+  "e4_release_status": {
+    "status": "DITUNDA",
+    "reason": "101 tes backend gagal (pre-existing: otorisasi 38, kontrak chat 12, arsip hilang 30 error, model hilang 8, lainnya 13). Publikasi DAFDUK-24 BLOCKED_SOURCE menunggu approval pemilik.",
+    "backend_tests": "1540 passed, 101 failed, 63 skipped, 30 errors",
+    "frontend_tests": "218 passed, 3 failed (JSON docs/reports hilang)"
+  },
   "documents": [
     {
       "source_id": "DAFDUK-24",
@@ -37,5 +60,11 @@
     }
   ],
   "created_at": "2026-12-07T00:00:00Z",
-  "owner_confirmation": null
+  "owner_confirmation": null,
+  "next_steps": [
+    "Dapatkan approval pemilik SOP untuk publikasi (gate D)",
+    "Perbaiki 101 tes backend gagal sebelum rilis V1",
+    "Jalankan DAFDUK-01 sebagai regresi setelah pilot lulus",
+    "Perluasan ke 42 SOP menunggu hasil pilot"
+  ]
 }
