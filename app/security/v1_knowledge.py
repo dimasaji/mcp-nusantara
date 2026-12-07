@@ -104,7 +104,32 @@ class V1KnowledgeBoundary:
             raise HTTPException(503, 'SOP_SKILL_UNAVAILABLE')
         return result.output.get('facts')
 
+    def _physical_pages(self, review, identifier: str) -> set[int]:
+        """Halaman fisik sumber dokumen (dari metadata indeks/review detail).
+
+        Digunakan untuk mengikat klaim ke blok dan halaman fisik yang
+        sebenarnya; halaman yang tidak tercatat dalam sumber tidak boleh
+        diterbitkan sebagai bukti.
+        """
+        try:
+            detail = review.detail(identifier)
+        except Exception:
+            return set()
+        pages = detail.get('pages') or []
+        found: set[int] = set()
+        for entry in pages:
+            if isinstance(entry, dict) and isinstance(entry.get('page'), int):
+                found.add(entry['page'])
+        return found
+
     def validate_response(self, answer, source_versions=None):
+        """Satu gerbang publik untuk setiap jawaban yang diterbitkan.
+
+        Memvalidasi claim -> blok -> halaman fisik -> hash/versi aktif serta
+        approval publik per versi dan batas audience sebelum respons diterbitkan,
+        sebelum persist, dan saat replay. Gagal secara eksplisit (HTTP 409)
+        sehingga except Exception di fast path tidak merutekan ulang kegagalan.
+        """
         if not isinstance(answer, dict):
             raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         citations = answer.get('evidence', [])
@@ -115,9 +140,15 @@ class V1KnowledgeBoundary:
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         versions = self._versions if source_versions is None else source_versions
+        # Jalur pengembalian saat peta versi kosong: tidak ada binding yang
+        # dapat divalidasi, answer dengan evidence tidak boleh diterbitkan.
+        if not isinstance(versions, dict) or not versions:
+            raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         for citation in citations:
             identifier = citation['document_id']
             if not isinstance(versions, dict) or identifier not in versions:
+                # Dokumen yang tidak terikat versi (termasuk non-pilot yang
+                # absen dari indeks) tidak boleh menjadi bukti diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
             if review.is_pilot(identifier):
                 detail = review.detail(identifier)
@@ -125,15 +156,27 @@ class V1KnowledgeBoundary:
                     if self._sop_version != detail['version_id']:
                         raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 elif detail['status'] != 'Aktif':
+                    # Sumber dicabut saat request atau setelah simpan.
                     raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 current = detail['version_id']
+                physical = self._physical_pages(review, identifier)
             else:
                 document = self._engine.rag.get_document_info(identifier)
                 if document is None:
-                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                    raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
                 current = self._legacy_version(document)
+                physical = set()
             if current != versions[identifier]:
+                # Hash/versi berbeda: klaim tidak diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+            # Claim -> blok -> halaman fisik: halaman yang diklaim harus ada
+            # dalam sumber fisik dokumen aktif. Hilangkan halaman default.
+            claimed_pages = citation.get('pages') or []
+            if claimed_pages:
+                if not physical:
+                    raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
+                if not set(claimed_pages).issubset(physical):
+                    raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
 
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt

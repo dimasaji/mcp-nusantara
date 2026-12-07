@@ -422,7 +422,7 @@ class HermesAgent:
                     request.user_input, previous, recent, timeout_s=adapter.configuration.timeout_s + .2)
             except Exception:
                 # Optional work never denies or replaces the existing V1 path.
-                sop_hint = None
+                pass
 
         # --------------------------------------------------------------
         # GLOBAL SEARCH (/cari) — cari dokumen dalam indeks yang diizinkan
