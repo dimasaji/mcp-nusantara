@@ -142,14 +142,16 @@ def test_p0b_dafduk24_pdf_hash_verified():
     assert actual == DAFDUK_24_SHA, f'SHA mismatch: {actual} != {DAFDUK_24_SHA}'
 
 
-def test_p0b_dafduk01_dafduk23_hash_not_available():
-    """DAFDUK-01 dan DAFDUK-23 PDF tidak tersedia secara lokal (arsip
-    engineering branch tidak accessible). Harus ditangani sebagai blokir
-    OCR/manual verification saat berkas tersedia."""
+def test_p0b_dafduk01_dafduk23_hash_verified():
+    """DAFDUK-01 dan DAFDUK-23 PDF tersedia dan hash cocok dengan kontrak 008."""
     pdf_01 = PILOT_DIR / 'DAFDUK-01.pdf'
     pdf_23 = PILOT_DIR / 'DAFDUK-23.pdf'
-    assert not pdf_01.exists(), 'DAFDUK-01.pdf tidak boleh tersedia secara lokal'
-    assert not pdf_23.exists(), 'DAFDUK-23.pdf tidak boleh tersedia secara lokal'
+    assert pdf_01.exists(), 'DAFDUK-01.pdf harus tersedia'
+    assert pdf_23.exists(), 'DAFDUK-23.pdf harus tersedia'
+    sha_01 = _pdf_sha256(pdf_01)
+    sha_23 = _pdf_sha256(pdf_23)
+    assert sha_01 == DAFDUK_01_SHA, f'DAFDUK-01 SHA mismatch: {sha_01} != {DAFDUK_01_SHA}'
+    assert sha_23 == DAFDUK_23_SHA, f'DAFDUK-23 SHA mismatch: {sha_23} != {DAFDUK_23_SHA}'
 
 
 def test_p0b_dafduk24_facts_populated():
