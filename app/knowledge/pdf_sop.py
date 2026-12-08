@@ -93,9 +93,8 @@ def table_facts(turn: dict, evidence) -> dict | None:
                     and re.search(r'\b\d+\s+(?:hari|jam|menit)(?:\s+kerja)?\b', row.get('keterangan', ''), re.I)]
         if len(selected) != 1:
             return None
-        duration = re.search(r'\b\d+\s+(?:hari|jam|menit)(?:\s+kerja)?\b', selected[0]['keterangan'], re.I)[0]
         quote = rows_text(selected)
-        fallback = 'Menurut SOP: ' + duration + '.'
+        fallback = 'Menurut SOP: ' + quote + '.'
     else:
         selected = rows
         quote = 'Prosedur:\n' + '\n'.join(f"{row['number']}. {row['activity']}." for row in selected)
