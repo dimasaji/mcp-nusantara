@@ -95,6 +95,38 @@ def _build_extraction_payload(document_id: str, source_version_id: str, digest: 
                 )
     doc.close()
 
+    # Tambah block_id pada setiap baris aktivitas dan blok tabel yang sesuai,
+    # agar project_activity_blocks dapat mencocokkan baris ke blok tabel.
+    table_blocks = []
+    for r in manual_rows:
+        bid = f"table-p2-{r['number']}"
+        r["block_id"] = bid
+        fields = [
+            ("No.", str(r["number"])),
+            ("Kegiatan", r["activity"]),
+            ("Pelaksana", ""),
+            ("Petugas Pelayanan", ""),
+            ("Petugas rekam", ""),
+            ("Petugas Cetak KTP-el", ""),
+            ("Kasi Pendataan Penduduk", ""),
+            ("Kasi Identitas Penduduk", ""),
+            ("Petugas Arsip", ""),
+            ("Kelengkapan", r["kelengkapan"]),
+            ("Waktu", r["waktu"]),
+            ("Output", r["output"]),
+            ("Keterangan", r["keterangan"]),
+        ]
+        md = "| " + " | ".join(h for h, _ in fields) + " |\n"
+        md += "| " + " | ".join("---" for _ in fields) + " |\n"
+        md += "| " + " | ".join(v for _, v in fields) + " |\n"
+        table_blocks.append({
+            "block_id": bid,
+            "type": "table",
+            "content": md,
+            "page_numbers": [2],
+            "method": "pdf-pilot-fallback",
+        })
+
     # Pastikan baris durasi halaman 2 ("1 Hari Kerja (Jika data KTP-el siap cetak)")
     # selalu tercatat, walaupun tabel multi-row tidak menangkap sel yang melebar.
     hal2 = raw_pages[1] if len(raw_pages) > 1 else ""
@@ -109,11 +141,19 @@ def _build_extraction_payload(document_id: str, source_version_id: str, digest: 
             "output": "",
             "keterangan": "1 Hari Kerja (Jika data KTP-el siap cetak)",
             "page": 2,
+            "block_id": "table-p2-12",
+        })
+        table_blocks.append({
+            "block_id": "table-p2-12",
+            "type": "table",
+            "content": "| No. | Kegiatan | Pelaksana | Petugas Pelayanan | Petugas rekam | Petugas Cetak KTP-el | Kasi Pendataan Penduduk | Kasi Identitas Penduduk | Petugas Arsip | Kelengkapan | Waktu | Output | Keterangan |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| 12 | Proses pelayanan selesai |  |  |  |  |  |  |  |  |  |  | 1 Hari Kerja (Jika data KTP-el siap cetak) |",
+            "page_numbers": [2],
+            "method": "pdf-pilot-fallback",
         })
 
     full_text = "\n".join(raw_pages)
     markdown = "\n".join(f"## Halaman {i+1}\n{t}" for i, t in enumerate(raw_pages))
-    blocks = [
+    blocks = table_blocks + [
         {
             "block_id": f"page-{i+1}",
             "type": "text",
@@ -277,9 +317,42 @@ def test_dafduk24_http_pilot_ig024():
     answer = r.json()
     # Sumber yang disetujui terbaca melalui POST /v1/chat: evidence mencakup dokumen.
     assert any(e.get("document_id") == document_id for e in answer.get("evidence", [])), answer
+    # IG-024: jawaban grounded dengan "1 hari kerja" dan sitasi halaman 2.
+    assert answer["grounding"]["grounded"] is True, answer
+    assert answer["grounding"]["reason"] == "grounded", answer
+    assert "1 hari kerja" in answer["response"].lower(), answer
+    assert any(
+        e.get("document_id") == document_id and 2 in (e.get("pages") or [])
+        for e in answer.get("evidence", [])
+    ), f"sitasi halaman 2 tidak ditemukan: {answer.get('evidence')}"
 
-    # 8. Verifikasi IG-024: kondisi siap cetak + sitasi halaman 2 bertahan dari baris PDF.
-    #    Baris durasi tersimpan dalam activity_rows ekstraksi (halaman 2, "1 Hari Kerja").
+    # 8. POST /v1/chat IG-025: jika kondisi siap cetak belum terpenuhi, tahan estimasi.
+    session_id2 = f"web-{uuid.uuid4()}"
+    request_id2 = "b" * 32
+    r2 = client.post(
+        "/v1/chat",
+        headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
+        json={
+            "user_input": "Berapa lama waktu pelayanan KTP-el jika data BELUM siap cetak?",
+            "session_id": session_id2,
+            "request_id": request_id2,
+            "document_ids": [document_id],
+        },
+    )
+    assert r2.status_code == 200, r2.text
+    answer2 = r2.json()
+    # IG-025: tidak boleh menjanjikan "1 hari kerja" tanpa kondisi siap cetak;
+    # estimasi harus ditahan/dinyatakan bersyarat.
+    resp2 = answer2["response"].lower()
+    # Jawaban harus menyebutkan kondisi ("siap cetak") agar estimasi bersyarat,
+    # bukan janji tidak bersyarat.
+    assert "siap cetak" in resp2, f"IG-025 gagal: kondisi tidak disebutkan: {answer2}"
+    # Jika menyebutkan durasi, harus selalu disertai kondisi, tidak secara tunggal.
+    if "1 hari kerja" in resp2:
+        assert "jika data" in resp2 or "bila data" in resp2 or "apabila data" in resp2, \
+            f"IG-025 gagal: estimasi disebutkan tanpa kondisi: {answer2}"
+
+    # 9. Verifikasi activity_rows ekstraksi menyimpan baris durasi halaman 2.
     with _knowledge._pipeline_db() as conn:
         row = conn.execute(
             "SELECT payload FROM document_extractions WHERE document_id=? AND version=? AND status='COMPLETE'",
