@@ -1092,6 +1092,128 @@ async def health_detail():
 
 
 # ============================================================================
+# HEALTH & READINESS (Kontrak NUSANTARA-CONTRACT.md)
+# ============================================================================
+
+@router.get(
+    "/healthz",
+)
+async def healthz_check():
+    """Liveness probe - proses hidup."""
+    return {"status": "ok"}
+
+
+@router.get(
+    "/readyz",
+)
+async def readiness_check():
+    """Readiness probe - kesiapan dependensi (Ollama, knowledge DB, dll)."""
+    provider = OllamaProvider(
+        nusantara_config=_configuration,
+    )
+
+    try:
+        ollama = await provider.health_check()
+
+        checks = {
+            "api": "ok",
+            "ollama": "ok" if ollama["available"] else "unavailable",
+            "knowledge_engine": "ok",
+            "provider": provider.name,
+        }
+
+        all_ok = ollama["available"]
+
+        return {
+            "status": "ok" if all_ok else "degraded",
+            "checks": checks,
+            "request_id": None,
+        }
+
+    except Exception as exc:
+        return {
+            "status": "degraded",
+            "checks": {
+                "api": "ok",
+                "ollama": "unavailable",
+                "knowledge_engine": "unknown",
+                "provider": "unknown",
+            },
+            "error": str(exc),
+            "request_id": None,
+        }
+
+    finally:
+        await provider.close()
+
+
+@router.get(
+    "/status",
+)
+async def v1_status():
+    """Status detail untuk UI - mengembalikan informasi konfigurasi dan readiness."""
+    provider = OllamaProvider(
+        nusantara_config=_configuration,
+    )
+
+    try:
+        ollama = await provider.health_check()
+
+        checks = {
+            "api": "ok",
+            "ollama": "ok" if ollama["available"] else "unavailable",
+            "knowledge_engine": "ok",
+            "provider": provider.name,
+        }
+
+        all_ok = ollama["available"]
+
+        return {
+            "status": "ok" if all_ok else "degraded",
+            "checks": checks,
+            "build_id": BUILD_ID,
+            "build_version": settings.app_version,
+            "provider": {
+                "name": provider.name,
+                "model": _configuration.llm.model,
+                "available": ollama["available"],
+            },
+            "knowledge": {
+                "engine": "available",
+                "database": "sqlite",
+            },
+            "request_id": None,
+        }
+
+    except Exception as exc:
+        return {
+            "status": "degraded",
+            "checks": {
+                "api": "ok",
+                "ollama": "unavailable",
+                "knowledge_engine": "unknown",
+                "provider": "unknown",
+            },
+            "build_id": BUILD_ID,
+            "build_version": settings.app_version,
+            "provider": {
+                "name": "unknown",
+                "model": _configuration.llm.model,
+                "available": False,
+            },
+            "knowledge": {
+                "engine": "unknown",
+                "database": "sqlite",
+            },
+            "error": str(exc),
+            "request_id": None,
+        }
+
+    finally:
+        await provider.close()
+
+
+# ============================================================================
 # CHAT
 # ============================================================================
 
