@@ -333,7 +333,7 @@ def test_http_provider_unavailable_preserves_existing_shared_handler(controlled_
     with TestClient(app) as client:
         response = client.post("/v1/chat", json={"user_input": "Public question?"})
     assert response.status_code == 503
-    assert response.json()["details"] == {"provider": "ollama"}
+    assert response.json()["error"]["details"] == {"provider": "ollama"}
     assert PRIVATE not in response.text
     assert "gate_pipeline" not in response.json()
 
@@ -342,6 +342,6 @@ def test_http_validation_stays_outside_chat_pipeline(controlled_pipeline):
     with TestClient(app) as client:
         response = client.post("/v1/chat", json={"user_input": ""})
     assert response.status_code == 422
-    assert "detail" in response.json()
+    assert "error" in response.json()
     assert PRIVATE not in response.text
     assert controlled_pipeline["closed"] == 0
