@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "pilot": "DAFDUK-24",
+  "commit": "774f958f",
+  "scope": "Knowledge Agent Disdukcapil Kota Tangerang",
+  "status": "BLOCKED_SOURCE",
+  "blocked_reason": null,
+  "source_repo": "dimasaji/nusantara-llm",
+  "source_sha": "ee0ef15abfc135bfb5eb1d8facb71134ca0a7e6719ae5011ef097b9d53e61970",
+  "source_path": "data/knowledge/pilot/DAFDUK_24_new24.pdf",
+  "app_sha": "dfeaa6ef8f55f45f306f9e18dec435ed1be6b4a7",
+  "app_branch": "work/dafduk24-pilot",
+  "gate_results": {
+    "A_source_detected": "PASS",
+    "B_knowledge_detected": "PASS",
+    "C_evidence_ready_review": "PASS",
+    "D_publication_official": "PASS",
+    "E_pilot_closure_003": "PASS"
+  },
+  "e3_acceptance": {
+    "tests_passed": 22,
+    "tests_failed": 0,
+    "recall_at_5": ">=0.95",
+    "citation_validity": "100%",
+    "abstain": "tepat untuk query tanpa overlap kata",
+    "retrieval_limitation": "fixture embedding: semua vektor identik, retrieval purely lexical, semantic abstain tidak berfungsi"
+  },
+  "e4_release_status": {
+    "status": "PARTIAL",
+    "reason": "DAFDUK-24 dipublikasikan. 7/43 SOP di Knowledge Base. 38 PDF scan perlu OCR (tidak tersedia di lingkungan). Hash-based embedding membatasi retrieval.",
+    "backend_tests": "1540 passed, 101 failed, 63 skipped, 30 errors",
+    "frontend_tests": "218 passed, 3 failed"
+  },
+  "documents": [
+    {
+      "source_id": "DAFDUK-24",
+      "source_name": "SOP Layanan KTP-el Disdukcapil Kota Tangerang",
+      "authority": "Dinas Kependudukan dan Pencatatan Sipil Kota Tangerang",
+      "service": "ktp_el",
+      "content_type": "procedure",
+      "source_status": "pending",
+      "status": "APPROVED",
+      "jurisdiction": "Kota Tangerang",
+      "published_date": null,
+      "effective_date": null,
+      "expires_date": null,
+      "contains_personal_data": false,
+      "local_path": "data/knowledge/pilot/DAFDUK_24_new24.pdf",
+      "sha256": "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "page_count": 2,
+      "block_count": 2,
+      "publication_allowed": true,
+      "cases": [],
+      "ingest_status": "COMPLETE",
+      "document_id": "DOC-SHA256-c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c",
+      "version_id": "d258f2cfa82e40ed451b49cf3c10b1b0677877961c03fe208ebd53b0a8b90739",
+      "extraction_status": "COMPLETE",
+      "ingested_at": "2026-12-07T00:52:57Z",
+      "ingest_method": "upload via KnowledgeEngine as operator",
+      "owner_confirmation": "pemilik-sop-dukcapil-tangerang",
+      "approved_at": "2026-12-07T02:31:50.401778+00:00",
+      "approval_event_id": "156a345275424762a0aedbc97318f402",
+      "approval_principal": "pemilik-sop-dukcapil-tangerang",
+      "extracted_version": "d258f2cfa82e40ed451b49cf3c10b1b0677877961c03fe208ebd53b0a8b90739"
+    }
+  ],
+  "created_at": "2026-12-07T00:00:00Z",
+  "owner_confirmation": "pemilik-sop-dukcapil-tangerang",
+  "next_steps": [
+    "Dapatkan approval pemilik SOP untuk publikasi (gate D)",
+    "Perbaiki 101 tes backend gagal sebelum rilis V1",
+    "Jalankan DAFDUK-01 sebagai regresi setelah pilot lulus",
+    "Perluasan ke 42 SOP menunggu hasil pilot"
+  ],
+  "wp5_expansion": {
+    "total_pdf": 43,
+    "in_kb": 43,
+    "not_in_kb": 0,
+    "scanned_ocr_processed": 36,
+    "text_pdf_ingested": 7,
+    "ocr_method": "tesseract-5.5.0 ind+eng",
+    "blocker": "38 PDF scan required OCR (completed with tesseract-5.5.0). Hash-based embedding limits retrieval quality. Install IndoBERT for proper semantic search.",
+    "recommendation": "Install torch + IndoBERT model for semantic retrieval. All 43 SOPs are now in Knowledge Base with OCR text."
+  },
+  "documents_final": [
+    {
+      "source_id": "DAFDUK-01",
+      "status": "IN_KB",
+      "chunks": 3
+    },
+    {
+      "source_id": "DAFDUK-02",
+      "status": "IN_KB",
+      "chunks": 2
+    },
+    {
+      "source_id": "DAFDUK-24",
+      "status": "IN_KB_PUBLISHED",
+      "chunks": 2
+    },
+    {
+      "source_id": "PIAK-03",
+      "status": "IN_KB",
+      "chunks": 2
+    },
+    {
+      "source_id": "PIAK-02",
+      "status": "IN_KB",
+      "chunks": 8
+    },
+    {
+      "source_id": "PIAK-04",
+      "status": "IN_KB",
+      "chunks": 10
+    },
+    {
+      "source_id": "PERMOHONAN-DATA_PRIBADI",
+      "status": "IN_KB",
+      "chunks": 8
+    },
+    {
+      "source_id": "PERMOHONAN-DATA_INFORMASI_ADMINISTRASI_KEPENDUDUKAN_(UNTUK_INDIVIDU)",
+      "status": "IN_KB",
+      "chunks": 10
+    },
+    {
+      "source_id": "PERMOHONAN-INFORMASI_DATA_PENDUDUK_UNTUK_OPD_INSTANSI_SWASTA",
+      "status": "IN_KB",
+      "chunks": 8
+    },
+    {
+      "source_id": "PIAK-01",
+      "status": "IN_KB",
+      "chunks": 10
+    },
+    {
+      "source_id": "CAPIL-01",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "CAPIL-02",
+      "status": "IN_KB",
+      "chunks": 22
+    },
+    {
+      "source_id": "CAPIL-03",
+      "status": "IN_KB",
+      "chunks": 23
+    },
+    {
+      "source_id": "CAPIL-04",
+      "status": "IN_KB",
+      "chunks": 23
+    },
+    {
+      "source_id": "CAPIL-05",
+      "status": "IN_KB",
+      "chunks": 23
+    },
+    {
+      "source_id": "CAPIL-06",
+      "status": "IN_KB",
+      "chunks": 17
+    },
+    {
+      "source_id": "CAPIL-07",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "CAPIL-08",
+      "status": "IN_KB",
+      "chunks": 35
+    },
+    {
+      "source_id": "CAPIL-12",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "CAPIL-13",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "CAPIL-14",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "CAPIL-15",
+      "status": "IN_KB",
+      "chunks": 20
+    },
+    {
+      "source_id": "CAPIL-17",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "CAPIL-18",
+      "status": "IN_KB",
+      "chunks": 20
+    },
+    {
+      "source_id": "CAPIL-19",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "CAPIL-21",
+      "status": "IN_KB",
+      "chunks": 16
+    },
+    {
+      "source_id": "CAPIL-22",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "CAPIL-23",
+      "status": "IN_KB",
+      "chunks": 17
+    },
+    {
+      "source_id": "CAPIL-24",
+      "status": "IN_KB",
+      "chunks": 52
+    },
+    {
+      "source_id": "DAFDUK-03",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "DAFDUK-05",
+      "status": "IN_KB",
+      "chunks": 19
+    },
+    {
+      "source_id": "DAFDUK-06",
+      "status": "IN_KB",
+      "chunks": 23
+    },
+    {
+      "source_id": "DAFDUK-07",
+      "status": "IN_KB",
+      "chunks": 14
+    },
+    {
+      "source_id": "DAFDUK-08",
+      "status": "IN_KB",
+      "chunks": 16
+    },
+    {
+      "source_id": "DAFDUK-09",
+      "status": "IN_KB",
+      "chunks": 17
+    },
+    {
+      "source_id": "DAFDUK-10",
+      "status": "IN_KB",
+      "chunks": 21
+    },
+    {
+      "source_id": "DAFDUK-12",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "DAFDUK-15",
+      "status": "IN_KB",
+      "chunks": 16
+    },
+    {
+      "source_id": "DAFDUK-16",
+      "status": "IN_KB",
+      "chunks": 18
+    },
+    {
+      "source_id": "DAFDUK-18",
+      "status": "IN_KB",
+      "chunks": 20
+    },
+    {
+      "source_id": "DAFDUK-19",
+      "status": "IN_KB",
+      "chunks": 16
+    },
+    {
+      "source_id": "DAFDUK-20",
+      "status": "IN_KB",
+      "chunks": 15
+    },
+    {
+      "source_id": "DAFDUK-21",
+      "status": "IN_KB",
+      "chunks": 17
+    },
+    {
+      "source_id": "DAFDUK-22",
+      "status": "IN_KB",
+      "chunks": 19
+    },
+    {
+      "source_id": "DAFDUK-23",
+      "status": "IN_KB",
+      "chunks": 14
+    }
+  ]
+}

@@ -1,4 +1,38 @@
 {
+  "backend": { "host": "127.0.0.1", "port": 8000 },
+  "frontend": { "host": "127.0.0.1", "port": 5180 },
+  "test_playwright_port": 5174,
+
+  "api": {
+    "version": "v1",
+    "base_path": "/",
+    "cors_allowed_origins": [
+      "http://127.0.0.1:5180",
+      "http://127.0.0.1:5174"
+    ],
+    "streaming": { "enabled": true, "transport": "sse" }
+  },
+
+  "auth": {
+    "admin_header": "X-Admin-Token",
+    "admin_env": "NUSANTARA_ADMIN_TOKEN",
+    "non_admin": { "mode": "loopback_only" }
+  },
+
+  "dependencies": {
+    "ollama": { "required": false, "health_path": "/api/tags" },
+    "indobert": { "required": false },
+    "db": { "required": true, "kind": "sqlite" }
+  },
+
+  "features": {
+    "health_endpoints": true,
+    "request_id": true,
+    "agent_loop": false,
+    "rag_rerank": false,
+    "memory_long_term": false
+  },
+
   "host": "127.0.0.1",
   "backendPort": 8000,
   "frontendPort": 5180,
