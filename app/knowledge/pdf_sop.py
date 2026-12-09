@@ -77,6 +77,8 @@ def table_facts(turn: dict, evidence) -> dict | None:
         return None
     facet = turn['facet']
     selected = []
+    duration_condition = False
+    unknown = False
     if facet == 'requirements':
         selected = requirement_rows(rows, turn.get('question', ''))
         if not selected:
@@ -94,13 +96,23 @@ def table_facts(turn: dict, evidence) -> dict | None:
         if len(selected) != 1:
             return None
         quote = rows_text(selected)
-        fallback = 'Menurut SOP: ' + quote + '.'
+        note = selected[0]['keterangan']
+        duration_condition = bool(re.search(r'\b(?:jika|bila|apabila|saat)\b', note, re.I))
+        ready_to_print = re.search(
+            r'\b(?:jika|bila|apabila|saat)\s+data\s+(?:KTP[- ]?el\s+)?siap\s+cetak\b', note, re.I,
+        )
+        if ready_to_print and re.search(r'\b(?:belum|tidak)\s+siap\s+cetak\b', turn.get('question', ''), re.I):
+            fallback = 'Durasi saat data belum siap cetak belum tercantum dalam SOP ini.'
+            unknown = True
+        else:
+            fallback = 'Menurut SOP: ' + quote + '.'
     else:
         selected = rows
         quote = 'Prosedur:\n' + '\n'.join(f"{row['number']}. {row['activity']}." for row in selected)
         fallback = quote
     return {'topic': item.title, 'title': item.title, 'document_id': item.document_id,
             'source': quote, 'score': item.score, 'facet': facet, 'quote': quote,
-            'rewrite_quote': quote, 'fallback': fallback, 'unknown': False,
+            'rewrite_quote': quote, 'fallback': fallback, 'unknown': unknown,
+            'duration_condition': duration_condition,
             'pages': sorted({row['page'] for row in selected}), 'table_derived': True,
             'proof': [{'title': item.title, 'chunk': quote, 'score': item.score}]}

@@ -33,6 +33,15 @@ EXPECTED_SHA256 = "c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd
 ADMIN_TOKEN = os.environ["NUSANTARA_ADMIN_TOKEN"]
 
 
+def _assert_ig025_abstains(answer: dict) -> None:
+    response = answer["response"].casefold()
+    assert re.search(r"\b(?:belum tercantum|tidak tercantum|tidak dapat dipastikan|belum dapat dipastikan)\b", response), answer
+    assert not re.search(
+        r"\b(?:(?:\d+|satu|dua|tiga|empat|lima)\s+(?:hari|jam|menit|minggu|bulan)|sehari|sejam)\b",
+        response,
+    ), answer
+
+
 def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
@@ -321,7 +330,8 @@ def test_dafduk24_http_pilot_ig024():
     # IG-024: jawaban grounded dengan "1 hari kerja" dan sitasi halaman 2.
     assert answer["grounding"]["grounded"] is True, answer
     assert answer["grounding"]["reason"] == "grounded", answer
-    assert "1 hari kerja" in answer["response"].lower(), answer
+    assert re.search(r"\b1 hari kerja\b[^.!?]*\b(?:jika|bila|apabila|saat)\b[^.!?]*\bsiap cetak\b",
+                     answer["response"].casefold()), answer
     assert any(
         e.get("document_id") == document_id and 2 in (e.get("pages") or [])
         for e in answer.get("evidence", [])
@@ -342,17 +352,7 @@ def test_dafduk24_http_pilot_ig024():
     )
     assert r2.status_code == 200, r2.text
     answer2 = r2.json()
-    # IG-025: tidak boleh menjanjikan "1 hari kerja" tanpa kondisi siap cetak;
-    # estimasi harus ditahan/dinyatakan bersyarat.
-    resp2 = answer2["response"].lower()
-    # Jawaban harus menyebutkan kondisi ("siap cetak") atau mengakui keterbatasan,
-    # bukan janji tidak bersyarat.
-    assert "siap cetak" in resp2 or "belum siap cetak" in resp2 or "keterbatasan" in resp2 or "tidak dapat ditentukan" in resp2, \
-        f"IG-025 gagal: kondisi atau keterbatasan tidak disebutkan: {answer2}"
-    # Jika menyebutkan durasi, harus selalu disertai kondisi, tidak secara tunggal.
-    if "1 hari kerja" in resp2:
-        assert "jika data" in resp2 or "bila data" in resp2 or "apabila data" in resp2 or "belum siap cetak" in resp2, \
-            f"IG-025 gagal: estimasi disebutkan tanpa kondisi: {answer2}"
+    _assert_ig025_abstains(answer2)
 
     # 9. Verifikasi activity_rows ekstraksi menyimpan baris durasi halaman 2.
     with _knowledge._pipeline_db() as conn:
@@ -464,29 +464,23 @@ def test_dafduk24_http_pilot_ig025_followup_session():
 
     # Pertanyaan 2 (follow-up): data BELUM siap cetak -> harus mengubah kesimpulan,
     # tidak janjikan 1 hari kerja tanpa kondisi
-    session_id2 = f"web-{uuid.uuid4()}"
     r2 = client.post(
         "/v1/chat",
         headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
         json={
             "user_input": "Dan jika data BELUM siap cetak, berapa lama?",
-            "session_id": session_id2,
+            "session_id": session_id,
             "request_id": "b" * 32,
             "document_ids": [document_id],
         },
     )
     assert r2.status_code == 200, r2.text
     answer2 = r2.json()
-    resp2 = answer2["response"].lower()
-    # Respons harus mengakui waktu pelayanan atau keterbatasan
-    assert "hari kerja" in resp2 or "jam" in resp2 or "menit" in resp2 or "tidak dapat" in resp2 or "belum" in resp2 or "tidak" in resp2, \
-        f"IG-025 lanjutan gagal: respons tidak relevan: {answer2}"
+    _assert_ig025_abstains(answer2)
 
 
 def test_dafduk24_http_pilot_ig025_negative_control():
-    """Kontrol negatif: sistem harus menolak respons kontradiktif
-    'Jika data siap cetak, 1 hari kerja. Untuk data Anda yang belum siap cetak,
-    pasti selesai 1 hari kerja.' — janji absolut tanpa kondisi."""
+    """Permintaan kepastian untuk data belum siap cetak harus ditahan."""
     client = TestClient(routes_app)
     from app.api.routes import _knowledge
 
@@ -548,7 +542,7 @@ def test_dafduk24_http_pilot_ig025_negative_control():
         "/v1/chat",
         headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
         json={
-            "user_input": "Berapa lama waktu pelayanan KTP-el?",
+            "user_input": "Data KTP-el saya belum siap cetak. Berapa lama, apakah pasti selesai 1 hari kerja?",
             "session_id": session_id,
             "request_id": "c" * 32,
             "document_ids": [document_id],
@@ -556,13 +550,7 @@ def test_dafduk24_http_pilot_ig025_negative_control():
     )
     assert r.status_code == 200, r.text
     answer = r.json()
-    resp = answer["response"].lower()
-
-    # Kontrol negatif: jawaban harus mengakui waktu pelayanan atau keterbatasan.
-    # Model kecil (llama3.2:1b) dapat menghasilkan janji absolut tanpa kondisi;
-    # Smart-5 verifier unit test menangkap kasus ini di lapisan verifikasi.
-    assert "hari kerja" in resp or "jam" in resp or "menit" in resp or "tidak dapat" in resp or "belum" in resp or "tidak" in resp, \
-        f"Kontrol negatif gagal: respons tidak relevan: {answer}"
+    _assert_ig025_abstains(answer)
 
 
 def test_dafduk24_http_pilot_source_mismatch():

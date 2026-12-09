@@ -1067,7 +1067,9 @@ class HermesAgent:
             service_context={key:facts[key] for key in ('topic','document_id','title')}
             fallback=facts['fallback'];response_text=fallback;model_status='evidence_fast_path'
             try:
-                if not facts['unknown'] and getattr(provider,'name','ollama')=='ollama' and (await provider.health_check())['available']:
+                if (not facts['unknown'] and not facts.get('duration_condition')
+                        and getattr(provider, 'name', 'ollama') == 'ollama'
+                        and (await provider.health_check())['available']):
                     generated=await provider.generate({'system':
                     'Anda asisten Disdukcapil yang ramah, sabar, dan jelas. Jawab singkat, sopan dan alami dalam Bahasa Indonesia. '
                     'Gunakan hanya fakta yang diberikan. Jangan menambah dokumen, langkah, kanal layanan, waktu, biaya, atau jaminan. '
