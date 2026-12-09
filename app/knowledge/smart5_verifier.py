@@ -189,6 +189,26 @@ def _match_evidence(claim: str, evidence_items: list[dict[str, Any]]) -> list[di
 _NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b", re.UNICODE)
 
 
+def _has_duration_condition_omission(claim: str, best_evidence: dict[str, Any] | None) -> bool:
+    """Jika klaim menyebutkan durasi (hari/jam/menit) tetapi evidence memiliki
+    kondisi (kata 'jika', 'bila', 'apabila', 'saat') yang dihilangkan dalam klaim,
+    tandai sebagai omisi kondisi -> gagal closed."""
+    if best_evidence is None:
+        return False
+    claim_lower = claim.casefold()
+    has_duration = bool(re.search(r"\b\d+\s+(?:hari|jam|menit)(?:\s+kerja)?\b", claim_lower))
+    if not has_duration:
+        return False
+    ev_text = str(best_evidence.get("chunk", "") or best_evidence.get("text", "") or best_evidence.get("source", ""))
+    ev_lower = ev_text.casefold()
+    has_condition = bool(re.search(r"\b(jika|bila|apabila|saat)\s", ev_lower))
+    if not has_condition:
+        return False
+    # Evidence punya kondisi, tapi klaim tidak menyebutkannya -> omisi
+    claim_has_condition = bool(re.search(r"\b(jika|bila|apabila|saat)\s", claim_lower))
+    return not claim_has_condition
+
+
 def _validate_source_status(item: dict[str, Any]) -> tuple[bool, str]:
     """Validasi struktur dan status sumber secara deterministik.
 
@@ -312,27 +332,41 @@ class Smart5Verifier:
             else:
                 source_valid, source_reason = _validate_source_status(best)
                 ratio = best.get("_match_ratio", 0.0)
-                # Kontradiksi numerik: klaim berangka (biaya/durasi) tetapi evidence
-                # memiliki angka berbeda -> gagal closed
-                num_contradiction = _has_numeric_contradiction(claim.claim, best)
-                if source_valid and ratio >= 0.40 and not num_contradiction:
-                    status = VerificationStatus.SUPPORTED
-                    any_supported = True
-                    reason = "mendukung oleh evidence sumber yang valid"
-                elif source_valid and ratio >= 0.15 and not num_contradiction:
-                    status = VerificationStatus.PARTIAL
-                    any_partial = True
-                    reason = "dikenali dalam evidence tetapi ketepatan parsial"
-                else:
+                # Evidence chunk kosong -> tidak ada isi substantif untuk diverifikasi
+                ev_text = str(best.get("chunk", "") or best.get("text", "") or best.get("source", ""))
+                ev_empty = not ev_text.strip()
+                if ev_empty:
                     status = VerificationStatus.INSUFFICIENT
                     any_insufficient = True
-                    if num_contradiction:
-                        reason = "angka dalam klaim tidak cocok dengan evidence sumber (kontradiksi numerik)"
-                    elif not source_valid:
-                        reason = "sumber tidak valid: " + source_reason
+                    reason = "evidence tidak memiliki isi substansial untuk verifikasi"
+                    citation = self._build_citation(best) if best else None
+                else:
+                    # Kontradiksi numerik: klaim berangka (biaya/durasi) tetapi evidence
+                    # memiliki angka berbeda -> gagal closed
+                    num_contradiction = _has_numeric_contradiction(claim.claim, best)
+                    # Kondisi durasi: klaim berdurasi tetapi evidence punya kondisi
+                    # yang dihilangkan dalam klaim -> gagal closed
+                    cond_omission = _has_duration_condition_omission(claim.claim, best)
+                    if source_valid and ratio >= 0.40 and not num_contradiction and not cond_omission:
+                        status = VerificationStatus.SUPPORTED
+                        any_supported = True
+                        reason = "mendukung oleh evidence sumber yang valid"
+                    elif source_valid and ratio >= 0.15 and not num_contradiction and not cond_omission:
+                        status = VerificationStatus.PARTIAL
+                        any_partial = True
+                        reason = "dikenali dalam evidence tetapi ketepatan parsial"
                     else:
-                        reason = "evidence tidak cukup mendukung klaim (overlap terlalu rendah)"
-                citation = self._build_citation(best) if best else None
+                        status = VerificationStatus.INSUFFICIENT
+                        any_insufficient = True
+                        if num_contradiction:
+                            reason = "angka dalam klaim tidak cocok dengan evidence sumber (kontradiksi numerik)"
+                        elif cond_omission:
+                            reason = "klaim durasi menghilangkan kondisi dari evidence sumber (kondisi diabaikan)"
+                        elif not source_valid:
+                            reason = "sumber tidak valid: " + source_reason
+                        else:
+                            reason = "evidence tidak cukup mendukung klaim (overlap terlalu rendah)"
+                    citation = self._build_citation(best) if best else None
             if status == VerificationStatus.INSUFFICIENT:
                 any_insufficient = True
                 unanswered.append(claim.claim)
