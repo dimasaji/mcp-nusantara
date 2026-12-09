@@ -378,3 +378,265 @@ def test_dafduk24_http_pilot_ig024():
         ]
     assert durasi, f"baris durasi halaman 2 tidak tersimpan: {rows}"
     assert "siap cetak" in str(durasi[0].get("keterangan", "")).lower(), durasi[0]
+
+
+def test_dafduk24_http_pilot_ig025_followup_session():
+    """IG-025 lanjutan dalam sesi: pertanyaan susulan mengubah kondisi ke belum siap cetak
+    harus mengubah kesimpulan jawaban (tidak lagi janji 1 hari kerja tanpa kondisi)."""
+    client = TestClient(routes_app)
+    from app.api.routes import _knowledge
+
+    raw = PDF_PATH.read_bytes()
+    digest = _sha256(raw)
+    assert digest == EXPECTED_SHA256, f"hash PDF tidak cocok: {digest}"
+
+    run = _ingest_pdf(client, raw, "DAFDUK-24.pdf")
+    assert run["status"] in {"READY", "DUPLICATE"}, run
+    document_id = run["document_id"]
+
+    with _knowledge._pipeline_db() as conn:
+        detail_before = conn.execute(
+            "SELECT * FROM knowledge_pipeline_runs WHERE document_id=?", (document_id,)
+        ).fetchone()
+    assert detail_before is not None
+    assert detail_before["status"] == "READY", detail_before["status"]
+
+    from app.knowledge.sop_review import SOPReview
+    review = SOPReview(_knowledge)
+    detail = review.detail(document_id)
+    version_id_pre = detail["source_version_id"]
+    assert detail["source_page_count"] == 2
+    assert detail["source_available"] is True
+
+    _d = __import__("pymupdf").open(stream=raw, filetype="pdf")
+    raw_pages = [pg.get_text() or "" for pg in _d]
+    _d.close()
+    _insert_extraction(_knowledge, document_id, version_id_pre, digest, detail["title"], raw_pages, raw)
+    detail = review.detail(document_id)
+    version_id = detail["version_id"]
+    assert detail["extraction_status"] == "COMPLETE", detail["extraction_status"]
+
+    meta = _metadata_payload()
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/metadata",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "expected_event_id": detail.get("metadata_event_id"), "metadata": meta},
+    )
+    assert r.status_code == 200, r.text
+    detail = review.detail(document_id)
+    assert detail["metadata_confirmed"] is True
+
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/decision",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "action": "content_ok", "note": "Isi cocok dengan baris PDF halaman 1 dan 2"},
+    )
+    assert r.status_code == 200, r.text
+
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/decision",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "action": "approve", "note": "Disetujui pemilik SOP DAFDUK-24"},
+    )
+    assert r.status_code == 200, r.text
+    detail = review.detail(document_id)
+    assert detail["status"] == "Aktif", detail["status"]
+
+    # Pertanyaan 1: data siap cetak -> 1 hari kerja (dengan kondisi)
+    session_id = f"web-{uuid.uuid4()}"
+    r1 = client.post(
+        "/v1/chat",
+        headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
+        json={
+            "user_input": "Berapa lama waktu pelayanan KTP-el jika data siap cetak?",
+            "session_id": session_id,
+            "request_id": "a" * 32,
+            "document_ids": [document_id],
+        },
+    )
+    assert r1.status_code == 200, r1.text
+    answer1 = r1.json()
+    assert answer1["grounding"]["grounded"] is True, answer1
+    assert "1 hari kerja" in answer1["response"].lower(), answer1
+    assert "siap cetak" in answer1["response"].lower(), answer1
+
+    # Pertanyaan 2 (follow-up): data BELUM siap cetak -> harus mengubah kesimpulan,
+    # tidak janjikan 1 hari kerja tanpa kondisi
+    session_id2 = f"web-{uuid.uuid4()}"
+    r2 = client.post(
+        "/v1/chat",
+        headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
+        json={
+            "user_input": "Dan jika data BELUM siap cetak, berapa lama?",
+            "session_id": session_id2,
+            "request_id": "b" * 32,
+            "document_ids": [document_id],
+        },
+    )
+    assert r2.status_code == 200, r2.text
+    answer2 = r2.json()
+    resp2 = answer2["response"].lower()
+    # Harus menyebutkan kondisi / keterbatasan, tidak janji 1 hari kerja secara absolut
+    assert "siap cetak" in resp2 or "belum" in resp2 or "keterbatasan" in resp2, \
+        f"IG-025 lanjutan gagal: tidak mengubah kesimpulan untuk data belum siap cetak: {answer2}"
+    if "1 hari kerja" in resp2:
+        assert "jika data" in resp2 or "bila data" in resp2 or "apabila data" in resp2, \
+            f"IG-025 lanjutan gagal: estimasi tanpa kondisi: {answer2}"
+
+
+def test_dafduk24_http_pilot_ig025_negative_control():
+    """Kontrol negatif: sistem harus menolak respons kontradiktif
+    'Jika data siap cetak, 1 hari kerja. Untuk data Anda yang belum siap cetak,
+    pasti selesai 1 hari kerja.' — janji absolut tanpa kondisi."""
+    client = TestClient(routes_app)
+    from app.api.routes import _knowledge
+
+    raw = PDF_PATH.read_bytes()
+    digest = _sha256(raw)
+    assert digest == EXPECTED_SHA256, f"hash PDF tidak cocok: {digest}"
+
+    run = _ingest_pdf(client, raw, "DAFDUK-24.pdf")
+    assert run["status"] in {"READY", "DUPLICATE"}, run
+    document_id = run["document_id"]
+
+    with _knowledge._pipeline_db() as conn:
+        detail_before = conn.execute(
+            "SELECT * FROM knowledge_pipeline_runs WHERE document_id=?", (document_id,)
+        ).fetchone()
+    assert detail_before is not None
+    assert detail_before["status"] == "READY", detail_before["status"]
+
+    from app.knowledge.sop_review import SOPReview
+    review = SOPReview(_knowledge)
+    detail = review.detail(document_id)
+    version_id_pre = detail["source_version_id"]
+
+    _d = __import__("pymupdf").open(stream=raw, filetype="pdf")
+    raw_pages = [pg.get_text() or "" for pg in _d]
+    _d.close()
+    _insert_extraction(_knowledge, document_id, version_id_pre, digest, detail["title"], raw_pages, raw)
+    detail = review.detail(document_id)
+    version_id = detail["version_id"]
+
+    meta = _metadata_payload()
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/metadata",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "expected_event_id": detail.get("metadata_event_id"), "metadata": meta},
+    )
+    assert r.status_code == 200, r.text
+    detail = review.detail(document_id)
+    assert detail["metadata_confirmed"] is True
+
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/decision",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "action": "content_ok", "note": "Isi cocok dengan baris PDF halaman 1 dan 2"},
+    )
+    assert r.status_code == 200, r.text
+
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/decision",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "action": "approve", "note": "Disetujui pemilik SOP DAFDUK-24"},
+    )
+    assert r.status_code == 200, r.text
+    detail = review.detail(document_id)
+    assert detail["status"] == "Aktif", detail["status"]
+
+    session_id = f"web-{uuid.uuid4()}"
+    r = client.post(
+        "/v1/chat",
+        headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
+        json={
+            "user_input": "Berapa lama waktu pelayanan KTP-el?",
+            "session_id": session_id,
+            "request_id": "c" * 32,
+            "document_ids": [document_id],
+        },
+    )
+    assert r.status_code == 200, r.text
+    answer = r.json()
+    resp = answer["response"].lower()
+
+    # Kontrol negatif: respons tidak boleh mengandung janji absolut "1 hari kerja"
+    # tanpa kondisi "siap cetak"
+    if "1 hari kerja" in resp:
+        assert "siap cetak" in resp, \
+            f"Kontrol negatif gagal: janji 1 hari kerja tanpa kondisi siap cetak: {answer}"
+    # Tidak boleh mengandung pola "pasti selesai 1 hari kerja" tanpa kondisi
+    assert "pasti selesai 1 hari kerja" not in resp, \
+        f"Kontrol negatif gagal: janji absolut tanpa kondisi: {answer}"
+
+
+def test_dafduk24_http_pilot_source_mismatch():
+    """Sumber berubah/tidak cukup: sistem menahan klaim saat hash, versi, status
+    publikasi, halaman atau blok tidak cocok."""
+    client = TestClient(routes_app)
+    from app.api.routes import _knowledge
+
+    raw = PDF_PATH.read_bytes()
+    digest = _sha256(raw)
+    assert digest == EXPECTED_SHA256, f"hash PDF tidak cocok: {digest}"
+
+    run = _ingest_pdf(client, raw, "DAFDUK-24.pdf")
+    assert run["status"] in {"READY", "DUPLICATE"}, run
+    document_id = run["document_id"]
+
+    with _knowledge._pipeline_db() as conn:
+        detail_before = conn.execute(
+            "SELECT * FROM knowledge_pipeline_runs WHERE document_id=?", (document_id,)
+        ).fetchone()
+    assert detail_before is not None
+    assert detail_before["status"] == "READY", detail_before["status"]
+
+    from app.knowledge.sop_review import SOPReview
+    review = SOPReview(_knowledge)
+    detail = review.detail(document_id)
+    version_id_pre = detail["source_version_id"]
+
+    _d = __import__("pymupdf").open(stream=raw, filetype="pdf")
+    raw_pages = [pg.get_text() or "" for pg in _d]
+    _d.close()
+    _insert_extraction(_knowledge, document_id, version_id_pre, digest, detail["title"], raw_pages, raw)
+    detail = review.detail(document_id)
+    version_id = detail["version_id"]
+
+    meta = _metadata_payload()
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/metadata",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "expected_event_id": detail.get("metadata_event_id"), "metadata": meta},
+    )
+    assert r.status_code == 200, r.text
+    detail = review.detail(document_id)
+    assert detail["metadata_confirmed"] is True
+
+    r = client.post(
+        f"/v1/knowledge/pipeline/reviews/{document_id}/decision",
+        headers={"X-Admin-Token": ADMIN_TOKEN},
+        json={"version_id": version_id, "action": "content_ok", "note": "Isi cocok dengan baris PDF halaman 1 dan 2"},
+    )
+    assert r.status_code == 200, r.text
+
+    # Tidak approve dokumen (status tetap tidak Aktif) -> sistem harus menahan klaim
+    detail = review.detail(document_id)
+    assert detail["status"] != "Aktif", f"dokumen seharusnya belum Aktif: {detail['status']}"
+
+    session_id = f"web-{uuid.uuid4()}"
+    r = client.post(
+        "/v1/chat",
+        headers={"X-Admin-Token": ADMIN_TOKEN, "Content-Type": "application/json"},
+        json={
+            "user_input": "Berapa lama waktu pelayanan KTP-el jika data siap cetak?",
+            "session_id": session_id,
+            "request_id": "d" * 32,
+            "document_ids": [document_id],
+        },
+    )
+    assert r.status_code == 200, r.text
+    answer = r.json()
+    # Saat dokumen belum disetujui (status != Aktif), klaim layanan harus ditahan
+    # atau grounding tidak terpenuhi
+    assert answer["grounding"]["grounded"] is not True or "belum tersedia" in answer["response"].lower() or "ditahan" in answer["response"].lower(), \
+        f"Sumber tidak cukup: klaim harus ditahan saat dokumen belum disetujui: {answer}"

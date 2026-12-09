@@ -39,6 +39,11 @@ class DocMeta:
     topic: str
     access_level: str
     superseded: bool = False
+    sop_code: str | None = None
+    sop_revision: str | None = None
+    approved: bool = False
+    physical_page: int | None = None
+    allowed_link: str | None = None
 
 
 @dataclass
@@ -120,7 +125,10 @@ class VersionedKnowledgeStore:
         self.chunk_words, self.overlap = chunk_words, overlap
 
     def add_document(self, document_id: str, text: str, *, source: str, topic: str,
-                     authority: int = 50, access_level: str = "internal") -> DocMeta:
+                     authority: int = 50, access_level: str = "internal",
+                     sop_code: str | None = None, sop_revision: str | None = None,
+                     approved: bool = False, physical_page: int | None = None,
+                     allowed_link: str | None = None) -> DocMeta:
         if not document_id.strip() or not text.strip() or not source.strip() or not topic.strip():
             raise ValueError("document_id, text, source, topic wajib diisi")
         if access_level not in ACCESS_RANK:
@@ -133,7 +141,8 @@ class VersionedKnowledgeStore:
                 versions[-1] = (replace(versions[-1][0], superseded=True), versions[-1][1])
             created = versions[0][0].created_at if versions else _now()
             meta = DocMeta(document_id, len(versions) + 1, source, created, _now(), authority,
-                           topic, access_level)
+                           topic, access_level, sop_code=sop_code, sop_revision=sop_revision,
+                           approved=approved, physical_page=physical_page, allowed_link=allowed_link)
             versions.append((meta, chunk_text(text, self.chunk_words, self.overlap)))
             return meta
 
@@ -142,29 +151,50 @@ class VersionedKnowledgeStore:
             return [m for m, _ in self._docs.get(document_id, [])]
 
     def retrieve(self, query: str, *, max_access: str = "internal", top_k: int = 5,
-                 include_superseded: bool = False) -> RetrievalResult:
+                 include_superseded: bool = False, sop_code: str | None = None,
+                 version: int | None = None, approved_only: bool = False,
+                 use_rrf: bool = False, candidate_k: int | None = None,
+                 dedup_per_version: bool = False) -> RetrievalResult:
         if max_access not in ACCESS_RANK:
             raise ValueError("max_access tidak valid")
         limit = ACCESS_RANK[max_access]
         q = set(tokenize(query))
         with self._lock:
             cands = [(m, i, c) for vs in self._docs.values() for (m, chunks) in vs
-                     if ACCESS_RANK[m.access_level] <= limit and (include_superseded or not m.superseded)
+                     if ACCESS_RANK[m.access_level] <= limit
+                     and (include_superseded or not m.superseded)
+                     and (sop_code is None or m.sop_code == sop_code)
+                     and (version is None or m.version == version)
+                     and (not approved_only or m.approved)
                      for i, c in enumerate(chunks)]
         if not q or not cands:
             return RetrievalResult()
-        toks = [Counter(tokenize(c)) for _, _, c in cands]
+        # Smart-2: candidate pool top 30 (default) sebelum dedup dan rerank
+        cand_k = candidate_k if candidate_k is not None else max(top_k * 6, 30)
+        toks = [Counter(tokenize(c)) for _, _, c in cands[:cand_k]]
         df = Counter(t for tf in toks for t in tf)
-        n = len(cands)
+        n = len(toks)
         idf = {t: math.log(1 + n / df[t]) for t in q if df[t]}
         denom = sum(idf.values()) or 1.0
-        scored: list[Hit] = []
-        for (m, i, c), tf in zip(cands, toks):
+        scored: list[tuple[Hit, float]] = []
+        for (m, i, c), tf in zip(cands[:cand_k], toks):
             s = sum(idf[t] * (1 + math.log(tf[t])) for t in idf if t in tf) / denom
-            if s > 0:  # rerank: otoritas sumber menaikkan skor secara moderat
-                scored.append(Hit(m, i, c, round(s * (1 + m.authority / 200), 4)))
-        scored.sort(key=lambda h: h.score, reverse=True)
-        hits = scored[:top_k]
+            if s > 0:
+                scored.append((Hit(m, i, c, round(s * (1 + m.authority / 200), 4)), s))
+        # Smart-2: dedup per versi dan blok (satu chunk terbaik per document_id+version)
+        if dedup_per_version:
+            best: dict[tuple[str, int], tuple[Hit, float]] = {}
+            for hit, raw in scored:
+                key = (hit.meta.document_id, hit.meta.version)
+                if key not in best or raw > best[key][1]:
+                    best[key] = (hit, raw)
+            scored = list(best.values())
+        # Smart-2: RRF (reciprocal rank fusion) jika diaktifkan
+        if use_rrf and len(scored) > 1:
+            for rank, (hit, _) in enumerate(scored, start=1):
+                hit.score = round(hit.score + 1.0 / (rank + 60), 4)
+        scored.sort(key=lambda x: x[0].score, reverse=True)
+        hits = [h for h, _ in scored[:top_k]]
         return RetrievalResult(hits, detect_conflicts(hits))
 
 
@@ -179,11 +209,20 @@ def grounded_context(result: RetrievalResult) -> str:
     return "\n".join(lines)
 
 
-def as_retriever(store: VersionedKnowledgeStore, *, max_access: str = "internal", top_k: int = 5):
+def as_retriever(store: VersionedKnowledgeStore, *, max_access: str = "internal", top_k: int = 5,
+                 sop_code: str | None = None, version: int | None = None,
+                 approved_only: bool = False, use_rrf: bool = False,
+                 candidate_k: int | None = None, dedup_per_version: bool = False):
     """Adapter ke V2Orchestrator(retrieve=...). Menyertakan sitasi & flag konflik."""
     def retrieve(text: str) -> list[dict[str, Any]]:
-        r = store.retrieve(text, max_access=max_access, top_k=top_k)
+        r = store.retrieve(text, max_access=max_access, top_k=top_k,
+                           sop_code=sop_code, version=version,
+                           approved_only=approved_only, use_rrf=use_rrf,
+                           candidate_k=candidate_k, dedup_per_version=dedup_per_version)
         return [{"document_id": h.meta.document_id, "title": h.meta.document_id, "chunk": h.text,
                  "score": h.score, "source": h.meta.source, "citation": h.citation,
-                 "version": h.meta.version, "conflict": h.conflict} for h in r.hits]
+                 "version": h.meta.version, "conflict": h.conflict,
+                 "sop_code": h.meta.sop_code, "sop_revision": h.meta.sop_revision,
+                 "approved": h.meta.approved, "physical_page": h.meta.physical_page,
+                 "allowed_link": h.meta.allowed_link} for h in r.hits]
     return retrieve
