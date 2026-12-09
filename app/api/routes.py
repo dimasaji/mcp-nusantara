@@ -32,6 +32,9 @@ from app.knowledge.grounding import EvidenceGroundingGuard
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
 from app.knowledge.smart1_agent import Smart1Agent, AgentStepType
+from app.knowledge.smart4_transparency import (
+    Smart4TransparencyManager, TraceEventType, TraceStatus,
+)
 from app.knowledge.smart5_verifier import Smart5Verifier
 from app.models.ollama import OllamaProvider
 from app.models.openrouter import OpenRouterProvider
@@ -1778,6 +1781,229 @@ async def agent_get_run(
     if run is None:
         raise HTTPException(status_code=404, detail="Run tidak ditemukan")
     return run.to_dict()
+
+
+# ============================================================================
+# SMART-4 TRANSPARENSI, API DAN UI
+# ============================================================================
+
+
+class TraceEventRequest(BaseModel):
+    event: str = Field(..., pattern=r'^(retrieval_started|retrieval_completed|citation_checked|claim_verified|claim_abstained|verification_partial|answer_drafted|answer_released|answer_withheld|error_occurred|disconnect|replay_requested)$')
+    status: str = Field(..., pattern=r'^(started|supported|partial|insufficient|failed|completed|withheld)$')
+    source: dict[str, Any] | None = None
+    detail: str | None = None
+    error: str | None = None
+    is_terminal: bool = False
+
+
+class SourceInspectionRequest(BaseModel):
+    source_id: str = Field(..., min_length=1, max_length=128)
+    sop_code: str | None = None
+    sop_revision: str | None = None
+    page: int | None = None
+    allowed_link: str | None = None
+
+
+class SourceStatusUpdate(BaseModel):
+    status: str = Field(..., pattern=r'^(started|supported|partial|insufficient|failed|completed|withheld)$')
+    is_verified: bool = False
+    is_revoked: bool = False
+    limitation_reason: str | None = None
+    page: int | None = None
+
+
+@router.post("/transparency/run")
+async def transparency_start_run(
+    request_id: str = Header(..., pattern=r'^[a-f0-9]{32}$'),
+    session_id: str = Header(..., min_length=1, max_length=128),
+    owner_principal: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Mulai run trace transparansi baru."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    run = mgr.start_run(
+        run_id=request_id,
+        request_id=request_id,
+        session_id=session_id,
+        owner_principal=owner_principal,
+    )
+    return {
+        "run_id": run.run_id,
+        "request_id": run.request_id,
+        "session_id": run.session_id,
+        "created_at": run.created_at,
+    }
+
+
+@router.post("/transparency/event")
+async def transparency_record_event(
+    request: TraceEventRequest,
+    run_id: str = Header(..., pattern=r'^[a-f0-9]{32}$'),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Catat event trace operasional."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    evt = mgr.record_event(
+        run_id=run_id,
+        request_id=run_id,
+        event=TraceEventType(request.event),
+        status=TraceStatus(request.status),
+        source=request.source,
+        detail=request.detail,
+        error=request.error,
+        is_terminal=request.is_terminal,
+    )
+    return evt.to_public_dict()
+
+
+@router.get("/transparency/trace/{run_id}")
+async def transparency_get_trace(
+    run_id: str,
+    session_id: str | None = Header(default=None),
+    owner_principal: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Ambil trace dalam bentuk publik (sudah di-redact).
+
+    ID sesi saja tidak cukup — butuh pemilik sesi atau operator.
+    """
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    trace = mgr.get_trace_public(
+        run_id=run_id,
+        session_id=session_id,
+        owner_principal=owner_principal,
+        is_operator=operator,
+    )
+    if trace is None:
+        raise HTTPException(status_code=404, detail="Trace tidak ditemukan atau tidak diizinkan")
+    return trace
+
+
+@router.post("/transparency/source")
+async def transparency_register_source(
+    request: SourceInspectionRequest,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Daftarkan sumber untuk panel pemeriksaan sumber."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    si = mgr.register_source(
+        source_id=request.source_id,
+        sop_code=request.sop_code,
+        sop_revision=request.sop_revision,
+        page=request.page,
+        allowed_link=request.allowed_link,
+    )
+    return si.to_public_dict()
+
+
+@router.patch("/transparency/source/{source_id}")
+async def transparency_update_source(
+    source_id: str,
+    request: SourceStatusUpdate,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Perbarui status sumber di panel pemeriksaan."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    si = mgr.update_source_status(
+        source_id=source_id,
+        status=TraceStatus(request.status),
+        is_verified=request.is_verified,
+        is_revoked=request.is_revoked,
+        limitation_reason=request.limitation_reason,
+        page=request.page,
+    )
+    if si is None:
+        raise HTTPException(status_code=404, detail="Sumber tidak ditemukan")
+    return si.to_public_dict()
+
+
+@router.get("/transparency/source/{source_id}")
+async def transparency_get_source(
+    source_id: str,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Ambil detail sumber (read-only)."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    si = mgr.get_source(source_id)
+    if si is None:
+        raise HTTPException(status_code=404, detail="Sumber tidak ditemukan")
+    return si.to_public_dict()
+
+
+@router.get("/transparency/replay/{run_id}")
+async def transparency_replay(
+    run_id: str,
+    from_seq: int = 1,
+    session_id: str | None = Header(default=None),
+    owner_principal: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Ambil event untuk replay (dari seq tertentu).
+
+    Tidak mengulang operasi — hanya menyediakan event yang sudah tercatat.
+    """
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    events = mgr.get_replay_events(
+        run_id=run_id,
+        from_seq=from_seq,
+        session_id=session_id,
+        owner_principal=owner_principal,
+        is_operator=operator,
+    )
+    return {"run_id": run_id, "from_seq": from_seq, "events": events}
+
+
+@router.get("/transparency/runs")
+async def transparency_list_runs(
+    session_id: str = Header(..., min_length=1, max_length=128),
+    owner_principal: str | None = Header(default=None),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Daftar run transparansi untuk sesi (dengan otorisasi)."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    runs = mgr.list_runs_for_session(
+        session_id=session_id,
+        owner_principal=owner_principal,
+        is_operator=operator,
+    )
+    return {"session_id": session_id, "runs": runs}
+
+
+@router.get("/transparency/summary")
+async def transparency_summary(
+    x_admin_token: str | None = Header(default=None),
+):
+    """Ringkasan manajer transparansi untuk observability."""
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    mgr = _get_transparency_manager()
+    return mgr.summary()
 
 
 # Explicit export for compatibility.
