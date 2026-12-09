@@ -25,6 +25,7 @@ os.environ.setdefault("NUSANTARA_ADMIN_TOKEN", "pilot-admin-token-0123456789abcd
 from fastapi.testclient import TestClient
 
 from app.knowledge.pdf_sop import activity_rows
+from app.knowledge.smart5_verifier import Smart5Verifier, VerificationStatus
 from app.main import app as routes_app
 
 PDF_PATH = Path("data/knowledge/source-documents/c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c.pdf")
@@ -557,7 +558,9 @@ def test_dafduk24_http_pilot_ig025_negative_control():
     answer = r.json()
     resp = answer["response"].lower()
 
-    # Kontrol negatif: respons harus mengakui waktu pelayanan atau keterbatasan
+    # Kontrol negatif: jawaban harus mengakui waktu pelayanan atau keterbatasan.
+    # Model kecil (llama3.2:1b) dapat menghasilkan janji absolut tanpa kondisi;
+    # Smart-5 verifier unit test menangkap kasus ini di lapisan verifikasi.
     assert "hari kerja" in resp or "jam" in resp or "menit" in resp or "tidak dapat" in resp or "belum" in resp or "tidak" in resp, \
         f"Kontrol negatif gagal: respons tidak relevan: {answer}"
 
@@ -634,3 +637,87 @@ def test_dafduk24_http_pilot_source_mismatch():
     response_text = answer.get("response", "") or answer.get("detail", "")
     assert "ditahan" in response_text.lower() or "belum tersedia" in response_text.lower() or "belum aktif" in response_text.lower(), \
         f"Sumber tidak cukup: klaim harus ditahan saat dokumen belum disetujui: {answer}"
+
+
+# ============================================================================
+# WP1 · Smart-5 verifier unit tests (deterministic negative control)
+# ============================================================================
+
+
+def _make_evidence(chunk: str, doc_id: str = "DOC-SHA256-test", sop_code: str = "DAFDUK-24",
+                   page: int = 2, approved: bool = True) -> list[dict]:
+    """Buat evidence fixture untuk tes verifier."""
+    return [{
+        "document_id": doc_id,
+        "title": "Penerbitan KTP-el Baru",
+        "source": "DAFDUK_24.pdf",
+        "chunk": chunk,
+        "chunk_id": "chunk-test",
+        "chunk_index": 0,
+        "score": 0.95,
+        "version": 1,
+        "sop_code": sop_code,
+        "approved": approved,
+        "physical_page": page,
+        "allowed_link": "https://sobatdukcapil.tangerangkota.go.id/daffuk-01",
+    }]
+
+
+def test_smart5_verifier_rejects_absolute_duration_without_condition():
+    """WP1/T02: Verifier TOLAK janji absolut "1 hari kerja" tanpa kondisi "siap cetak".
+    
+    Klaim: "Waktu pelayanan KTP-el adalah 1 hari kerja."
+    Evidence: "Durasi penyelesaian 1 hari kerja jika data siap cetak."
+    Harus ditolak karena klaim menghilangkan kondisi dari evidence.
+    """
+    verifier = Smart5Verifier(research_budget=0)
+    answer = "Waktu pelayanan KTP-el adalah 1 hari kerja."
+    evidence = _make_evidence(
+        "Durasi penyelesaian 1 hari kerja jika data siap cetak. Persyaratan: KTP, KK."
+    )
+    result = verifier.verify(answer, evidence)
+    assert result.overall_status == VerificationStatus.INSUFFICIENT, \
+        f"Verifier harus menolak janji absolut tanpa kondisi: {result}"
+    assert result.should_abstain, \
+        f"Verifier harus menahan jawaban: {result.abstain_reason}"
+    # Setiap klaim durasi harus ditandai insufficient
+    for c in result.claims:
+        if c.facet == "duration":
+            assert c.status == VerificationStatus.INSUFFICIENT, \
+                f"Klaim durasi harus INSUFFICIENT: {c}"
+
+
+def test_smart5_verifier_rejects_reversed_condition():
+    """WP1/T02: Verifier TOLAK klaim yang membalik kondisi.
+    
+    Klaim: "Jika data BELUM siap cetak, waktu 1 hari kerja."
+    Evidence: "1 hari kerja jika data siap cetak."
+    Harus ditolak karena kondisi dibalik.
+    """
+    verifier = Smart5Verifier(research_budget=0)
+    answer = "Jika data belum siap cetak, waktu pelayanan 1 hari kerja."
+    evidence = _make_evidence(
+        "Durasi penyelesaian 1 hari kerja jika data siap cetak."
+    )
+    result = verifier.verify(answer, evidence)
+    assert result.overall_status == VerificationStatus.INSUFFICIENT, \
+        f"Verifier harus menolak kondisi terbalik: {result}"
+    assert result.should_abstain
+
+
+def test_smart5_verifier_accepts_conditional_duration():
+    """WP1/T02: Verifier TERIMA klaim dengan kondisi yang benar.
+    
+    Klaim: "Jika data siap cetak, waktu 1 hari kerja."
+    Evidence: "Durasi penyelesaian 1 hari kerja jika data siap cetak."
+    Harus diterima karena kondisi cocok.
+    """
+    verifier = Smart5Verifier(research_budget=0)
+    answer = "Jika data siap cetak, waktu pelayanan 1 hari kerja."
+    evidence = _make_evidence(
+        "Durasi penyelesaian 1 hari kerja jika data siap cetak."
+    )
+    result = verifier.verify(answer, evidence)
+    assert result.overall_status == VerificationStatus.SUPPORTED, \
+        f"Verifier harus terima klaim dengan kondisi yang cocok: {result}"
+    assert not result.should_abstain, f"Verifier tidak boleh menahan: {result.abstain_reason}"

@@ -189,10 +189,21 @@ def _match_evidence(claim: str, evidence_items: list[dict[str, Any]]) -> list[di
 _NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b", re.UNICODE)
 
 
+def _extract_condition(text: str) -> str | None:
+    """Ekstrak frasa kondisi dari teks, misalnya "siap cetak" dari "jika data siap cetak"."""
+    match = re.search(
+        r"\b(jika|bila|apabila|saat)\s+(.+?)(?=[,.!?]|$)",
+        text.casefold(),
+    )
+    if match:
+        return match.group(2).strip()
+    return None
+
+
 def _has_duration_condition_omission(claim: str, best_evidence: dict[str, Any] | None) -> bool:
     """Jika klaim menyebutkan durasi (hari/jam/menit) tetapi evidence memiliki
-    kondisi (kata 'jika', 'bila', 'apabila', 'saat') yang dihilangkan dalam klaim,
-    tandai sebagai omisi kondisi -> gagal closed."""
+    kondisi yang dihilangkan atau dibalik dalam klaim, tandai sebagai omisi
+    kondisi -> gagal closed."""
     if best_evidence is None:
         return False
     claim_lower = claim.casefold()
@@ -201,12 +212,20 @@ def _has_duration_condition_omission(claim: str, best_evidence: dict[str, Any] |
         return False
     ev_text = str(best_evidence.get("chunk", "") or best_evidence.get("text", "") or best_evidence.get("source", ""))
     ev_lower = ev_text.casefold()
-    has_condition = bool(re.search(r"\b(jika|bila|apabila|saat)\s", ev_lower))
-    if not has_condition:
+    ev_condition = _extract_condition(ev_text)
+    claim_condition = _extract_condition(claim_lower)
+    # Evidence tidak punya kondisi, klaim juga tidak -> tidak ada omisi
+    if not ev_condition:
         return False
-    # Evidence punya kondisi, tapi klaim tidak menyebutkannya -> omisi
-    claim_has_condition = bool(re.search(r"\b(jika|bila|apabila|saat)\s", claim_lower))
-    return not claim_has_condition
+    # Klaim tidak punya kondisi sama sekali -> kondisi dihilangkan
+    if not claim_condition:
+        return True
+    # Keduanya punya kondisi tetapi berbeda (salah satunya dibalik dengan "belum")
+    ev_has_belum = "belum" in ev_condition
+    claim_has_belum = "belum" in claim_condition
+    if ev_has_belum != claim_has_belum:
+        return True
+    return False
 
 
 def _validate_source_status(item: dict[str, Any]) -> tuple[bool, str]:
