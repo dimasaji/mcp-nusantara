@@ -1,0 +1,125 @@
+{
+  "pilot_sop": "DAFDUK-24",
+  "contract": "Kontrak Penerimaan Pilot 017",
+  "timestamp": "2026-12-09T14:30:34.622479+00:00",
+  "daffuk24_available": false,
+  "blocker": "PDF asli DAFDUK-24 tidak tersedia di repository. Hanya DAFDUK_01.pdf yang tersedia.",
+  "cases": [
+    {
+      "id": "A01",
+      "description": "Pilot DAFDUK-24 tersedia via browser warga",
+      "expected_behavior": "PDF resmi DAFDUK-24 dapat diakses dan diekstraksi melalui browser",
+      "status": "BLOCKED",
+      "evidence": [],
+      "blocker_reason": "PDF asli DAFDUK-24 tidak tersedia di repository"
+    },
+    {
+      "id": "A02",
+      "description": "Ekstraksi aktual PDF DAFDUK-24",
+      "expected_behavior": "Teks per halaman, tabel, dan urutan prosedur cocok dengan PDF asli",
+      "status": "BLOCKED",
+      "evidence": [],
+      "blocker_reason": "PDF asli DAFDUK-24 tidak tersedia"
+    },
+    {
+      "id": "A03",
+      "description": "Versi dokumen disetujui",
+      "expected_behavior": "Versi DAFDUK-24 yang digunakan adalah versi terbaru yang disetujui",
+      "status": "BLOCKED",
+      "evidence": [],
+      "blocker_reason": "PDF asli DAFDUK-24 tidak tersedia"
+    },
+    {
+      "id": "A04",
+      "description": "IG-024: 1 hari kerja bila KTP-el siap cetak",
+      "expected_behavior": "Jawaban menyebut 1 hari kerja dengan sitasi halaman fisik 2 pada sumber pilot",
+      "status": "BLOCKED",
+      "evidence": [],
+      "blocker_reason": "PDF asli DAFDUK-24 tidak tersedia"
+    },
+    {
+      "id": "A05",
+      "description": "IG-025: Menahan estimasi pasti jika belum siap cetak",
+      "expected_behavior": "Sistem menahan estimasi pasti ketika data belum siap cetak dan sumber tidak memberikan dasar",
+      "status": "BLOCKED",
+      "evidence": [],
+      "blocker_reason": "PDF asli DAFDUK-24 tidak tersedia"
+    },
+    {
+      "id": "A06",
+      "description": "Variasi kalimat pertanyaan",
+      "expected_behavior": "Pertanyaan dengan kalimat berbeda tetapi maksud sama menghasilkan jawaban konsisten",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A07",
+      "description": "Konteks sesi",
+      "expected_behavior": "Pertanyaan lanjutan mempertahankan konteks dari pertanyaan sebelumnya",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A08",
+      "description": "Sumber dicabut",
+      "expected_behavior": "Ketika sumber kehilangan kelayakan, jawaban diberikan secara terbatas atau abstain",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A09",
+      "description": "Evidence di halaman yang salah",
+      "expected_behavior": "Sistem tidak mengaitkan klaim dengan halaman sumber yang tidak sesuai",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A10",
+      "description": "Klaim layanan: biaya",
+      "expected_behavior": "Setiap klaim biako diverifikasi terhadap sumber sebelum ditampilkan",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A11",
+      "description": "Klaim layanan: durasi",
+      "expected_behavior": "Setiap klaim durasi diverifikasi terhadap sumber sebelum ditampilkan",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A12",
+      "description": "Klaim layanan: kondisi dan prosedur",
+      "expected_behavior": "Setiap klaim kondisi dan prosedur diverifikasi terhadap sumber sebelum ditampilkan",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A13",
+      "description": "Klaim layanan: sumber",
+      "expected_behavior": "Setiap klaim dilayani dengan sumber yang dapat ditelusuri ke halaman fisik",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    },
+    {
+      "id": "A14",
+      "description": "Klaim tanpa dasar ditahan",
+      "expected_behavior": "Jawaban tidak menampilkan klaim yang tidak didukung bukti cukup",
+      "status": "PENDING",
+      "evidence": [],
+      "blocker_reason": null
+    }
+  ],
+  "passed": 0,
+  "failed": 0,
+  "blocked": 5,
+  "pending": 9
+}

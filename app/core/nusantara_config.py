@@ -155,6 +155,20 @@ class _Features(_Frozen):
     developer_core: bool | None = None
     experimental_features: bool = False
     langgraph_workflow: bool = False
+    # Smart eksperimen — semua default false. Aktifkan satu per satu di lingkungan uji
+    # setelah syaratnya lulus. Override via NUSANTARA_FEATURE_<NAME>.
+    agent_loop: bool = False
+    tool_registry: bool = False
+    reasoning_trace: bool = False
+    rag_hybrid: bool = False
+    rag_rerank: bool = False
+    multi_query: bool = False
+    memory_episodic: bool = False
+    memory_semantic: bool = False
+    context_summarization: bool = False
+    self_check: bool = False
+    model_router: bool = False
+    structured_output: bool = False
 
 
 class _Legacy(_Frozen):
@@ -327,6 +341,19 @@ _ALIASES = MappingProxyType({
     "NUSANTARA_INDOBERT_PYTHON": "paths.worker_python",
     "NUSANTARA_INDOBERT_WORKER": "paths.worker",
     "NUSANTARA_LLM_MODEL": "llm.model", "NUSANTARA_RUNTIME_PORT": "runtime.port",
+    # Smart feature flag overrides via NUSANTARA_FEATURE_<NAME>
+    "NUSANTARA_FEATURE_AGENT_LOOP": "features.agent_loop",
+    "NUSANTARA_FEATURE_TOOL_REGISTRY": "features.tool_registry",
+    "NUSANTARA_FEATURE_REASONING_TRACE": "features.reasoning_trace",
+    "NUSANTARA_FEATURE_RAG_HYBRID": "features.rag_hybrid",
+    "NUSANTARA_FEATURE_RAG_RERANK": "features.rag_rerank",
+    "NUSANTARA_FEATURE_MULTI_QUERY": "features.multi_query",
+    "NUSANTARA_FEATURE_MEMORY_EPISODIC": "features.memory_episodic",
+    "NUSANTARA_FEATURE_MEMORY_SEMANTIC": "features.memory_semantic",
+    "NUSANTARA_FEATURE_CONTEXT_SUMMARIZATION": "features.context_summarization",
+    "NUSANTARA_FEATURE_SELF_CHECK": "features.self_check",
+    "NUSANTARA_FEATURE_MODEL_ROUTER": "features.model_router",
+    "NUSANTARA_FEATURE_STRUCTURED_OUTPUT": "features.structured_output",
 })
 _NUMERIC_ENV = frozenset({"runtime.port", "llm.generation.context_length",
     "llm.connection_timeout_s", "llm.generation.max_tokens",
@@ -334,7 +361,13 @@ _NUMERIC_ENV = frozenset({"runtime.port", "llm.generation.context_length",
     "rag.chunk_size", "rag.chunk_overlap", "rag.top_k", "laya_intent.timeout_s",
     "laya_intent.min_probability", "laya_intent.min_margin"})
 _BOOL_ENV = frozenset({"system.debug", "legacy_declarations.privacy_filter_enabled",
-                       "features.langgraph_workflow", "laya_intent.enabled"})
+                       "features.langgraph_workflow", "laya_intent.enabled",
+                       "features.agent_loop", "features.tool_registry",
+                       "features.reasoning_trace", "features.rag_hybrid",
+                       "features.rag_rerank", "features.multi_query",
+                       "features.memory_episodic", "features.memory_semantic",
+                       "features.context_summarization", "features.self_check",
+                       "features.model_router", "features.structured_output"})
 
 
 def _leaves(data: Mapping, prefix: str = "", depth: int = 0) -> dict[str, Any]:
