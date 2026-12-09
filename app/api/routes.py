@@ -31,6 +31,8 @@ from app.knowledge.engine import KnowledgeEngine
 from app.knowledge.grounding import EvidenceGroundingGuard
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
+from app.knowledge.smart1_agent import Smart1Agent, AgentStepType
+from app.knowledge.smart5_verifier import Smart5Verifier
 from app.models.ollama import OllamaProvider
 from app.models.openrouter import OpenRouterProvider
 from app.problem.classifier import ProblemClassifier
@@ -54,6 +56,18 @@ _configuration = settings.effective_configuration
 _knowledge = KnowledgeEngine(nusantara_config=_configuration)
 _gate_integration = GateIntegration(memory_root=_configuration.knowledge.database.parent / 'chat-history')
 _developer_core = GraphifyBridge()
+
+# Smart-1 Agent — hanya aktif saat fitur agent_loop diaktifkan.
+_smart1_agent: Smart1Agent | None = None
+
+
+def _get_smart1_agent() -> Smart1Agent:
+    global _smart1_agent
+    if _smart1_agent is None:
+        if not _configuration.features.agent_loop:
+            raise HTTPException(status_code=403, detail="Fitur agent belum diaktifkan")
+        _smart1_agent = Smart1Agent(knowledge=_knowledge, config=_configuration)
+    return _smart1_agent
 
 # Evidence Grounding Guard
 _grounding_guard = EvidenceGroundingGuard()
@@ -1670,6 +1684,103 @@ __all__ = [
     "router",
     "api_router",
 ]
+
+
+# ============================================================================
+# SMART-1 AGENT (di balik flag agent_loop)
+# ============================================================================
+
+
+class AgentRunRequest(BaseModel):
+    user_input: str = Field(..., min_length=1, max_length=10000)
+    session_id: str = Field(
+        default_factory=lambda: f"web-{uuid4()}",
+        min_length=1,
+        max_length=128,
+        pattern=CHAT_SESSION_PATTERN,
+    )
+
+
+class AgentStepRequest(BaseModel):
+    step_type: Literal["search", "verify", "research"]
+    input: dict[str, Any] = Field(default_factory=dict)
+
+
+class AgentStopRequest(BaseModel):
+    pass
+
+
+@router.post("/agent/run")
+async def agent_run(
+    request: AgentRunRequest,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Jalankan satu run agen Smart-1 (di balik flag agent_loop).
+
+    Pilot: maksimum 3 langkah pencarian/verifikasi, satu pencarian ulang,
+    batas waktu keseluruhan, keadaan akhir completed/cancelled/failed/timed_out.
+    """
+    if not _configuration.features.agent_loop:
+        raise HTTPException(status_code=403, detail="Fitur agent belum diaktifkan")
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    agent = _get_smart1_agent()
+    return await agent.run(request.user_input, request.session_id)
+
+
+@router.post("/agent/step")
+async def agent_step(
+    request: AgentStepRequest,
+    run_id: str = Header(..., pattern=r'^[a-f0-9]{32}$'),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Eksekusi satu langkah agen (untuk klien yang memerlukan kontrol halus)."""
+    if not _configuration.features.agent_loop:
+        raise HTTPException(status_code=403, detail="Fitur agent belum diaktifkan")
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    agent = _get_smart1_agent()
+    step_type = AgentStepType(request.step_type)
+    return await agent.step(run_id, step_type, request.input)
+
+
+@router.post("/agent/stop")
+async def agent_stop(
+    request: AgentStopRequest,
+    run_id: str = Header(..., pattern=r'^[a-f0-9]{32}$'),
+    x_admin_token: str | None = Header(default=None),
+):
+    """Hentikan run agen. Permintaan Stop mencegah jawaban tambahan."""
+    if not _configuration.features.agent_loop:
+        raise HTTPException(status_code=403, detail="Fitur agent belum diaktifkan")
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    agent = _get_smart1_agent()
+    return await agent.stop(run_id)
+
+
+@router.get("/agent/run/{run_id}")
+async def agent_get_run(
+    run_id: str,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Ambil status run agen (read-only)."""
+    if not _configuration.features.agent_loop:
+        raise HTTPException(status_code=403, detail="Fitur agent belum diaktifkan")
+    operator = isinstance(x_admin_token, str) and bool(x_admin_token)
+    if operator:
+        require_admin(x_admin_token)
+    agent = _get_smart1_agent()
+    run = agent.get_run(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run tidak ditemukan")
+    return run.to_dict()
+
+
+# Explicit export for compatibility.
 
 
 @router.get("/developer-core")
