@@ -80,6 +80,8 @@ def check_database(value: object, for_write: bool = False) -> None:
         if not resolved.is_relative_to(data_root):
             if not for_write:
                 return
+            if within_output(raw):
+                return
             blocked("open", value, "outside_output_directory")
     elif not has_data_segment:
         return
