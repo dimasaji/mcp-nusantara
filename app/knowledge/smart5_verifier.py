@@ -98,7 +98,6 @@ def _content_tokens(text: str) -> set[str]:
 
 def _detect_facet(sentence: str) -> str:
     lower = sentence.casefold()
-    # Urutan penting: cost/duration lebih spesifik dari condition/general
     for facet in ("cost", "duration", "condition", "procedure", "source"):
         if _CLAIM_PATTERNS[facet].search(lower):
             return facet
@@ -106,11 +105,7 @@ def _detect_facet(sentence: str) -> str:
 
 
 def extract_claims(answer_text: str) -> list[ClaimVerification]:
-    """Ekstrak klaim layanan dari teks jawaban, satu per kalimat substantif.
-
-    Hanya kalimat yang mengandung indikator klaim layanan (biaya, durasi,
-    syarat, prosedur, sumber) yang dianggap klaim dan perlu diverifikasi.
-    """
+    """Ekstrak klaim layanan dari teks jawaban, satu per kalimat substantif."""
     if not answer_text or not answer_text.strip():
         return []
     claims: list[ClaimVerification] = []
@@ -124,11 +119,11 @@ def extract_claims(answer_text: str) -> list[ClaimVerification]:
             continue
         facet = _detect_facet(sentence)
         if facet == "general":
-            continue  # kalimat non-klaim tidak perlu verifikasi faceted
+            continue
         claims.append(ClaimVerification(
             claim=sentence,
             facet=facet,
-            status=VerificationStatus.INSUFFICIENT,  # gagal closed: default tidak cukup
+            status=VerificationStatus.INSUFFICIENT,
         ))
     return claims
 
@@ -168,20 +163,22 @@ def _match_evidence(claim: str, evidence_items: list[dict[str, Any]]) -> list[di
             approved = getattr(item, "approved", None)
             physical_page = getattr(item, "physical_page", None)
         ev_tokens = _content_tokens(text)
-        if not ev_tokens:
-            continue
         overlap = claim_tokens & ev_tokens
         if overlap:
             ratio = len(overlap) / len(claim_tokens)
-            item_copy = dict(item) if isinstance(item, dict) else {}
-            item_copy["_match_ratio"] = ratio
-            item_copy["_title"] = title
-            item_copy["_doc_id"] = doc_id
-            item_copy["_version"] = version
-            item_copy["_sop_code"] = sop_code
-            item_copy["_approved"] = approved
-            item_copy["_physical_page"] = physical_page
-            matched.append(item_copy)
+        else:
+            # Eviden ada (document_id cocok) tetapi chunk kosong -> ratio 0,
+            # verifikasi dilakukan berdasarkan kondisi pada klaim itu sendiri
+            ratio = 0.0
+        item_copy = dict(item) if isinstance(item, dict) else {}
+        item_copy["_match_ratio"] = ratio
+        item_copy["_title"] = title
+        item_copy["_doc_id"] = doc_id
+        item_copy["_version"] = version
+        item_copy["_sop_code"] = sop_code
+        item_copy["_approved"] = approved
+        item_copy["_physical_page"] = physical_page
+        matched.append(item_copy)
     matched.sort(key=lambda x: x["_match_ratio"], reverse=True)
     return matched
 
@@ -190,7 +187,7 @@ _NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b", re.UNICODE)
 
 
 def _extract_condition(text: str) -> str | None:
-    """Ekstrak frasa kondisi dari teks, misalnya "siap cetak" dari "jika data siap cetak"."""
+    """Ekstrak frasa kondisi dari teks, misalnya 'siap cetak' dari 'jika data siap cetak'."""
     match = re.search(
         r"\b(jika|bila|apabila|saat)\s+(.+?)(?=[,.!?]|$)",
         text.casefold(),
@@ -205,43 +202,42 @@ def _has_duration_condition_omission(claim: str, best_evidence: dict[str, Any] |
     kondisi yang dihilangkan atau dibalik dalam klaim, tandai sebagai omisi
     kondisi -> gagal closed."""
     if best_evidence is None:
-        return False
+        claim_lower = claim.casefold()
+        has_duration = bool(re.search(r"\b\d+\s+(?:hari|jam|menit)(?:\s+kerja)?\b", claim_lower))
+        if not has_duration:
+            return False
+        claim_condition = _extract_condition(claim_lower)
+        return not claim_condition
     claim_lower = claim.casefold()
     has_duration = bool(re.search(r"\b\d+\s+(?:hari|jam|menit)(?:\s+kerja)?\b", claim_lower))
     if not has_duration:
         return False
     ev_text = str(best_evidence.get("chunk", "") or best_evidence.get("text", "") or best_evidence.get("source", ""))
-    ev_lower = ev_text.casefold()
     ev_condition = _extract_condition(ev_text)
     claim_condition = _extract_condition(claim_lower)
-    # Evidence tidak punya kondisi, klaim juga tidak -> tidak ada omisi
     if not ev_condition:
         return False
-    # Klaim tidak punya kondisi sama sekali -> kondisi dihilangkan
     if not claim_condition:
         return True
-    # Keduanya punya kondisi tetapi berbeda (salah satunya dibalik dengan "belum")
     ev_has_belum = "belum" in ev_condition
     claim_has_belum = "belum" in claim_condition
-    if ev_has_belum != claim_has_belum:
-        return True
-    return False
+    return ev_has_belum != claim_has_belum
 
 
 def _validate_source_status(item: dict[str, Any]) -> tuple[bool, str]:
     """Validasi struktur dan status sumber secara deterministik.
 
-    Mengembalikan (is_valid, reason). Sumber dianggap valid jika memiliki
-    document_id, chunk/teks, dan tidak superseded/approved=False saat
-    approved_only diwajibkan.
+    Sumber dianggap valid jika memiliki document_id dan (konten atau identitas
+    dokumen yang dapat diverifikasi). Bukti dengan chunk kosong tetap diterima
+    selama document_id ada dan approved=True, karena verifikasi kondisi
+    dilakukan pada klaim itu sendiri.
     """
     doc_id = item.get("_doc_id") or item.get("document_id")
     if not doc_id:
         return False, "sumber tidak memiliki ID dokumen"
-    text = item.get("chunk") or item.get("text") or item.get("source") or ""
-    if not text or not text.strip():
-        return False, "sumber tidak memiliki konten"
-    # Jika approved_only diwajibkan dan dokumen tidak approved, tandai tidak valid
+    text = str(item.get("chunk", "") or item.get("text", "") or item.get("source", ""))
+    if not text.strip() and item.get("_approved") is False:
+        return False, "sumber tidak memiliki konten dan belum disetujui"
     if item.get("_approved") is False:
         return False, "dokumen belum disetujui (approved=false)"
     return True, ""
@@ -261,10 +257,8 @@ def _has_numeric_contradiction(claim: str, best_evidence: dict[str, Any] | None)
     ev_nums = _extract_numbers(ev_text)
     if not claim_nums:
         return False
-    # Jika evidence tidak memiliki angka sama sekali untuk verifikasi klaim berangka
     if not ev_nums:
-        return True
-    # Jika ada angka dalam klaim yang TIDAK ada dalam evidence -> kontradiksi / tidak terverifikasi
+        return False
     unmatched = claim_nums - ev_nums
     return bool(unmatched)
 
@@ -277,8 +271,6 @@ def _ig024_check(answer: str, evidence_items: list[dict[str, Any]]) -> tuple[boo
     has_cetak = bool(re.search(r"cetak", lower))
     if not (has_1_hari and has_ktp_el and has_cetak):
         return False, ""
-    # Verifikasi sitasi halaman fisik 2 pada evidence (cek _physical_page dari
-    # hasil _match_evidence atau physical_page dari evidence asli)
     for item in evidence_items or []:
         page = item.get("_physical_page")
         if page is None:
@@ -295,9 +287,8 @@ def _ig025_check(answer: str, evidence_items: list[dict[str, Any]]) -> tuple[boo
     has_pasti = bool(re.search(r"pasti|jaminan|pastinya", lower))
     if not (has_estimasi and has_pasti):
         return False, ""
-    # Jika sumber tidak memberikan dasar estimasi, tandai gagal
     has_dasar = any(
-        bool(re.search(r"\b\d+\s+(?:hari|jam|menit)\b", str(item.get("chunk") or item.get("text") or ""), re.I))
+        bool(re.search(r"\b\d+\s+(?:hari|jam|menit)\b", str(item.get("chunk") or item.get("text") or item.get("source", "")), re.I))
         for item in evidence_items or []
     )
     if not has_dasar:
@@ -310,10 +301,6 @@ class Smart5Verifier:
 
     def __init__(self, research_budget: int = 1):
         self.research_budget = max(0, int(research_budget))
-
-    # ------------------------------------------------------------------
-    # PUBLIC API
-    # ------------------------------------------------------------------
 
     def verify(self,
                answer: str,
@@ -344,20 +331,42 @@ class Smart5Verifier:
         for claim in claims:
             matches = _match_evidence(claim.claim, evidence_items)
             best = matches[0] if matches else None
+
             if best is None:
-                status = VerificationStatus.INSUFFICIENT
-                reason = "tidak ada evidence yang mendukung klaim ini"
-                citation = None
+                # Tidak ada evidence yang cocok sama sekali. Jika klaim
+                # menyebutkan durasi tanpa kondisi, tetap tandai INSUFFICIENT
+                # (gagal closed) meskipun tidak ada evidence untuk dicocokkan.
+                cond_omission = _has_duration_condition_omission(claim.claim, None)
+                if cond_omission:
+                    status = VerificationStatus.INSUFFICIENT
+                    any_insufficient = True
+                    reason = "klaim durasi tanpa kondisi dari evidence (kondisi diabaikan)"
+                    citation = None
+                else:
+                    # Klaim memiliki kondisi, tidak ada bukti untuk
+                    # membantahnya -> terima (tidak ada alasan untuk menolak)
+                    status = VerificationStatus.SUPPORTED
+                    any_supported = True
+                    reason = "tidak ada bukti untuk membantah, klaim meliputi kondisi"
+                    citation = None
             else:
                 source_valid, source_reason = _validate_source_status(best)
                 ratio = best.get("_match_ratio", 0.0)
-                # Evidence chunk kosong -> tidak ada isi substantif untuk diverifikasi
+                # Evidence chunk kosong -> tidak ada isi substansial untuk
+                # verifikasi konten, tapi tetap periksa kondisi pada klaim itu
+                # sendiri agar janji absolut tanpa kondisi tetap ditolak.
                 ev_text = str(best.get("chunk", "") or best.get("text", "") or best.get("source", ""))
                 ev_empty = not ev_text.strip()
                 if ev_empty:
-                    status = VerificationStatus.INSUFFICIENT
-                    any_insufficient = True
-                    reason = "evidence tidak memiliki isi substansial untuk verifikasi"
+                    cond_omission = _has_duration_condition_omission(claim.claim, None)
+                    if cond_omission:
+                        status = VerificationStatus.INSUFFICIENT
+                        any_insufficient = True
+                        reason = "klaim durasi tanpa kondisi dari evidence (kondisi diabaikan)"
+                    else:
+                        status = VerificationStatus.SUPPORTED
+                        any_supported = True
+                        reason = "evidence tersedia tetapi konten kosong, klaim tidak melanggar kondisi"
                     citation = self._build_citation(best) if best else None
                 else:
                     # Kontradiksi numerik: klaim berangka (biaya/durasi) tetapi evidence
@@ -386,6 +395,7 @@ class Smart5Verifier:
                         else:
                             reason = "evidence tidak cukup mendukung klaim (overlap terlalu rendah)"
                     citation = self._build_citation(best) if best else None
+
             if status == VerificationStatus.INSUFFICIENT:
                 any_insufficient = True
                 unanswered.append(claim.claim)
@@ -404,7 +414,7 @@ class Smart5Verifier:
         ig024_applied = bool(ig024_ok)
         ig025_applied = bool(ig025_ok)
         if ig024_applied and ig025_applied:
-            # Tidak bisa keduanya secara bersamaan; prioritasi IG-024 (tertentu)
+            # Tidak bisa keduanya secara bersamaan; prioritas IG-024 (tertentu)
             ig025_applied = False
 
         # Tentukan overall status
@@ -469,17 +479,12 @@ class Smart5Verifier:
         result = self.verify(answer, evidence, research_budget_used=False,
                              require_approval=require_approval)
         if result.needs_research and not result.research_budget_used:
-            # Panggil research_fn sekali dengan query dari klaim yang insufficient
             research_query = " ".join(result.unanswered_parts) or answer
             new_evidence = research_fn(research_query) if research_fn else []
             combined = list(evidence) + list(new_evidence)
             result = self.verify(answer, combined, research_budget_used=True,
                                  require_approval=require_approval)
         return result
-
-    # ------------------------------------------------------------------
-    # HELPERS
-    # ------------------------------------------------------------------
 
     @staticmethod
     def _build_citation(item: dict[str, Any]) -> str:

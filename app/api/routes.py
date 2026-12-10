@@ -31,6 +31,7 @@ from app.knowledge.engine import KnowledgeEngine
 from app.knowledge.grounding import EvidenceGroundingGuard
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
+from app.knowledge.smart5_verifier import Smart5Verifier, VerificationStatus
 from app.models.ollama import OllamaProvider
 from app.models.openrouter import OpenRouterProvider
 from app.problem.classifier import ProblemClassifier
@@ -1509,6 +1510,34 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
             })
         public = _project_v1_chat_response(core.payload, intent_name=core.intent_name,
             request_id=request.request_id)
+        # ==============================================================
+        # Smart-5: verifikasi klaim layanan sebelum dikirim ke user.
+        # Jika klaim durasi tidak didukung kondisi (mis. "1 hari kerja"
+        # tanpa "jika data siap cetak"), respons ditahan atau diganti
+        # dengan pesan penahanan.
+        # ==============================================================
+        _smart5_verifier = Smart5Verifier(research_budget=0)
+        _evidence_for_verify = []
+        for _e in public.get('evidence', []) or []:
+            _pages = _e.get('pages') or []
+            _evidence_for_verify.append({
+                'document_id': _e.get('document_id'),
+                'title': _e.get('title') or _e.get('document_id'),
+                'source': _e.get('source') or _e.get('document_id'),
+                'chunk': _e.get('chunk', ''),
+                'sop_code': _e.get('sop_code'),
+                'approved': _e.get('approved'),
+                'physical_page': _pages[0] if _pages else None,
+            })
+        _smart5_result = _smart5_verifier.verify(public['response'], _evidence_for_verify)
+        if _smart5_result.should_abstain or _smart5_result.overall_status == VerificationStatus.INSUFFICIENT:
+            public['response'] = _smart5_result.final_answer or (
+                "Maaf, informasi yang cukup untuk menjawab pertanyaan ini belum "
+                "tersedia dalam sumber yang terverifikasi."
+            )
+            public['grounding']['grounded'] = False
+            public['grounding']['reason'] = _smart5_result.abstain_reason or (
+                'bukti tidak cukup untuk klaim yang diajukan')
         knowledge.validate_response(public)
         if request.sop_version and not public['response'].strip():
             raise HTTPException(502, 'Model tidak menghasilkan jawaban untuk SOP terpilih. Sumber dan sitasi tersedia, tetapi belum ada jawaban yang dapat ditampilkan.')
