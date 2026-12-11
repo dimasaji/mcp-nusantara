@@ -114,195 +114,195 @@ export default {
   "sources": [
     {
       "path": "docs/reports/v1-functional-closure-20261009-101736/REMAINING_GATES.json",
-      "sha256": "ec43e8ca0dae362d85f17c3091be672b61bb2eb43d1bb9f3c2527dddbcf3152c"
+      "sha256": "d86cdd7af86cf1b6479e19d1af14758f1930f0a0576d7080a6e90177305d509c"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/BASELINE.json",
-      "sha256": "0fafd9f33aed67a5f91459d2e0664590c136e4d428e552dd67d617f622b8f0b0"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/CHANGE_AUDIT.json",
-      "sha256": "b517aeeacc7a713ec8eafcf422fea8773616bf8bab62a3f5a117aac0915eac93"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/IMPLEMENTATION_REPORT.md",
-      "sha256": "cebfbc4e5c9a66b4166706228ae210a0eaf6ac94e5a09fe7323e9089c804a394"
+      "sha256": "6b2e4e30ee3be4f95c67f15bba7f666875bb63a3014e4d145cbe33b47c7722e8"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/regression-20261009-174852/guards.json",
-      "sha256": "32f090a44ad8df0bd9263b43d27c903bdae13e41ab82061d7b5d49b1fef00861"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/regression-20261009-174852/results.xml",
-      "sha256": "ce94485021bdce9a7a92b489c9c4c994a3ae421d584e4ca695a8e6bcf13af863"
+      "sha256": "90b4ee20d4a89ec4aee222db5247d9add659d8e11971305cc7aff5e8ed6666ac"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/SCOPED_CHANGES.patch",
-      "sha256": "e2e6bccf5b5c5ed49220fd7a585799815b859fcf2be2f6e96646cdf71e1871e6"
+      "sha256": "f84b46a29ba14551d9518edc42264929370d3c13da3fbb40766ccc99d1937654"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174413/guards.json",
-      "sha256": "b8d8dcd8100fc98b8ff4755aa8c7f9c27e8f48ba188b3984337514129514d752"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174413/results.xml",
-      "sha256": "a320698312a64f871c9956b9b79da82c9d144a5668603bf6e1ee46f0f951031e"
+      "sha256": "edd1e475828dc2acaa27d2a4c4b95c5cb51967cf9f362286b7ef5eed4e84d6a3"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174735/guards.json",
-      "sha256": "7ce138f087d859bf225ef1f8d9fd603c88d47b4ed27713b0e2a5324a8ba37fad"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174735/results.xml",
-      "sha256": "d5d702a6805dc23db55b121461a51b7199e246695ce67f4d82f63fd7276d4ee3"
+      "sha256": "68035d75bc32ab173be6a3812cea5bcded110980a83eb278dac40755ffeb4606"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174841/guards.json",
-      "sha256": "7ce138f087d859bf225ef1f8d9fd603c88d47b4ed27713b0e2a5324a8ba37fad"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/weip-completion-20261009T104250Z/targeted-20261009-174841/results.xml",
-      "sha256": "68cff133c6b9cf511011d231beb159e5a77d86a6fcab4fffac4a228c4fce58b0"
+      "sha256": "3b93970eb3c61600c89b5dd9e92468fd058fa083a3afacfd67a488a61851d25e"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/EXECUTION_RESULTS.json",
-      "sha256": "dcf8aec413f11f37f401d79fc7336fd14644d11aafb3ccaa43f0696e1f29cd92"
+      "sha256": "4d224ffac35edd15c1f4653bb26135d059c57528607d0d1cc3999b020502943e"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/IMPLEMENTATION_REPORT.json",
-      "sha256": "da5a799f0a2a350e70ddcecc50da140aec7457f77ccb1eb208dc39cfe722bf7b"
+      "sha256": "0fd02044978f6c48edbce4344c55a5fcdc4b2a6e5cd2e6511cb35088d6a36246"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/regression-20261009-183245/results.xml",
-      "sha256": "e47818db8f4f239fb98a5f7bec533498d9d44153a8d63388d2954736f039594f"
+      "sha256": "ac0e9c6229d5c67dc1e6495131c8236480bb33a93766fe77d6cfc8c6daf41793"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/regression-20261009-183245/guards.json",
-      "sha256": "cc72f66138ea2bdaa1671420f0696dc19ec0bcad3497eafd623d4dfd843c51b0"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/regression-20261009-183418/results.xml",
-      "sha256": "1b6dc61d83159b2df7043cfe72a0131cfe817700f7f6cf518981d6b57b862dd0"
+      "sha256": "17d369ae5731b62b2b67dae7fbaffd427aa744a0a1fcfe7ec5ac4afa8b358bab"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/regression-20261009-183418/guards.json",
-      "sha256": "32f090a44ad8df0bd9263b43d27c903bdae13e41ab82061d7b5d49b1fef00861"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183120/results.xml",
-      "sha256": "5e5087a17bd546d5fc2934a55dd4119a6ef79a4c620478cc4dab3d7c4b926384"
+      "sha256": "74121aaf9d0e74cef38f7c6f83165460e4d40c1c254de166758c39e6e73a2014"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183120/guards.json",
-      "sha256": "489cb83a1d2bc8c3e86122d95f469a0963dd3d92fbf5ef930068a01fffad79e7"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183201/results.xml",
-      "sha256": "536fdef9baa9f2e8b3d15278898c05264b11cf058a386632ddc8d2df76cfde43"
+      "sha256": "d709a4b51cc3d9e0325965f8d6812b6fc9c13407632eb13250a14eb5a6164b0a"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183201/guards.json",
-      "sha256": "005cf8ff24c8ae600617a8bf4dde678fd7ee6470965ba94993d4bc1888ab5785"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183345/results.xml",
-      "sha256": "fbab6829114c3aa22c7804c075cbfa0db8289d0eb4c86f91813914603d86f19e"
+      "sha256": "ffcb8a811825951b444c9eea4b4e08a4ff41cfc3c01d610100f1aad63c62a927"
     },
     {
       "path": "docs/reports/v1-remaining-20261009T182840/targeted-20261009-183345/guards.json",
-      "sha256": "005cf8ff24c8ae600617a8bf4dde678fd7ee6470965ba94993d4bc1888ab5785"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185424/results.xml",
-      "sha256": "18ba2aac335046d464433cc7f7b2f79721843f0c26c016c3ad7cd7c13bec3288"
+      "sha256": "fc9c763a7d9957f4b13af4d38a40776155e266c144905de082dae26eea01c314"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185424/guards.json",
-      "sha256": "295f1aa33c9c787516c306749328e516cdd5a158534ffc72d5e9dc95948203c6"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185632/results.xml",
-      "sha256": "64b4f39d7818bf2e48f19bf0d64a1aaf91cd1b91633275ed5b1180ddd3c14a78"
+      "sha256": "8c008d6fe5f61d439ff40452235c0525e98a3a26e436a40e6e09f4d50655c22f"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185632/guards.json",
-      "sha256": "47b4316671ddfdca27afddca7a88a34adc7f8e4d2baea78d625968ef140fd28b"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185646/results.xml",
-      "sha256": "f6ecc91672b7600d39f28969642bc63dc50184aded049e6a4199c1b8a4023769"
+      "sha256": "581213ac365b3a8eac0d0b2c493ff24084b96f12940b02d291c340a45db5b043"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185646/guards.json",
-      "sha256": "0f7a3e634fbceaad7cdb29f45b5cff40f6fb9925bc4da91fa052722ad670e246"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185807/results.xml",
-      "sha256": "85c2c9a0e579ae7fc1ee6657f9c89f5770d49b54c130cfba5e3ddb345cd0b0b0"
+      "sha256": "4b19d019e91b0af4b29d72a990008436001278f326a451df6605a552e31c1a42"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185807/guards.json",
-      "sha256": "295f1aa33c9c787516c306749328e516cdd5a158534ffc72d5e9dc95948203c6"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185830/results.xml",
-      "sha256": "dbb0aec6757b5a126d66bc3fa657f4d895a0b3a28acade17290de22a496ef29f"
+      "sha256": "58d7f44b7d10d7ba382cb1d9df27320c9e88ed8c3fe9fda49a27bc577f7cb178"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185830/guards.json",
-      "sha256": "295f1aa33c9c787516c306749328e516cdd5a158534ffc72d5e9dc95948203c6"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185852/results.xml",
-      "sha256": "76e96d803ed17021bb040847f01cf4907bba2d2588cbc37246d083a2ec4c6d31"
+      "sha256": "1538eaa402fd5b6a329ec8cc250e6a16ca58c688b81d7086cd5b7cd81de61e3a"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-185852/guards.json",
-      "sha256": "0f7a3e634fbceaad7cdb29f45b5cff40f6fb9925bc4da91fa052722ad670e246"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-190056/results.xml",
-      "sha256": "0f03a866746453337a818b291ed64c491db407a5be5f857000d095e10762e26b"
+      "sha256": "82933323eef307aba2197f895d48aad94a57115d5429d00d875bb74d61a9a7bb"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/regression-20261009-190056/guards.json",
-      "sha256": "0f7a3e634fbceaad7cdb29f45b5cff40f6fb9925bc4da91fa052722ad670e246"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-20261009-184852/results.xml",
-      "sha256": "67b985985703cbd69e441afbbfc56532e818ec344bd6cefc8e323f0094b5a103"
+      "sha256": "05a7aa7b6d90923c59a3b7e09c049097982be4bf3f0cd934afc6e167f7fb2696"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-20261009-184852/guards.json",
-      "sha256": "427427f575f2fbc057b54fc619d6ce6bc50711f1e5ad9073ae07346589a1c822"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-final-20261009-184945/results.xml",
-      "sha256": "03c1091be5e7d1ffa62d0bc55fa986a529423b7d05eab6c5ec55f391681200c8"
+      "sha256": "7ae1fc2de98ec5094470e7e6364533491495facecdd1444ca43419bd027f6121"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-final-20261009-184945/guards.json",
-      "sha256": "8bde6fa99a1653a3642a80957eda1f3d669ab62209fe9be6cee8658e99b3bb84"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-fixed-20261009-184918/results.xml",
-      "sha256": "5d4fff45af1ff81ee8c721291d9a42ec79ae3ecfe159272e4f2ed3e4fb3ed231"
+      "sha256": "fdbc15c21888366562683256fe9b1501e112b46eade2d22b53f121f4b465ad21"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/stage1-fixed-20261009-184918/guards.json",
-      "sha256": "427427f575f2fbc057b54fc619d6ce6bc50711f1e5ad9073ae07346589a1c822"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/workflow-20261009-185310/results.xml",
-      "sha256": "0d3047b5f3f3244e24516286e40361e2a4d8879dfb2fb4c16031fb94ac3103d0"
+      "sha256": "3a8846d4263629a9521285097896b28c87689b866449702edda3e7b1f4d33120"
     },
     {
       "path": "docs/reports/openrouter-workflow-20261009T184538/workflow-20261009-185310/guards.json",
-      "sha256": "0f7a3e634fbceaad7cdb29f45b5cff40f6fb9925bc4da91fa052722ad670e246"
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
     },
     {
       "path": "docs/reports/human-console-recovery-20261009T200537/OWNER_DECISION.json",
-      "sha256": "96b37c6007bda2de326567fd4057260e04e8a20acada0c4385f18e5d4346bc46"
+      "sha256": "ddd09d0e3b00346fcba8fe8a1795a819f68a4a9231011f123614697725097bac"
     }
   ],
   "tests": [
