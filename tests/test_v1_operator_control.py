@@ -461,7 +461,7 @@ def test_stream_final_uses_the_same_public_projection_and_replays_once(controlle
     assert response.headers['content-type'].startswith('application/x-ndjson')
     events=[json.loads(line) for line in response.text.splitlines()]
     assert events[0]['type']=='status' and events[-1]['type']=='final'
-    assert set(events[-1]['answer'])=={'session_id','response','trust','model','provider_status','latency_ms',
+    assert set(events[-1]['answer'])=={'session_id','request_id','response','trust','model','provider_status','latency_ms',
         'grounding','understanding','problem','evidence','timestamp'}
     replay=controlled_client.post('/v1/chat',json={**body,'stream':False})
     assert replay.json()==events[-1]['answer']
