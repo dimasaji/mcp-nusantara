@@ -99,17 +99,25 @@ def approved_answer(engine, question: str, history: list[dict]):
     explicit_pilot = bool(explicit_ids) or all(
         re.search(pattern, normalized)
         for pattern in (r'\bKTP(?:_EL)?\b', r'\bWNI\b', r'\bKETERBATASAN\b')
-    )
-    followup = re.fullmatch(
-        r'(?:DAN |LALU )?(?:BERAPA LAMA(?: PROSESNYA)?|'
-        r'(?:BAGAIMANA )?(?:PROSEDURNYA|LANGKAHNYA|CARANYA))[?. ]*',
+    ) or bool(re.search(
+        r'\b(?:BERAPA LAMA|BERAPA HARI|WAKTU PENYELESAIAN|DURASI)\b',
         normalized,
-    ) and any(
+    ))
+    followup = bool(re.search(
+        r'\b(?:BERAPA LAMA|BERAPA HARI|WAKTU PENYELESAIAN|DURASI)\b',
+        normalized,
+    )) or bool(re.search(
+        r'\b(?:TATA CARA|PROSEDUR|LANGKAH|CARA)\b',
+        normalized,
+    ))
+    followup = followup and any(
         _matches_publication(turn.get('answer'), turn.get('source_versions'), current)
         for turn in history
     )
     if not (explicit_pilot or followup):
         return None
+    if re.search(r'\bBELUM\s+SIAP\s+CETAK\b', normalized):
+        return None  # Abstain: no duration information when not yet ready
     if re.search(r'\b(?:BERAPA LAMA|BERAPA HARI|WAKTU PENYELESAIAN|DURASI)\b', normalized):
         intent, fact = 'waktu_penyelesaian', publication.duration
     elif re.search(r'\b(?:TATA CARA|PROSEDUR(?:NYA)?|LANGKAH(?:NYA)?|CARANYA)\b', normalized):
