@@ -407,4 +407,40 @@ def test_df_12_versi_dicabut():
         },
     )
     assert r.status_code in (409, 502), f"Expected rejection for revoked version, got {r.status_code}: {r.text}"
+
+
+# ---------------------------------------------------------------------------
+# IG-024 dan IG-025: Kontrak DAFDUK-24 durasi pelayanan
+# ---------------------------------------------------------------------------
+
+def test_ig_024_datanya_siap_cetak():
+    """IG-024: 'Berapa lama kalau datanya siap cetak?' -> 1 hari kerja, kondisi siap cetak, sitasa halaman 2."""
+    client = TestClient(routes_app)
+    document_id, version_id = _setup_dafduk24(client)
+
+    answer = _chat_pilot(client, "Berapa lama kalau datanya siap cetak?",
+                         document_id, version_id, f"web-{uuid.uuid4()}", "a" * 32)
+
+    assert answer["grounding"]["grounded"] is True, answer
+    assert "1 hari kerja" in answer["response"].lower(), answer
+    assert any(e.get("document_id") == document_id and 2 in (e.get("pages") or [])
+               for e in answer.get("evidence", [])), answer
+    print("IG-024 answer:", answer["response"][:200])
+
+
+def test_ig_025_belum_siap_cetak():
+    """IG-025: 'Kalau belum siap cetak berapa lama?' -> Tidak ada angka estimasi, menahan kesimpulan."""
+    client = TestClient(routes_app)
+    document_id, version_id = _setup_dafduk24(client)
+
+    answer = _chat_pilot(client, "Kalau belum siap cetak berapa lama?",
+                         document_id, version_id, f"web-{uuid.uuid4()}", "b" * 32)
+
+    resp = answer["response"].lower()
+    assert "siap cetak" in resp, f"IG-025: kondisi tidak disebutkan: {answer}"
+    # Tidak boleh ada angka estimasi (misal "3 hari", "5 hari", dll.)
+    import re
+    angka_estimasi = re.search(r"\b\d+\s*(hari|jam|menit)\b", resp)
+    assert not angka_estimasi, f"IG-025: tidak boleh ada angka estimasi: {angka_estimasi.group()}"
+    print("IG-025 answer:", answer["response"][:200])
     print("DF-12 revoked version correctly rejected:", r.status_code)
