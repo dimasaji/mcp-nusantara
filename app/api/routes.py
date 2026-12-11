@@ -1026,6 +1026,12 @@ async def health_check():
     return HealthResponse()
 
 
+@router.get("/status")
+async def status_check():
+    """Alias untuk /v1/health - status layanan."""
+    return HealthResponse()
+
+
 @router.get("/health/detail")
 async def health_detail():
 
