@@ -158,25 +158,31 @@ class V1KnowledgeBoundary:
             raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         for citation in citations:
             identifier = citation['document_id']
-            if not isinstance(versions, dict) or identifier not in versions:
+            # Pemeriksaan ikatan versi harus dilakukan sebelum menentukan jalur
+            # validasi: dokumen pilot melalui jalur review, dokumen lama melalui
+            # jalur legacy. review.is_pilot() tidak boleh berada setelah raise.
+            if identifier not in versions:
                 # Dokumen yang tidak terikat versi (termasuk non-pilot yang
                 # absen dari indeks) tidak boleh menjadi bukti diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
-                if review.is_pilot(identifier):
-                    detail = review.detail(identifier)
-                    if self._review_trial:
-                        if self._sop_version != detail['version_id']:
-                            raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
-                        if detail['status'] != 'Aktif':
-                            # Sumber dicabut saat request atau setelah simpan,
-                            # termasuk dalam mode percobaan (DF-12).
-                            raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
-                    elif detail['status'] != 'Aktif':
-                        # Sumber dicabut saat request atau setelah simpan.
+            if review.is_pilot(identifier):
+                # Jalur pilot: gunakan metadata review terbaru dan versi dari
+                # detail, bukan hash legacy dokumen lama.
+                detail = review.detail(identifier)
+                if self._review_trial:
+                    if self._sop_version != detail['version_id']:
                         raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                    if detail['status'] != 'Aktif':
+                        # Sumber dicabut saat request atau setelah simpan,
+                        # termasuk dalam mode percobaan (DF-12).
+                        raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                elif detail['status'] != 'Aktif':
+                    # Sumber dicabut saat request atau setelah simpan.
+                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 current = detail['version_id']
                 physical = self._physical_pages(review, identifier)
             else:
+                # Jalur dokumen lama: hitung hash legacy dari dokumen indeks.
                 document = self._engine.rag.get_document_info(identifier)
                 if document is None:
                     raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
