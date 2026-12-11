@@ -109,3 +109,10 @@ patch_*.py
 developer.py
 !developer.py
 !backend/app/knowledge/sqlite_backup.py
+
+# File model besar — tidak di-track oleh git (melebihi batas ukuran GitHub)
+tools/cloudflared.exe
+nusantara-models/docling/docling-project--docling-layout-heron/model.safetensors
+nusantara-models/docling/docling-project--docling-models/model_artifacts/tableformer/accurate/tableformer_accurate.safetensors
+nusantara-models/docling/docling-project--docling-models/model_artifacts/tableformer/fast/tableformer_fast.safetensors
+nusantara-models/docling/docling-project--docling-layout-heron-onnx/model.onnx
