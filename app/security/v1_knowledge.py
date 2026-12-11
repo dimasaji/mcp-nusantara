@@ -208,7 +208,11 @@ class V1KnowledgeBoundary:
         """
         if not text or len(text.strip()) < 10:
             return False
+        import re
         lowered = text.casefold()
+        # Pertanyaan tidak boleh dianggap klaim faktual
+        if re.match(r'^(?:apa|bagaimana|kapan|dimana|siapa|mengapa|apakah|berapa|ke mana|dari mana)', lowered):
+            return False
         # Markers klaim faktual: angka, waktu, biaya, syarat, prosedur, dll.
         factual_markers = (
             r'\b\d+(?:[.,]\d+)?\b',  # angka
