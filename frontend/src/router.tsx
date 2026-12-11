@@ -3,6 +3,7 @@ import {Shell,Page} from './ui';
 import {HumanPage,ExecutionReview} from './human';
 import {VerificationPage} from './verification';
 import {OverviewPage,KnowledgeOperationsPage} from './overview';
+import {CatalogPage} from './catalog/CatalogPage';
 import {UserChat,OperatorConsole} from './assistant';
 import {useAdminAuth} from './auth';
 import {OperatorHome,TasksPage,BlockersPage,WorkspacePage,CostsPage,TechnicalPage} from './operator';
@@ -31,6 +32,7 @@ const governance=createRoute({getParentRoute:()=>root,path:'/governance',compone
 const verification=createRoute({getParentRoute:()=>root,path:'/verification',component:()=> <TechnicalView><VerificationPage/></TechnicalView>});
 const runtime=createRoute({getParentRoute:()=>root,path:'/runtime',component:()=> <TechnicalView><Page name="Runtime"/></TechnicalView>});
 const knowledge=createRoute({getParentRoute:()=>root,path:'/knowledge',component:KnowledgeOperationsPage});
+const catalog=createRoute({getParentRoute:()=>root,path:'/catalog',component:CatalogPage});
 const operatorRoutes=[
  createRoute({getParentRoute:()=>root,path:'/workspace',component:ChatPage}),
  createRoute({getParentRoute:()=>root,path:'/tasks',component:TasksPage}),
@@ -42,5 +44,5 @@ const operatorRoutes=[
  createRoute({getParentRoute:()=>root,path:'/settings/workspace',component:WorkspacePage}),
  createRoute({getParentRoute:()=>root,path:'/technical',component:()=> <TechnicalView><TechnicalPage/></TechnicalView>}),
 ];
-export const router=createRouter({routeTree:root.addChildren([...operatorRoutes,executionReview,index,uiAlias,liaChatAlias,assistantAlias,consoleRoute,dashboard,overview,system,evidence,humanTest,review,decision,engineeringOverview,roadmap,architecture,engineering,governance,verification,runtime,knowledge])});
+export const router=createRouter({routeTree:root.addChildren([...operatorRoutes,executionReview,index,uiAlias,liaChatAlias,assistantAlias,consoleRoute,dashboard,overview,system,evidence,humanTest,review,decision,engineeringOverview,roadmap,architecture,engineering,governance,verification,runtime,knowledge,catalog])});
 declare module '@tanstack/react-router'{interface Register{router:typeof router}}

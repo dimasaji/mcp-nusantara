@@ -28,6 +28,7 @@ if not _READ_ONLY_EVIDENCE:
         # V1-only runtime: keep V2 code archived in place without importing its
         # model/index services or registering any /v2 endpoints.
 from app.api.control_plane import router as control_plane_router
+from app.api.catalog_routes import router as catalog_router
 from app.observability import configure_logging, request_context, metrics
 from app.exceptions import register_exception_handlers
 from app.security.auth import require_admin_header
@@ -95,6 +96,7 @@ if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
     app.include_router(api_router)
     app.include_router(inspection_preview_router, prefix='/v1')
 app.include_router(control_plane_router)
+app.include_router(catalog_router)
 if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
     configure_logging(_configuration.runtime.log_level)
 

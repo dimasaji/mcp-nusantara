@@ -250,6 +250,33 @@ export async function submitIntention(state:Attestation):Promise<PendingIntentio
 }
 
 
+// Re-export katalog API dari modul terpisah (Tahap 4).
+export {
+  fetchCatalogList,
+  fetchCatalogSummary,
+  fetchCatalogDuplicates,
+  fetchCatalogDocument,
+  fetchCatalogSources,
+  fetchCatalogVerification,
+  scanCatalog,
+  updateCatalogDocument,
+  verifyCatalogDocument,
+  exportCatalog,
+} from './catalog/catalog-api';
+export type {
+  CatalogDocument,
+  CatalogListResponse,
+  CatalogSummary,
+  CatalogDocumentUpdate,
+  DuplicateGroup,
+  VerificationEvent,
+  IdentityStatus,
+  VerificationMethod,
+  Category,
+  ReadinessStatus,
+  SourceFile,
+} from './catalog/catalog-types';
+
 export type EvidencePackage={package_id:string;generated_at:string;read_scope:string;runtime_status:string;pass_allowed:boolean;
   evidence:{id:string;path:string;classification:string;validation_status:string;sha256:string|null;bytes:number|null;reason:string|null;results_path?:string;results_sha256?:string;result_artifacts?:{path:string;sha256:string;bytes:number}[]}[];
   criteria:{id:string;summary:string;status:string;evidence:string[];tests:string[];reason:string|null}[];blockers:{id:string;reason:string}[]};
