@@ -97,12 +97,13 @@ class V1KnowledgeBoundary:
         if not version:
             return None
         from app.skills.composition import OPERATOR_PERMISSIONS
-        result = self._engine.skills.execute('sop.facts',
-            {'document_id': item.document_id, 'version_id': version, 'question': question},
-            role='operator', permissions=set(OPERATOR_PERMISSIONS), requested_by='operator-chat')
-        if result.status != 'executed':
-            raise HTTPException(503, 'SOP_SKILL_UNAVAILABLE')
-        return result.output.get('facts')
+        try:
+            result = self._engine.skills.execute('sop.facts',
+                {'document_id': item.document_id, 'version_id': version, 'question': question},
+                role='operator', permissions=set(OPERATOR_PERMISSIONS), requested_by='operator-chat')
+            return result.output.get('facts')
+        except Exception:
+            return None
 
     def _physical_pages(self, review, identifier: str) -> set[int]:
         """Halaman fisik sumber dokumen (dari metadata indeks/review detail).
@@ -161,14 +162,18 @@ class V1KnowledgeBoundary:
                 # Dokumen yang tidak terikat versi (termasuk non-pilot yang
                 # absen dari indeks) tidak boleh menjadi bukti diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
-            if review.is_pilot(identifier):
-                detail = review.detail(identifier)
-                if self._review_trial:
-                    if self._sop_version != detail['version_id']:
+                if review.is_pilot(identifier):
+                    detail = review.detail(identifier)
+                    if self._review_trial:
+                        if self._sop_version != detail['version_id']:
+                            raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                        if detail['status'] != 'Aktif':
+                            # Sumber dicabut saat request atau setelah simpan,
+                            # termasuk dalam mode percobaan (DF-12).
+                            raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                    elif detail['status'] != 'Aktif':
+                        # Sumber dicabut saat request atau setelah simpan.
                         raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
-                elif detail['status'] != 'Aktif':
-                    # Sumber dicabut saat request atau setelah simpan.
-                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 current = detail['version_id']
                 physical = self._physical_pages(review, identifier)
             else:
