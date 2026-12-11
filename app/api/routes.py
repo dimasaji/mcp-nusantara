@@ -37,6 +37,7 @@ from app.core.gate_integration import GateIntegration
 from app.developer_core.graph_bridge import GraphifyBridge
 from app.knowledge.engine import KnowledgeEngine
 from app.knowledge.grounding import EvidenceGroundingGuard
+from app.knowledge.public_dafduk24 import approved_answer, configured as pub_configured
 from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
 from app.models.ollama import OllamaProvider
@@ -1313,6 +1314,37 @@ async def chat(
         'session_id': v1_session_id(request.session_id, operator=operator), 'stream': False})
     if review and not request.sop_version and len(request.document_ids) == 1 and review.is_pilot(request.document_ids[0]):
         scoped = scoped.model_copy(update={'sop_version': review.detail(request.document_ids[0])['version_id']})
+    
+    # Fast path: DAFDUK-24 operator-approved public answers (no RAG/Ollama needed)
+    if not operator and pub_configured():
+        pub_answer = approved_answer(_knowledge, request.user_input, [])
+        if pub_answer:
+            text, citation, binding, intent = pub_answer
+            from app.core.hardening import validate_output
+            public = {
+                'session_id': request.session_id,
+                'response': text,
+                'trust': {
+                    'supports_claim': True,
+                    'confidence': 1.0,
+                    'risk_level': 'low',
+                    'requires_human': False,
+                    'evidence_count': 1,
+                    'evidence_available': True,
+                },
+                'grounding': {
+                    'enabled': True,
+                    'grounded': True,
+                    'reason': 'grounded',
+                },
+                'model': configuration.llm.model,
+                'provider_status': 'evidence_fast_path',
+                'latency_ms': 0,
+                'evidence': [{**citation, 'score': 1.0}],
+                'timestamp': datetime.now(timezone.utc).isoformat(),
+            }
+            return {**public, 'session_id': request.session_id}
+
     import asyncio
     import json
     from fastapi.responses import StreamingResponse
