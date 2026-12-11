@@ -70,6 +70,7 @@ def api(monkeypatch, tmp_path):
           capture_retrieval=capture_retrieval, uuid4=uuid4,
           List=list, Optional=Optional, Union=Union,
           CHAT_SESSION_PATTERN=r'^web-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          ChatRequest=None,
           __builtins__=__builtins__)
     exec(compile(ast.Module(body=imports + nodes, type_ignores=[]), 'offline-v1-route', 'exec'), ns)
     calls = {'search': 0, 'model': 0, 'construct': 0, 'auth': 0}
