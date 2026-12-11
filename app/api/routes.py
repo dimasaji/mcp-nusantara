@@ -1316,9 +1316,10 @@ async def chat(
         scoped = scoped.model_copy(update={'sop_version': review.detail(request.document_ids[0])['version_id']})
     
     # Fast path: DAFDUK-24 operator-approved public answers (no RAG/Ollama needed)
+    configuration, _ = settings.configuration_snapshot()
     if not operator and pub_configured():
         pub_answer = approved_answer(_knowledge, request.user_input, [])
-        if pub_answer:
+        if pub_answer is not None:
             text, citation, binding, intent = pub_answer
             from app.core.hardening import validate_output
             public = {
@@ -1341,6 +1342,32 @@ async def chat(
                 'provider_status': 'evidence_fast_path',
                 'latency_ms': 0,
                 'evidence': [{**citation, 'score': 1.0}],
+                'timestamp': datetime.now(timezone.utc).isoformat(),
+            }
+            return {**public, 'session_id': request.session_id}
+        else:
+            # Abstain: DAFDUK-24 publication exists but question has no answer
+            # (e.g., "belum siap cetak" -> no duration info)
+            public = {
+                'session_id': request.session_id,
+                'response': 'Informasi tersebut belum tersedia secara cukup dalam knowledge base.',
+                'trust': {
+                    'supports_claim': False,
+                    'confidence': 0.0,
+                    'risk_level': 'high',
+                    'requires_human': False,
+                    'evidence_count': 0,
+                    'evidence_available': False,
+                },
+                'grounding': {
+                    'enabled': True,
+                    'grounded': False,
+                    'reason': 'grounded_abstention',
+                },
+                'model': configuration.llm.model,
+                'provider_status': 'evidence_fast_path',
+                'latency_ms': 0,
+                'evidence': [],
                 'timestamp': datetime.now(timezone.utc).isoformat(),
             }
             return {**public, 'session_id': request.session_id}
