@@ -11,13 +11,13 @@ import re
 import socket
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, Literal
+from typing import Any, Dict, Literal, Optional, Union
 from uuid import uuid4
 
 import pytest
 from fastapi import APIRouter, FastAPI, Header, HTTPException
 import httpx
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.memory.engine import MemoryEngine
 from app.models.streaming import stream_observer
@@ -64,10 +64,13 @@ def api(monkeypatch, tmp_path):
     # Include production boundary imports without executing runtime composition.
     imports = [n for n in tree.body if isinstance(n, ast.ImportFrom)
                and n.module == 'app.security.v1_knowledge']
-    ns = dict(BaseModel=BaseModel, ConfigDict=ConfigDict, Field=Field, Any=Any,
-              Dict=Dict, Literal=Literal, Header=Header, HTTPException=HTTPException,
-              router=APIRouter(prefix='/v1'), asyncio=asyncio, re=re,
-              capture_retrieval=capture_retrieval, uuid4=uuid4)
+    ns = dict(BaseModel=BaseModel, ConfigDict=ConfigDict, Field=Field, model_validator=model_validator, Any=Any,
+          Dict=Dict, Literal=Literal, Header=Header, HTTPException=HTTPException,
+          router=APIRouter(prefix='/v1'), asyncio=asyncio, re=re,
+          capture_retrieval=capture_retrieval, uuid4=uuid4,
+          List=list, Optional=Optional, Union=Union,
+          CHAT_SESSION_PATTERN=r'^web-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          __builtins__=__builtins__)
     exec(compile(ast.Module(body=imports + nodes, type_ignores=[]), 'offline-v1-route', 'exec'), ns)
     calls = {'search': 0, 'model': 0, 'construct': 0, 'auth': 0}
     configuration = SimpleNamespace(llm=SimpleNamespace(provider='ollama', model='fixture-local'))

@@ -80,7 +80,7 @@ class KnowledgeEngine:
             if set(filter) != {'document_ids'} or not isinstance(filter['document_ids'], list):
                 raise ValueError('KNOWLEDGE_FILTER_NOT_SUPPORTED')
             scope = filter['document_ids']
-            if not scope or len(scope) > 20 or any(not isinstance(x, str) or not x for x in scope):
+            if len(scope) > 20 or any(not isinstance(x, str) or not x for x in scope):
                 raise ValueError('KNOWLEDGE_DOCUMENT_SCOPE_INVALID')
         return scope
 

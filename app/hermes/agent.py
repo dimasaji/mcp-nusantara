@@ -712,7 +712,8 @@ class HermesAgent:
                 # document_id dari katalog belum ada di indeks V1; gunakan sebagai
                 # topik hint dan catat dalam trace untuk audit.
                 scoped_document_ids = []
-                search_scope = {'filter': {'document_ids': []}}
+                # Jangan set filter document_ids kosong karena akan menyaring
+                # semua dokumen. Biarkan search_scope kosong untuk mencari semua dokumen.
                 resolver_trace['resolver_scoped'] = True
         else:
             resolver_trace = {
