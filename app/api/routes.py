@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 import asyncio
+import json
+import os
 import re
 import time
 import threading
+from pathlib import Path
 
 from datetime import datetime, timezone
 from typing import Any, Dict, Literal
@@ -16,6 +19,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.api.knowledge_pipeline import create_knowledge_pipeline_router
 from app.api.skills import create_skill_router
 from app.api.runtime_readiness import router as runtime_readiness_router
+from app.knowledge.publication_sync import (
+    compute_source_version,
+    sync_publication_version,
+    validate_publication_consistency,
+)
 from app.policy.policy_engine import PolicyEngine, PolicyDecision
 from app.handoff.engine import HandoffEngine, HandoffLevel
 from app.mcp.mcp import MCPServer, create_server
@@ -1821,6 +1829,149 @@ async def get_metrics(
             "latency": metrics.snapshot()["latency"],
         },
     }
+
+
+# ============================================================================
+# PUBLIKASI SINKRONISASI (Fase 2: Otomatisasi Publikasi)
+# ============================================================================
+
+
+class PublicationSyncRequest(BaseModel):
+    document_id: str = Field(..., description="ID dokumen yang akan disinkronkan")
+    publication_path: str = Field(
+        ..., description="Path ke file publikasi JSON"
+    )
+    db_path: str = Field(
+        default="data/knowledge/nusantara_knowledge.db",
+        description="Path ke database knowledge",
+    )
+
+
+class PublicationValidateRequest(BaseModel):
+    document_id: str = Field(..., description="ID dokumen yang divalidasi")
+    publication_path: str = Field(
+        ..., description="Path ke file publikasi JSON"
+    )
+    db_path: str = Field(
+        default="data/knowledge/nusantara_knowledge.db",
+        description="Path ke database knowledge",
+    )
+
+
+@router.post("/publication/sync")
+async def sync_publication(
+    request: PublicationSyncRequest,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Sinkronkan version_id publikasi di semua lokasi (DB, file, events).
+
+    Memastikan document_extractions.version, sop_review_events.version_id,
+    dan publication.json memiliki version_id yang konsisten dengan
+    computed source_version dari metadata dokumen.
+    """
+    require_admin(x_admin_token)
+
+    try:
+        result = sync_publication_version(
+            db_path=request.db_path,
+            document_id=request.document_id,
+            publication_path=request.publication_path,
+        )
+        if result["status"] == "ERROR":
+            raise HTTPException(400, detail=result["error"])
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise internal_error("Publication sync", exc) from exc
+
+
+@router.post("/publication/validate")
+async def validate_publication(
+    request: PublicationValidateRequest,
+    x_admin_token: str | None = Header(default=None),
+):
+    """Validasi konsistensi versi publikasi tanpa mengubah data.
+
+    Memeriksa apakah version_id konsisten di semua lokasi publikasi.
+    """
+    require_admin(x_admin_token)
+
+    try:
+        result = validate_publication_consistency(
+            db_path=request.db_path,
+            document_id=request.document_id,
+            publication_path=request.publication_path,
+        )
+        if not result["consistent"]:
+            raise HTTPException(409, detail=result["issues"])
+        return result
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise internal_error("Publication validate", exc) from exc
+
+
+@router.get("/publication/startup-validation")
+async def startup_publication_validation(
+    x_admin_token: str | None = Header(default=None),
+):
+    """Validasi konsistensi publikasi saat startup.
+
+    Memeriksa apakah NUS_DAFDUK24_PUBLICATION_FILE terkonfigurasi dan
+    versinya konsisten dengan database. Digunakan untuk memastikan
+    jalur publikasi DAFDUK-24 siap saat aplikasi dimulai.
+    """
+    require_admin(x_admin_token)
+
+    publication_path = os.environ.get("NUS_DAFDUK24_PUBLICATION_FILE")
+    if not publication_path:
+        return {
+            "status": "NOT_CONFIGURED",
+            "message": "NUS_DAFDUK24_PUBLICATION_FILE tidak diatur",
+            "publication_path": None,
+        }
+
+    if not Path(publication_path).exists():
+        return {
+            "status": "FILE_NOT_FOUND",
+            "message": f"File publikasi tidak ditemukan: {publication_path}",
+            "publication_path": publication_path,
+        }
+
+    db_path = os.environ.get(
+        "NUSANTARA_KNOWLEDGE_DB",
+        "data/knowledge/nusantara_knowledge.db",
+    )
+
+    try:
+        # Coba ambil document_id dari publication file
+        publication = json.loads(Path(publication_path).read_text(encoding="utf-8"))
+        document_id = publication.get("document_id")
+
+        if not document_id:
+            return {
+                "status": "INVALID_PUBLICATION",
+                "message": "File publikasi tidak memiliki document_id",
+                "publication_path": publication_path,
+            }
+
+        result = validate_publication_consistency(
+            db_path=db_path,
+            document_id=document_id,
+            publication_path=publication_path,
+        )
+
+        return {
+            "status": "VALIDATED" if result["consistent"] else "INCONSISTENT",
+            "publication_path": publication_path,
+            "document_id": document_id,
+            "version_id": result.get("version_id"),
+            "consistent": result["consistent"],
+            "issues": result.get("issues", []),
+        }
+    except Exception as exc:
+        raise internal_error("Startup publication validation", exc) from exc
 
 
 # Explicit export for compatibility.
