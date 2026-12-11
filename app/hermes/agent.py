@@ -516,7 +516,7 @@ class HermesAgent:
                 _cari_response = 'Ketik /cari SOP diikuti nama atau topik layanan.'
             else:
                 try:
-                    found = await _run_sync_v1(_knowledge.search_knowledge, query, top_k=10, **search_scope)
+                    found = await _run_sync_v1(knowledge.search_knowledge, query, top_k=10, **search_scope)
                 except Exception as exc:
                     from fastapi import HTTPException
                     raise HTTPException(503, 'RETRIEVAL_UNAVAILABLE',
@@ -725,7 +725,7 @@ class HermesAgent:
 
         with capture_retrieval('V1_CHAT', consumer_post_filter=0.50) as retrieval_capture:
             try:
-                evidence = [] if (conversation or repeated_text is not None) else await _run_sync_v1(_knowledge.search_knowledge,
+                evidence = [] if (conversation or repeated_text is not None) else await _run_sync_v1(knowledge.search_knowledge,
                     turn['query'], top_k=None, **search_scope)
             except Exception as exc:
                 # Retrieval failure is not an empty result or a provider error.
@@ -740,7 +740,7 @@ class HermesAgent:
                     # Keep every baseline candidate. Aspect labels are not metadata
                     # filters, score boosts, service selectors or factual evidence.
                     with capture_retrieval('V1_SOP_INTENT_HINT'):
-                        extra = await _run_sync_v1(_knowledge.search_knowledge,
+                        extra = await _run_sync_v1(knowledge.search_knowledge,
                             f"{turn['query']} {sop_hint.terms}", top_k=None, **search_scope)
                     def identity(item):
                         get = item.get if isinstance(item, dict) else lambda key, default=None: getattr(item, key, default)

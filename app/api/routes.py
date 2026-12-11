@@ -1316,7 +1316,7 @@ async def chat(
         observer = stream_observer.set(None)
         try:
             answer = await _chat_completed(scoped, operator=operator)
-            if request.sop_version:
+            if request.sop_version and request.sop_case:
                 try:
                     review.record_trial(request.document_ids[0], request.sop_version, request.sop_case,
                         request.user_input, answer, 'shared-admin-token')
