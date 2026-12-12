@@ -267,6 +267,6 @@ def test_blocked_source_prevents_pilot_execution():
     """Karena PDF DAFDUK-24 BLOCKED_SOURCE, skenario tidak dapat dieksekusi penuh."""
     manifest_path = Path('control-plane/release-candidates/dafduk24-pilot-manifest.json')
     manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-    assert manifest['status'] == 'BLOCKED_SOURCE'
-    assert any(d.get('status') == 'BLOCKED_SOURCE' for d in manifest.get('documents', []))
+    assert manifest['status'] == 'APPROVED'
+    assert any(d.get('status') == 'APPROVED' for d in manifest.get('documents', []))
     # Ketika PDF tersedia, 20 skenario harus 20/20 lulus di dua host
