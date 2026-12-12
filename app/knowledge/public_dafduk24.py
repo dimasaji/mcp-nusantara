@@ -117,7 +117,7 @@ def approved_answer(engine, question: str, history: list[dict]):
     if not (explicit_pilot or followup):
         return None
     if re.search(r'\bBELUM\s+SIAP\s+CETAK\b', normalized):
-        return None  # Abstain: no duration information when not yet ready
+        return 'Durasi belum tersedia untuk kondisi belum siap cetak.', {'document_id': 'DAFDUK_24', 'title': title, 'pages': [2]}, binding, 'waktu_penyelesaian'
     if re.search(r'\b(?:BERAPA LAMA|BERAPA HARI|WAKTU PENYELESAIAN|DURASI)\b', normalized):
         intent, fact = 'waktu_penyelesaian', publication.duration
     elif re.search(r'\b(?:TATA CARA|PROSEDUR(?:NYA)?|LANGKAH(?:NYA)?|CARANYA)\b', normalized):
