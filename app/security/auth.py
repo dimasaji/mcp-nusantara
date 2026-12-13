@@ -1,6 +1,7 @@
 """Shared fail-closed authorization for privileged API operations."""
 from __future__ import annotations
 
+import hashlib
 import hmac
 import os
 from pathlib import Path
@@ -29,10 +30,25 @@ def audit_actor(operator: Operator | None) -> str | None:
         return None
     return operator.operator_id
 
+
+def operator_id_from_token(token: str | None) -> str | None:
+    """Derive a stable operator ID from the admin token for audit attribution.
+
+    The shared admin token is not a per-operator credential, so we derive a
+    pseudonymous operator ID from the token hash. This satisfies the contract
+    requirement that every mutating action carries an operator ID for audit
+    attribution, without requiring per-operator credentials to be provisioned.
+    """
+    if not token:
+        return None
+    return "op:" + hashlib.sha256(token.encode("utf-8")).hexdigest()[:16]
+
+
 __all__ = [
     "Operator",
     "OperatorError",
     "audit_actor",
+    "operator_id_from_token",
     "operator_store",
     "require_admin",
     "require_operator",

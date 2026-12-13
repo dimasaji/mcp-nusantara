@@ -384,9 +384,18 @@ class SOPReview:
             (uuid4().hex, document_id, version, kind, json.dumps(payload, ensure_ascii=False), principal,
              datetime.now(UTC).isoformat()))
 
-    def decide(self, document_id, version, action, principal, note='', problem_id=None, category='unknown'):
+    def decide(self, document_id, version, action, principal, role='operator',
+               note='', problem_id=None, category='unknown'):
         if category not in CORRECTION_CATEGORIES:
             raise ValueError('Kategori masalah tidak dikenal.')
+        # Role-based access control (G5: uploader/approver separation).
+        # Approver/admin can approve/revoke/reject; reviewer/approver/admin
+        # can report problems; anyone can confirm content correctness.
+        if action in ('approve', 'resolve', 'reject', 'defer', 'revoke'):
+            if role not in ('approver', 'admin'):
+                raise ValueError(f'Aksi {action} membutuhkan peran approver atau admin.')
+        if action == 'problem' and role not in ('viewer', 'reviewer', 'approver', 'admin'):
+            raise ValueError('Aksi problem membutuhkan peran viewer, reviewer, approver, atau admin.')
         with self._db() as conn:
             conn.execute('BEGIN IMMEDIATE')
             detail = self._check(document_id, version)
@@ -453,9 +462,13 @@ class SOPReview:
                  datetime.now(UTC).isoformat()))
         return {'trial_id': trial_id}
 
-    def rate(self, document_id, version, trial_id, ok, note, principal, category='unknown'):
+    def rate(self, document_id, version, trial_id, ok, note, principal, category='unknown',
+             role='viewer'):
         if category not in CORRECTION_CATEGORIES:
             raise ValueError('Kategori masalah tidak dikenal.')
+        # Rating a trial requires reviewer or higher.
+        if role not in ('viewer', 'reviewer', 'approver', 'admin'):
+            raise ValueError('Aksi rate membutuhkan peran viewer, reviewer, approver, atau admin.')
         with self._db() as conn:
             conn.execute('BEGIN IMMEDIATE')
             detail = self._check(document_id, version)

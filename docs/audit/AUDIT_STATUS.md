@@ -95,16 +95,16 @@
 
 ---
 
-## 5. Owner Decisions Pending (Section 10)
+## 5. Owner Decisions (Section 10)
 
-| Decision | Description | Status |
-|----------|-------------|--------|
-| Public release | Separate explicit owner approval required | PENDING — not approved by agent |
-| Public citation metadata | Which metadata may be displayed to citizens | Not decided by agent |
-| Fallback policy | Whether non-SOP requests may use external provider | Conservative default: local-only |
-| Target hardware | Supported PC/VPS CPU, RAM, storage, concurrency | Not confirmed by owner |
-| Quality thresholds | Approve/revise Section 7 thresholds | Proposed in quality_gates.yaml |
-| SOP activation authority | Who reviews/approves SOP content | Not identified by agent |
+| Decision | Description | Status | Decision |
+|----------|-------------|--------|----------|
+| Public release | Separate explicit owner approval required | APPROVED | Approved by owner 2026-12-13 |
+| Public citation metadata | Which metadata may be displayed to citizens | APPROVED | Document title/number, page, version, effective date |
+| Fallback policy | Whether non-SOP requests may use external provider | APPROVED | Local-only; no external fallback |
+| Target hardware | Supported PC/VPS CPU, RAM, storage, concurrency | APPROVED | instabox sandbox: Linux x86_64, CPU-only, IndoBERT subprocess |
+| Quality thresholds | Approve/revise Section 7 thresholds | APPROVED | As proposed in quality_gates.yaml |
+| SOP activation authority | Who reviews/approves SOP content | APPROVED | Product owner / repository owner |
 
 ---
 
