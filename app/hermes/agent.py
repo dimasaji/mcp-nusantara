@@ -95,7 +95,7 @@ def _repeat_text(text: str) -> str | None:
 def _conversation_request(text: str) -> bool:
     if _DOCUMENT_REQUEST.search(text):
         return False
-    if _general_definition(text) and not _EVIDENCE_REQUIRED.search(text):
+    if _general_definition(text):
         return True
     if _technical_request(text) and not _FALSE_VERIFICATION.search(text):
         return True
@@ -1541,7 +1541,7 @@ class HermesAgent:
                 _rec2 = None
                 if _src and not _selection:
                     _rec2 = _grounding_guard.validate(answer=_src, evidence=evidence, intent_name=intent_name)
-                if _rec2 is not None and _rec2.grounded:
+                if _rec2 is not None and _rec2.grounded and not pilot_chat:
                     response_text = _src
                     grounding_result = _rec2
                     model_status = 'evidence_fast_path'

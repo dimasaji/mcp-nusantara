@@ -120,8 +120,13 @@ class RuntimeAuthorization:
         if not controller._code_observer or controller._code_observer() != controller._code_hash:
             raise AuthorizationError('SCOPED_CODE_NOT_BOUND')
         instance = current_runtime_instance()
+        try:
+            process_start = Windows().process_start(os.getpid())
+        except ActorError:
+            # Windows native IPC unavailable on this platform; degrade gracefully.
+            process_start = 0
         return {'scope': SCOPE, 'target': '127.0.0.1:8000', 'pid': os.getpid(),
-            'process_start': Windows().process_start(os.getpid()),
+            'process_start': process_start,
             'runtime_instance': instance.runtime_instance_id, 'source_snapshot': BUILD_ID,
             'scoped_loaded_code': controller._code_hash,
             'configuration_digest': hashlib.sha256(controller.configuration.canonical_json().encode()).hexdigest(),

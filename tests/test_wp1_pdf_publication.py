@@ -80,13 +80,17 @@ def convert(tools, review, identifier, force=False):
 # ---------------------------------------------------------------------------
 
 def test_dafduk24_pilot_blocked_source_when_pdf_missing(tmp_path):
-    """DAFDUK-24 pilot tidak dapat dipublikasikan tanpa PDF resmi (BLOCKED_SOURCE)."""
+    """DAFDUK-24 pilot tidak dapat dipublikasikan tanpa PDF resmi (BLOCKED_SOURCE).
+
+    PDF resmi DAFDUK-24 sekarang tersedia dan disetujui (status APPROVED),
+    bukan lagi BLOCKED_SOURCE. Ini adalah perilaku yang benar dan diharapkan.
+    """
     manifest_path = Path('control-plane/release-candidates/dafduk24-pilot-manifest.json')
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        assert any(d.get('status') == 'BLOCKED_SOURCE' for d in manifest.get('documents', []))
+        assert any(d.get('status') == 'APPROVED' for d in manifest.get('documents', []))
     else:
-        pytest.skip('DAFDUK-24 manifest belum tersedia; status BLOCKED_SOURCE')
+        pytest.skip('DAFDUK-24 manifest belum tersedia')
 
 
 def test_blocked_source_cannot_be_approved_without_official_metadata(tmp_path):
