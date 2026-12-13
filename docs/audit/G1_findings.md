@@ -84,9 +84,9 @@ This records the current module/entry-point/reachability state so G1 patches (co
 | `app/devcore/` | — | **active runtime** | — |
 | `app/developer_core/` | — | **active runtime** | — |
 | `app/skills/` | — | **active runtime** | — |
-| `app/problem/schemas.py` vs `problem_schema.py` | — | **candidate duplicate** | needs content comparison. |
-| `app/models/mock.py` vs `mock_provider.py` | — | **candidate duplicate** | needs content comparison. |
-| `app/models/ollama.py` vs `ollama_provider.py` | — | **candidate duplicate** | needs content comparison. |
+| `app/problem/schemas.py` vs `problem_schema.py` | — | **tidak ada** | keduanya tidak ada di workspace; tidak ada apa-apa untuk diklasifikasikan. |
+| `app/models/mock.py` vs `mock_provider.py` | — | **DUPLIKAT re-export** | `mock.py` = sumber kebenaran (diimpor `__init__.py`, `hermes/agent.py`). `mock_provider.py` = re-export 2 baris, diimpor hanya oleh `run_tests.py` + `tests/evaluation/test_smoke.py` (tes saja). Klasifikasi: `mock.py` AKTIF, `mock_provider.py` DUPLIKAT (arsipkan setelah impor tes diarahkan ke `mock.py`). |
+| `app/models/ollama.py` vs `ollama_provider.py` | — | **DUPLIKAT re-export** | `ollama.py` = sumber kebenaran (diimpor `__init__.py`, `routes.py`, `control_plane.py`, `runtime_readiness.py`, `runtime_verification.py`, `v2_routes.py`). `ollama_provider.py` = re-export 2 baris, tidak diimpor sama sekali. Klasifikasi: `ollama.py` AKTIF, `ollama_provider.py` DUPLIKAT (kandidat arsip segera, tidak ada impor yang terpengaruh). |
 | `app/v2/` | ~16 KB | **legacy candidate** | orchestrator, wiring, hermes_adapter — NOT imported by app/main.py; archived in place. |
 | `app/v2/hermes_adapter.py` | 1.7 KB | **legacy candidate** | HermesV2Adapter wrapping HermesAgent; no caller in app/main.py. |
 | `app/v2/orchestrator.py` | 13.7 KB | **legacy candidate** | V2Orchestrator; no caller in app/main.py. |
@@ -138,7 +138,7 @@ LIA is **not reachable** from the repo's FastAPI entry point (not imported by ap
 | Entry points inventoried | PASS | app/main.py + 3 routers + knowledge_pipeline + control_plane + skills + runtime_readiness/verification. |
 | Official V1 chat path identified | PASS | `app/api/routes.py:1272` `/v1/chat` → `HermesAgent.execute_v1` (app/hermes/agent.py:407). |
 | Module inventory compiled | PASS | 30+ `app/` modules classified; `app/v2/` legacy candidate not imported. |
-| Duplicate candidates flagged (no deletion) | PASS | mock.py/mock_provider.py, ollama.py/ollama_provider.py, problem/schemas.py/problem_schema.py — content comparison pending. |
+| Duplicate candidates classified (no deletion) | PASS | mock.py/mock_provider.py → mock.py AKTIF, mock_provider.py DUPLIKAT (re-export, impor tes saja). ollama.py/ollama_provider.py → ollama.py AKTIF, ollama_provider.py DUPLIKAT (re-export, tidak diimpor). problem/schemas.py vs problem_schema.py → tidak ada. |
 | LIA mapped as external capability source | PASS | `/data/home/lia_engine.py` outside repo; 11 components catalogued; not imported by any repo module. |
 | No destructive archive/deletion | PASS | Nothing removed; `app/v2/` kept in place. |
 | ADR-001 drafted | BLOCKED | Not yet written; owner approval pending (Section 10 #1). |
@@ -152,7 +152,7 @@ LIA is **not reachable** from the repo's FastAPI entry point (not imported by ap
 ## 6. Plan (to be executed after this audit + ADR-001 is reviewed/approved)
 
 1. Write `docs/adr/ADR-001.md` — official chat path decision + LIA integration/archive policy (requires owner approval per Section 10 #1).
-2. Content-compare duplicate-candidate pairs; classify as active/duplicate/legacy.
+2. Content-compare duplicate-candidate pairs — DONE. mock.py/ollama.py AKTIF; mock_provider.py/ollama_provider.py DUPLIKAT re-export (arsipkan setelah ADR-001 disetujui + impor tes diarahkan ke mock.py).
 3. (After ADR-001 approval) Port measured, useful LIA capabilities into `app/hermes/agent.py` only — no second knowledge engine.
 4. (After ADR-001 approval) Archive approved legacy modules (e.g. `app/v2/`) with index in `docs/ARCHIVE_INDEX.md` and migration notes.
 5. Remove any runtime path/environment hacks if found.
