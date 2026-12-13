@@ -1,63 +1,66 @@
 """Nusantara Core + Hermes API Gateway."""
 
 from __future__ import annotations
+
 import asyncio
 import json
 import os
 import re
-import time
 import threading
+import time
+from datetime import UTC, datetime
 from pathlib import Path
-
-from datetime import datetime, timezone
-from typing import Any, Dict, Literal
+from typing import Any, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.api.knowledge_pipeline import create_knowledge_pipeline_router
-from app.api.skills import create_skill_router
 from app.api.runtime_readiness import router as runtime_readiness_router
+from app.api.skills import create_skill_router
+from app.core.config import settings
+from app.core.gate_integration import GateIntegration
+from app.core.runtime_identity import BUILD_ID
+from app.developer_core.graph_bridge import GraphifyBridge
+from app.exceptions import ProviderUnavailableError, internal_error
+from app.handoff.engine import HandoffEngine, HandoffLevel
+from app.hermes.agent import HermesAgent
+from app.knowledge.engine import KnowledgeEngine
+from app.knowledge.grounding import EvidenceGroundingGuard
+from app.knowledge.public_dafduk24 import approved_answer
+from app.knowledge.public_dafduk24 import configured as pub_configured
 from app.knowledge.publication_sync import (
-    compute_source_version,
     sync_publication_version,
     validate_publication_consistency,
 )
-from app.policy.policy_engine import PolicyEngine, PolicyDecision
-from app.handoff.engine import HandoffEngine, HandoffLevel
-from app.mcp.mcp import MCPServer, create_server
-from app.core.config import settings
-from app.core.runtime_identity import BUILD_ID
-from app.observability import metrics
-from app.exceptions import ProviderUnavailableError, internal_error
-from app.security.auth import require_admin
-from app.security.v1_knowledge import CHAT_SESSION_PATTERN, V1KnowledgeBoundary, v1_session_id, valid_chat_session
-from app.core.gate_integration import GateIntegration
-from app.developer_core.graph_bridge import GraphifyBridge
-from app.knowledge.engine import KnowledgeEngine
-from app.knowledge.grounding import EvidenceGroundingGuard
-from app.knowledge.public_dafduk24 import approved_answer, configured as pub_configured
-from app.knowledge.schemas import DocumentIngestRequest as RAGIngestRequest
 from app.knowledge.schemas import capture_retrieval
+from app.language.engine import LanguageEngine
+from app.language.laya_intent import LayaIntentAdapter
+from app.mcp.mcp import create_server
 from app.models.ollama import OllamaProvider
 from app.models.openrouter import OpenRouterProvider
+from app.observability import metrics
+from app.policy.policy_engine import PolicyEngine
 from app.problem.classifier import ProblemClassifier
 from app.problem.detector import ProblemDetector
 from app.problem.engine import ProblemEngine
-from app.hermes.agent import HermesAgent
-from app.language.engine import LanguageEngine
-from app.language.laya_intent import LayaIntentAdapter
-from app.workflow.engine import WorkflowEngine
+from app.security.auth import require_admin
+from app.security.v1_knowledge import (
+    CHAT_SESSION_PATTERN,
+    V1KnowledgeBoundary,
+    v1_session_id,
+    valid_chat_session,
+)
 from app.trust.engine import TrustEngine
-
+from app.workflow.engine import WorkflowEngine
 
 router = APIRouter(prefix="/v1", tags=["api"])
 
 # Kompatibilitas dengan kode lama yang mungkin mengimpor api_router.
 api_router = router
 
-_started_at = datetime.now(timezone.utc)
+_started_at = datetime.now(UTC)
 
 _configuration = settings.effective_configuration
 _knowledge = KnowledgeEngine(nusantara_config=_configuration)
@@ -337,7 +340,7 @@ class WorkflowCreateRequest(BaseModel):
         ...,
         min_length=1,
     )
-    definition: Dict[str, Any] = Field(
+    definition: dict[str, Any] = Field(
         default_factory=dict,
     )
 
@@ -352,7 +355,7 @@ class DocumentIngestRequest(BaseModel):
         ...,
         min_length=1,
     )
-    metadata: Dict[str, Any] = Field(
+    metadata: dict[str, Any] = Field(
         default_factory=dict,
     )
 
@@ -367,7 +370,7 @@ class KnowledgeSearchRequest(BaseModel):
         ge=1,
         le=20,
     )
-    filter: Dict[str, Any] = Field(
+    filter: dict[str, Any] = Field(
         default_factory=dict,
     )
 
@@ -375,7 +378,7 @@ class KnowledgeSearchRequest(BaseModel):
 class HumanHandoffRequest(BaseModel):
     reason: str
     priority: str = "normal"
-    context: Dict[str, Any] = Field(
+    context: dict[str, Any] = Field(
         default_factory=dict,
     )
 
@@ -402,7 +405,7 @@ def _model_dump(value: Any) -> Any:
 
 def _extract_understanding_data(
     understanding: Any,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Normalize PipelineResult/dict into a dictionary."""
     data = _model_dump(understanding)
 
@@ -413,7 +416,7 @@ def _extract_understanding_data(
 
 
 def _extract_intent(
-    understanding_data: Dict[str, Any],
+    understanding_data: dict[str, Any],
 ) -> tuple[str, float]:
 
     output_data = understanding_data.get(
@@ -451,7 +454,7 @@ def _extract_intent(
 
 
 def _extract_entities(
-    understanding_data: Dict[str, Any],
+    understanding_data: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], str]:
 
     output_data = understanding_data.get(
@@ -1117,73 +1120,179 @@ async def healthz_check():
     """Liveness probe - proses hidup."""
     return {"status": "ok"}
 
-
 @router.get(
     "/readyz",
 )
 async def readiness_check():
-    """Readiness probe - kesiapan dependensi (Ollama, knowledge DB, dll)."""
+    """Readiness probe - kesiapan dependensi (Ollama, knowledge DB, index/metadata).
+
+    Setiap komponen melaporkan statusnya sendiri dengan *degraded reason*
+    eksplisit jika tidak siap, sehingga operator tahu persis komponen mana
+    yang menyebabkan degradasi dan apa yang harus diperbaiki.
+    """
     provider = OllamaProvider(
         nusantara_config=_configuration,
     )
 
+    checks: dict[str, Any] = {
+        "api": "ok",
+        "ollama": "unknown",
+        "knowledge_engine": "unknown",
+        "knowledge_db": "unknown",
+        "index": "unknown",
+        "provider": provider.name,
+        "degraded_reasons": [],
+    }
+
+    all_ok = True
+
     try:
-        ollama = await provider.health_check()
+        # --- Ollama ---
+        try:
+            ollama = await provider.health_check()
+            checks["ollama"] = "ok" if ollama["available"] else "unavailable"
+            checks["provider"] = provider.name
+            if not ollama["available"]:
+                all_ok = False
+                checks["degraded_reasons"].append(
+                    "ollama_unavailable: layanan model (Ollama) tidak terjangkau di "
+                    f"{_configuration.llm.base_url}; restart Ollama atau periksa jaringan loopback"
+                )
+        except Exception as exc:
+            checks["ollama"] = "unavailable"
+            all_ok = False
+            checks["degraded_reasons"].append(
+                f"ollama_error: {type(exc).__name__}: {exc}"
+            )
 
-        checks = {
-            "api": "ok",
-            "ollama": "ok" if ollama["available"] else "unavailable",
-            "knowledge_engine": "ok",
-            "provider": provider.name,
-        }
+        # --- Knowledge DB + index/metadata ---
+        try:
+            docs = _knowledge.list_documents()
+            doc_count = (
+                docs.total
+                if hasattr(docs, "total")
+                else len(docs.documents)
+                if hasattr(docs, "documents")
+                else len(docs)
+            )
+            checks["knowledge_engine"] = "ok"
+            checks["knowledge_db"] = "ok"
+            checks["documents_indexed"] = doc_count
+            # Index/metadata: setiap dokumen terindex harus memiliki metadata lengkap
+            # (source_sha256, pipeline_status) agar retrieval dapat memberikan sitasi.
+            index_ok = True
+            index_reasons: list[str] = []
+            indexed = (
+                getattr(docs, "documents", docs)
+                if hasattr(docs, "documents")
+                else docs
+            )
+            for d in indexed:
+                meta = getattr(d, "metadata", {}) or {}
+                if not meta.get("source_sha256"):
+                    index_ok = False
+                    index_reasons.append(f"document {d.document_id}: source_sha256 hilang")
+                if meta.get("pipeline_status") != "READY":
+                    index_ok = False
+                    index_reasons.append(
+                        f"document {d.document_id}: pipeline_status={meta.get('pipeline_status')}"
+                    )
+            checks["index"] = "ok" if index_ok else "degraded"
+            checks["index_degraded_reasons"] = index_reasons
+            if not index_ok:
+                all_ok = False
+                checks["degraded_reasons"].append(
+                    f"index_degraded: {len(index_reasons)} dokumen memiliki metadata/index tidak lengkap"
+                )
+        except Exception as exc:
+            checks["knowledge_engine"] = "unavailable"
+            checks["knowledge_db"] = "unavailable"
+            checks["index"] = "unavailable"
+            all_ok = False
+            checks["degraded_reasons"].append(
+                f"knowledge_error: {type(exc).__name__}: {exc}"
+            )
 
-        all_ok = ollama["available"]
-
-        return {
+        result = {
             "status": "ok" if all_ok else "degraded",
             "checks": checks,
             "request_id": None,
         }
-
-    except Exception as exc:
-        return {
-            "status": "degraded",
-            "checks": {
-                "api": "ok",
-                "ollama": "unavailable",
-                "knowledge_engine": "unknown",
-                "provider": "unknown",
-            },
-            "error": str(exc),
-            "request_id": None,
-        }
-
     finally:
         await provider.close()
+    return result
 
 
 @router.get(
     "/status",
 )
 async def v1_status():
-    """Status detail untuk UI - mengembalikan informasi konfigurasi dan readiness."""
+    """Status detail untuk UI - mengembalikan informasi konfigurasi dan readiness
+    dengan alasan degradasi eksplisit per komponen."""
     provider = OllamaProvider(
         nusantara_config=_configuration,
     )
 
+    checks: dict[str, Any] = {
+        "api": "ok",
+        "ollama": "unknown",
+        "knowledge_engine": "unknown",
+        "knowledge_db": "unknown",
+        "index": "unknown",
+        "provider": provider.name,
+        "degraded_reasons": [],
+    }
+
+    all_ok = True
+
     try:
         ollama = await provider.health_check()
+        checks["ollama"] = "ok" if ollama["available"] else "unavailable"
+        checks["provider"] = provider.name
+        if not ollama["available"]:
+            all_ok = False
+            checks["degraded_reasons"].append(
+                "ollama_unavailable: layanan model (Ollama) tidak terjangkau"
+            )
 
-        checks = {
-            "api": "ok",
-            "ollama": "ok" if ollama["available"] else "unavailable",
-            "knowledge_engine": "ok",
-            "provider": provider.name,
-        }
+        docs = _knowledge.list_documents()
+        doc_count = (
+            docs.total
+            if hasattr(docs, "total")
+            else len(docs.documents)
+            if hasattr(docs, "documents")
+            else len(docs)
+        )
+        checks["knowledge_engine"] = "ok"
+        checks["knowledge_db"] = "ok"
+        checks["documents_indexed"] = doc_count
 
-        all_ok = ollama["available"]
+        index_ok = True
+        index_reasons: list[str] = []
+        indexed = (
+            getattr(docs, "documents", docs)
+            if hasattr(docs, "documents")
+            else docs
+        )
+        for d in indexed:
+            meta = getattr(d, "metadata", {}) or {}
+            if not meta.get("source_sha256"):
+                index_ok = False
+                index_reasons.append(f"document {d.document_id}: source_sha256 hilang")
+            if meta.get("pipeline_status") != "READY":
+                index_ok = False
+                index_reasons.append(
+                    f"document {d.document_id}: pipeline_status={meta.get('pipeline_status')}"
+                )
+        checks["index"] = "ok" if index_ok else "degraded"
+        checks["index_degraded_reasons"] = index_reasons
+        if not index_ok:
+            all_ok = False
+            checks["degraded_reasons"].append(
+                f"index_degraded: {len(index_reasons)} dokumen metadata/index tidak lengkap"
+            )
 
-        return {
+        result = {
             "status": "ok" if all_ok else "degraded",
             "checks": checks,
             "build_id": BUILD_ID,
@@ -1191,23 +1300,25 @@ async def v1_status():
             "provider": {
                 "name": provider.name,
                 "model": _configuration.llm.model,
-                "available": ollama["available"],
+                "available": checks["ollama"] == "ok",
             },
             "knowledge": {
-                "engine": "available",
-                "database": "sqlite",
+                "engine": checks["knowledge_engine"],
+                "database": checks["knowledge_db"],
             },
             "request_id": None,
         }
-
     except Exception as exc:
-        return {
+        result = {
             "status": "degraded",
             "checks": {
                 "api": "ok",
                 "ollama": "unavailable",
-                "knowledge_engine": "unknown",
-                "provider": "unknown",
+                "knowledge_engine": "unavailable",
+                "knowledge_db": "unavailable",
+                "index": "unavailable",
+                "provider": provider.name,
+                "degraded_reasons": [f"error: {type(exc).__name__}: {exc}"],
             },
             "build_id": BUILD_ID,
             "build_version": settings.app_version,
@@ -1218,14 +1329,13 @@ async def v1_status():
             },
             "knowledge": {
                 "engine": "unknown",
-                "database": "sqlite",
+                "database": "unknown",
             },
-            "error": str(exc),
             "request_id": None,
         }
-
     finally:
         await provider.close()
+    return result
 
 
 # ============================================================================
@@ -1320,14 +1430,13 @@ async def chat(
         'session_id': v1_session_id(request.session_id, operator=operator), 'stream': False})
     if review and not request.sop_version and len(request.document_ids) == 1 and review.is_pilot(request.document_ids[0]):
         scoped = scoped.model_copy(update={'sop_version': review.detail(request.document_ids[0])['version_id']})
-    
+
     # Fast path: DAFDUK-24 operator-approved public answers (no RAG/Ollama needed)
     configuration, _ = settings.configuration_snapshot()
     if not operator and pub_configured():
         pub_answer = approved_answer(_knowledge, request.user_input, [])
         if pub_answer is not None:
             text, citation, binding, intent = pub_answer
-            from app.core.hardening import validate_output
             public = {
                 'session_id': request.session_id,
                 'response': text,
@@ -1348,7 +1457,7 @@ async def chat(
                 'provider_status': 'evidence_fast_path',
                 'latency_ms': 0,
                 'evidence': [{**citation, 'score': 1.0}],
-                'timestamp': datetime.now(timezone.utc).isoformat(),
+                'timestamp': datetime.now(UTC).isoformat(),
             }
             return {**public, 'session_id': request.session_id}
         else:
@@ -1374,13 +1483,15 @@ async def chat(
                 'provider_status': 'evidence_fast_path',
                 'latency_ms': 0,
                 'evidence': [],
-                'timestamp': datetime.now(timezone.utc).isoformat(),
+                'timestamp': datetime.now(UTC).isoformat(),
             }
             return {**public, 'session_id': request.session_id}
 
     import asyncio
     import json
+
     from fastapi.responses import StreamingResponse
+
     from app.models.streaming import stream_observer
 
     async def complete():
@@ -1831,7 +1942,6 @@ async def request_handoff(
 
     from app.handoff.engine import (
         HandoffEngine,
-        HandoffLevel,
     )
 
     priority = (
@@ -1878,7 +1988,7 @@ async def get_metrics(
 ):
 
     uptime = (
-        datetime.now(timezone.utc)
+        datetime.now(UTC)
         - _started_at
     ).total_seconds()
 
@@ -2041,8 +2151,8 @@ async def startup_publication_validation(
 
 # Explicit export for compatibility.
 __all__ = [
-    "router",
     "api_router",
+    "router",
 ]
 
 

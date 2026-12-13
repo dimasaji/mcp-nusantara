@@ -5,8 +5,10 @@ import hmac
 import os
 from pathlib import Path
 
-from fastapi import HTTPException
 from dotenv import dotenv_values
+from fastapi import HTTPException
+
+from app.security.operator import Operator, OperatorError, operator_store, require_operator
 
 
 def require_admin(token: str | None) -> None:
@@ -19,3 +21,19 @@ def require_admin(token: str | None) -> None:
         token.encode("utf-8"), expected.encode("utf-8")
     ):
         raise HTTPException(status_code=403, detail="admin token diperlukan")
+
+
+def audit_actor(operator: Operator | None) -> str | None:
+    """Return a safe operator identifier for audit attribution, or None."""
+    if operator is None:
+        return None
+    return operator.operator_id
+
+__all__ = [
+    "Operator",
+    "OperatorError",
+    "audit_actor",
+    "operator_store",
+    "require_admin",
+    "require_operator",
+]

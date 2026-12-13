@@ -11,6 +11,7 @@ from app.knowledge.schemas import (
 )
 from app.knowledge.rag import MemoriaVectorStore
 from app.knowledge.embeddings import EmbeddingProvider
+from app.core.nusantara_config import ConfigurationError
 
 
 class Retriever:
@@ -40,12 +41,13 @@ class Retriever:
         """
         top_k = top_k or self._config.retrieval_top_k
 
-        # Embed query
+        # Embed query — embedding provider wajib disediakan; hash/default
+        # placeholder dilarang di production runtime (kontrak F-04 / G3).
         if self._embedding is None:
-            # Gunakan store default embedding
-            query_embedding = self._default_embedding(query)
-        else:
-            query_embedding = self._embedding.embed(query)
+            raise ConfigurationError(
+                "EMBEDDING_PROVIDER_REQUIRED: Retriever membutuhkan embedding_provider "
+                "yang dikonfigurasi; hash/default embedding telah dihapus dari production runtime.")
+        query_embedding = self._embedding.embed(query)
 
         # Search
         matched_chunks = self._store.search_similarity(query_embedding, top_k)
@@ -87,19 +89,6 @@ class Retriever:
             chunks_retrieved=len(evidence_list),
             documents_retrieved=len(seen_documents),
         )
-
-    def _default_embedding(self, text: str) -> List[float]:
-        """Default embedding menggunakan hash."""
-        import hashlib
-        dim = self._config.embedding_dimension
-        hash_bytes = hashlib.md5(text.encode()).digest()
-        result = []
-        for i in range(dim):
-            if i < len(hash_bytes):
-                result.append(float(hash_bytes[i]) / 255.0)
-            else:
-                result.append(0.0)
-        return result
 
     def _apply_filter(
         self,

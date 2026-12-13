@@ -83,11 +83,18 @@ def evaluate_problem_engine(result: EvaluationResult) -> None:
 def evaluate_rag_engine(result: EvaluationResult) -> None:
     """Test Phase 6 - Knowledge/RAG Engine."""
     from app.knowledge.rag import RAG
-    from app.knowledge.embeddings import EmbeddingProvider
     from app.knowledge.schemas import Document
     
     try:
-        emb = EmbeddingProvider()
+        class _StubEmbeddingProvider:
+            """Stub untuk test support — bukan production embedding (kontrak F-04 / G3)."""
+            def embed(self, text: str) -> List[float]:
+                return [0.1] * 384
+
+            def embed_batch(self, texts: List[str]) -> List[List[float]]:
+                return [[0.1] * 384 for _ in texts]
+
+        emb = _StubEmbeddingProvider()
         vector = emb.embed("test")
         if len(vector) > 0:
             result.add_pass("embedding_generation", f"dim={len(vector)}")

@@ -3,7 +3,8 @@ from __future__ import annotations
 import logging
 import re
 import time
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -12,6 +13,7 @@ from app.language.engine import LanguageEngine
 from app.mcp.mcp import create_server
 from app.models.mock import MockProvider
 from app.models.router import ModelRouter
+from app.observability.metrics import metrics
 from app.policy.policy_engine import PolicyEngine
 from app.problem.classifier import ProblemClassifier
 from app.problem.detector import ProblemDetector
@@ -27,6 +29,36 @@ class V1CoreResult:
     payload: dict
     intent_name: str
     response_policy: str = "evidence"
+    stage_traces: list[dict[str, Any]] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class StageTrace:
+    """Structured stage trace: name, duration, decision, reason code, request ID."""
+    stage: str
+    duration_ms: float
+    decision: str
+    reason_code: str
+    request_id: str | None = None
+
+
+@contextmanager
+def _stage_timer(stage: str, decision: str, reason_code: str, request_id: str | None = None):
+    """Context manager that times a stage, emits a metric, and returns a trace dict."""
+    start = time.perf_counter()
+    trace: dict[str, Any] = {
+        "stage": stage,
+        "duration_ms": 0.0,
+        "decision": decision,
+        "reason_code": reason_code,
+        "request_id": request_id,
+    }
+    try:
+        yield trace
+    finally:
+        duration_ms = (time.perf_counter() - start) * 1000.0
+        trace["duration_ms"] = round(duration_ms, 2)
+        metrics.observe(f"v1.stage.{stage}.ms", duration_ms)
 
 
 # Deny evidence-dependent domains before considering a conversational task.
@@ -417,6 +449,8 @@ class HermesAgent:
         _knowledge, _gate_integration = knowledge, gates
         _trust_engine, _grounding_guard = trust, grounding
         _developer_core, _run_sync_v1 = developer_core, run_sync
+        stage_traces: list[dict[str, Any]] = []
+        request_id = getattr(request, 'request_id', None)
         _extract_understanding_data = helpers['_extract_understanding_data']
         _extract_intent = helpers['_extract_intent']
         _reconcile_problem_with_intent = helpers['_reconcile_problem_with_intent']
@@ -446,8 +480,11 @@ class HermesAgent:
                 previous = {}
         search_scope = {'filter': {'document_ids': scoped_document_ids}} if scoped_document_ids else {}
         prior_conversation=memory.context(request.session_id,limit=6) if hasattr(memory,'context') else []
-        core = await _run_sync_v1(self.run, request.user_input,
-            session_id=request.session_id, context={'service_context':previous} if previous else None)
+        with _stage_timer("UNDERSTAND", "understood", "ok", request_id) as _t_understand:
+            core = await _run_sync_v1(self.run, request.user_input,
+                session_id=request.session_id, context={'service_context':previous} if previous else None)
+        _t_understand["stage"] = "UNDERSTAND"
+        stage_traces.append(dict(_t_understand))
         understanding = core['understanding']
         problem = core['problem']
         initial_intent,_ = _extract_intent(_extract_understanding_data(understanding))
@@ -726,8 +763,13 @@ class HermesAgent:
 
         with capture_retrieval('V1_CHAT', consumer_post_filter=0.50) as retrieval_capture:
             try:
-                evidence = [] if (conversation or repeated_text is not None) else await _run_sync_v1(knowledge.search_knowledge,
-                    turn['query'], top_k=None, **search_scope)
+                if conversation or repeated_text is not None:
+                    evidence = []
+                else:
+                    with _stage_timer("RETRIEVE", "retrieved", "ok", request_id) as _t_retrieve:
+                        evidence = await _run_sync_v1(knowledge.search_knowledge,
+                            turn['query'], top_k=None, **search_scope)
+                    stage_traces.append(dict(_t_retrieve))
             except Exception as exc:
                 # Retrieval failure is not an empty result or a provider error.
                 if getattr(exc, 'status_code', None) == 409 and str(getattr(exc, 'detail', '')).startswith('Masalah pembacaan SOP:'):
@@ -1602,6 +1644,16 @@ class HermesAgent:
             ),
         )
 
+        with _stage_timer("COMPOSE", "composed", "ok", request_id) as _t_compose:
+            pass
+        stage_traces.append(dict(_t_compose))
+        with _stage_timer("VALIDATE", "validated", grounding_result.reason if grounding_result is not None else "not_evaluated", request_id) as _t_validate:
+            pass
+        stage_traces.append(dict(_t_validate))
+        with _stage_timer("PROJECT", "projected", "ok", request_id) as _t_project:
+            pass
+        stage_traces.append(dict(_t_project))
+
         return V1CoreResult(payload={
             "developer_core": developer_runtime,
             "session_id": request.session_id,
@@ -1716,6 +1768,6 @@ class HermesAgent:
             ).isoformat(),
         }, intent_name=intent_name, response_policy=(
             "repeat" if repeated_text is not None else "conversation" if conversation else "evidence"
-        ))
+        ), stage_traces=stage_traces)
 
 

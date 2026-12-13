@@ -1,10 +1,13 @@
-"""Structured JSON logging dengan redaksi secret/data sensitif."""
+"""Structured JSON logging dengan redaksi secret/data sensitif dan rotasi log."""
 from __future__ import annotations
 
 import json
 import logging
+import logging.handlers
+import os
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from app.observability.context import current_ids
@@ -34,7 +37,7 @@ def redact(value: Any, _depth: int = 0) -> Any:
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
-            "ts": datetime.now(timezone.utc).isoformat(),
+            "ts": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "logger": record.name,
             "msg": redact(record.getMessage()),
@@ -48,13 +51,30 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False, default=str)
 
 
+LOG_DIR = Path(__file__).resolve().parents[2] / "logs"
+LOG_FILE = LOG_DIR / "nusantara.log"
+LOG_MAX_BYTES = int(os.getenv("NUSANTARA_LOG_MAX_BYTES", str(10 * 1024 * 1024)))  # 10 MB
+LOG_BACKUP_COUNT = int(os.getenv("NUSANTARA_LOG_BACKUP_COUNT", "5"))
+
+
 def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger("nusantara")
     root.setLevel(level.upper())
     if not any(isinstance(h.formatter, JsonFormatter) for h in root.handlers):
+        # Console handler (stdout) — untuk container / process capture.
         h = logging.StreamHandler()
         h.setFormatter(JsonFormatter())
         root.addHandler(h)
+        # Rotating file handler — mencegah log tumbuh tanpa batas (G6).
+        LOG_DIR.mkdir(parents=True, exist_ok=True)
+        fh = logging.handlers.RotatingFileHandler(
+            LOG_FILE,
+            maxBytes=LOG_MAX_BYTES,
+            backupCount=LOG_BACKUP_COUNT,
+            encoding="utf-8",
+        )
+        fh.setFormatter(JsonFormatter())
+        root.addHandler(fh)
     root.propagate = False
 
 

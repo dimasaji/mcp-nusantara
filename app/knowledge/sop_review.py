@@ -19,6 +19,63 @@ REQUIRED_CASES = ['requirements', 'procedure', 'time_cost', 'followup', 'missing
 PUBLICATION_BLOCKS = {'reject': 'Ditolak', 'defer': 'Ditunda', 'revoke': 'Dicabut'}
 CORRECTION_CATEGORIES = {'unknown', 'extraction', 'retrieval', 'context', 'answer', 'claim_check', 'citation_viewer'}
 
+# Minimal golden cases per active SOP required before production activation
+# (contract Section 6 G8).
+MIN_GOLDEN_CASES_PER_SOP = 5
+
+GOLDEN_CASES_PATH = Path(__file__).resolve().parent.parent / 'tests' / 'golden_sop_cases.jsonl'
+
+
+def _load_golden_cases():
+    """Load golden cases from the SOP golden set file.
+
+    Returns dict mapping sop_id -> list of case dicts with human_reviewed=true.
+    """
+    cases_by_sop: dict[str, list[dict]] = {}
+    try:
+        with open(GOLDEN_CASES_PATH, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                case = json.loads(line)
+                if case.get('human_reviewed'):
+                    cases_by_sop.setdefault(case['sop_id'], []).append(case)
+    except FileNotFoundError:
+        pass
+    return cases_by_sop
+
+
+def _check_golden_cases(sop_id: str) -> None:
+    """Verify that an SOP has at least MIN_GOLDEN_CASES_PER_SOP human-reviewed
+    golden cases before it can be marked production-active.
+
+    Raises ValueError if the SOP does not have enough reviewed golden cases.
+    """
+    cases = _load_golden_cases().get(sop_id, [])
+    if len(cases) < MIN_GOLDEN_CASES_PER_SOP:
+        raise ValueError(
+            f'SOP {sop_id} has {len(cases)} human-reviewed golden cases; '
+            f'minimum {MIN_GOLDEN_CASES_PER_SOP} required before production activation.'
+        )
+
+
+def golden_coverage() -> dict[str, dict]:
+    """Return coverage info per SOP: number of human-reviewed golden cases,
+    whether the minimum is met, and case types covered."""
+    cases_by_sop = _load_golden_cases()
+    coverage: dict[str, dict] = {}
+    for sop_id, cases in cases_by_sop.items():
+        case_types = {c['case_type'] for c in cases}
+        coverage[sop_id] = {
+            'golden_case_count': len(cases),
+            'minimum_met': len(cases) >= MIN_GOLDEN_CASES_PER_SOP,
+            'case_types': sorted(case_types),
+            'must_abstain_cases': sum(1 for c in cases if c['must_abstain']),
+            'positive_cases': sum(1 for c in cases if not c['must_abstain']),
+        }
+    return coverage
+
 
 def contact_absence_statement(answer):
     """Recognize one negative contact statement, with no additional clauses."""
@@ -336,6 +393,10 @@ class SOPReview:
             if action == 'approve':
                 if not detail['can_approve']:
                     raise ValueError('Periksa isi dan metadata resmi, pastikan indeks siap dan selesaikan semua masalah sebelum menyetujui.')
+                # G8: require minimal golden cases with human review before
+                # production activation (contract Section 6 G8).
+                logical_id = detail['official_metadata']['logical_sop_id']
+                _check_golden_cases(logical_id)
                 if detail['status'] == 'Aktif':
                     return detail
                 logical_id = detail['official_metadata']['logical_sop_id']

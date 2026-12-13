@@ -15,7 +15,7 @@ def check(name, fn):
 
 def main():
     check('Phase 0 documentation', lambda: [(_ for _ in ()).throw(AssertionError(f'missing {p}')) for p in ['architecture.md','development-principles.md','roadmap.md','architecture-decisions.md'] if not (ROOT/'docs'/p).exists()])
-    modules=['app.main','app.core.config','app.models.base','app.models.ollama_provider','app.models.mock','app.models.router','app.language.engine','app.context.engine','app.problem.engine','app.knowledge.rag','app.reasoning.engine','app.workflow.engine','app.policy.policy_engine','app.trust.engine','app.memory.memory','app.tools.base','app.mcp.mcp','app.handoff.engine','app.api.routes','app.hermes.agent']
+    modules=['app.main','app.core.config','app.models.base','app.models.ollama','app.models.mock','app.models.router','app.language.engine','app.context.engine','app.problem.engine','app.knowledge.rag','app.reasoning.engine','app.workflow.engine','app.policy.policy_engine','app.trust.engine','app.memory.memory','app.tools.base','app.mcp.mcp','app.handoff.engine','app.api.routes','app.hermes.agent']
     check('Phase 1-15 imports', lambda: [importlib.import_module(m) for m in modules])
     from app.models.mock import MockProvider
     from app.models.router import ModelRouter

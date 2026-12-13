@@ -1,8 +1,8 @@
 """FastAPI application - Nusantara Core + Hermes."""
-from contextlib import asynccontextmanager
-import time
-import os
 import json
+import os
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -27,10 +27,10 @@ if not _READ_ONLY_EVIDENCE:
         # V1-only runtime: keep V2 code archived in place without importing its
         # model/index services or registering any /v2 endpoints.
 from app.api.control_plane import router as control_plane_router
-from app.observability import configure_logging, request_context, metrics
-from app.exceptions import register_exception_handlers
-from app.core.runtime_identity import BUILD_ID
 from app.core.runtime_attestation import install_runtime_attestation
+from app.core.runtime_identity import BUILD_ID
+from app.exceptions import register_exception_handlers
+from app.observability import configure_logging, metrics, request_context
 
 UI_FILE = Path(__file__).parent / "ui" / "index.html"
 CONTROL_PLANE_BUNDLE = Path(__file__).resolve().parents[1] / 'control-plane' / 'dist'
@@ -44,6 +44,7 @@ async def lifespan(app: FastAPI):
     if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
         import asyncio
         import logging
+
         from app.api.routes import _knowledge
         logger=logging.getLogger(__name__)
         async def monitor():
@@ -77,7 +78,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8765", "http://127.0.0.1:8765",
                    f"http://localhost:{_LOCAL_SERVICES['frontendPort']}", f"http://127.0.0.1:{_LOCAL_SERVICES['frontendPort']}"],
-    allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS", "HEAD"],
+    allow_headers=["x-request-id", "x-admin-token", "authorization", "content-type"],
 )
 register_exception_handlers(app)
 if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
@@ -86,6 +89,22 @@ if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
 app.include_router(control_plane_router)
 if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
     configure_logging(_configuration.runtime.log_level)
+
+
+@app.middleware("http")
+async def security_headers_middleware(request, call_next):
+    """V1 security headers on every response."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-XSS-Protection", "0")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; frame-ancestors 'none'; base-uri 'self';",
+    )
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    return response
 
 
 @app.middleware("http")
