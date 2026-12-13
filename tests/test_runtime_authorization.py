@@ -25,6 +25,8 @@ from app.security.local_operator import Windows, OperatorPolicy, LocalOperatorCh
 
 
 def native_proof():
+    if sys.platform != 'win32':
+        pytest.skip('Windows native IPC not available on Linux')
     api = Windows()
     own = api.current_actor()
     policy = OperatorPolicy(own.sid, own.logon_id, own.session)
@@ -45,6 +47,8 @@ def native_proof():
 
 
 def fixture(tmp_path, *, response=None, live_locked=False):
+    if sys.platform != 'win32':
+        pytest.skip('Windows native IPC (app.security.local_operator.Windows) not available on Linux')
     calls = []
     async def respond(request):
         calls.append(request)

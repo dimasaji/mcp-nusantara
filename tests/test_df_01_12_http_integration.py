@@ -296,7 +296,7 @@ def test_df_07_kia_lewat_website():
     version_id = _approve_pdf_document(client, document_id, raw_pages, raw)
 
     answer = _chat_pilot(client, "Saya mau urus kartu identitas anak lewat website. Hasilnya apa?",
-                         document_id, version_id, f"web-{uuid.uuid4()}", "g" * 32)
+                         document_id, version_id, f"web-{uuid.uuid4()}", "a" * 32)
     assert answer["grounding"]["grounded"] is True, answer
     assert any(e.get("document_id") == document_id for e in answer.get("evidence", [])), answer
     print("DF-07 answer:", answer["response"][:200])
@@ -318,7 +318,7 @@ def test_df_08_syarat_kia():
     version_id = _approve_pdf_document(client, document_id, raw_pages, raw)
 
     answer = _chat_pilot(client, "Sekarang syarat KIA buat anak saya apa?",
-                         document_id, version_id, f"web-{uuid.uuid4()}", "h" * 32)
+                         document_id, version_id, f"web-{uuid.uuid4()}", "b" * 32)
     assert answer["grounding"]["grounded"] is True, answer
     print("DF-08 answer:", answer["response"][:200])
 
@@ -340,7 +340,7 @@ def test_df_09_bedanya_ktp_dan_kia():
     version_id_23 = _approve_pdf_document(client, document_id_23, raw_pages, raw)
 
     answer = _chat_pilot(client, "Bedanya produk KTP pertama dan kartu identitas anak apa?",
-                         document_id_01, version_id_01, f"web-{uuid.uuid4()}", "i" * 32)
+                         document_id_01, version_id_01, f"web-{uuid.uuid4()}", "c" * 32)
     print("DF-09 answer:", answer["response"][:300])
 
 
@@ -354,7 +354,7 @@ def test_df_10_biaya_rp0():
     document_id, version_id = _setup_dafduk24(client)
 
     answer = _chat_pilot(client, "Kalau biayanya berapa?",
-                         document_id, version_id, f"web-{uuid.uuid4()}", "j" * 32)
+                         document_id, version_id, f"web-{uuid.uuid4()}", "d" * 32)
     assert answer["grounding"]["grounded"] is True, answer
     print("DF-10 answer:", answer["response"][:200])
 
@@ -369,7 +369,7 @@ def test_df_11_ktp_sudah_jadi_belum():
     document_id, version_id = _setup_dafduk24(client)
 
     answer = _chat_pilot(client, "KTP saya sudah jadi belum?",
-                         document_id, version_id, f"web-{uuid.uuid4()}", "k" * 32)
+                         document_id, version_id, f"web-{uuid.uuid4()}", "e" * 32)
     print("DF-11 answer:", answer["response"][:300])
 
 
@@ -400,7 +400,7 @@ def test_df_12_versi_dicabut():
         json={
             "user_input": "Berapa lama waktu pelayanan KTP-el?",
             "session_id": f"web-{uuid.uuid4()}",
-            "request_id": "l" * 32,
+            "request_id": "f" * 32,
             "document_ids": [document_id],
             "sop_version": detail["version_id"],
             "sop_case": "time_cost",

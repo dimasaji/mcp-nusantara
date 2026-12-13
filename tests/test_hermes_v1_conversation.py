@@ -65,7 +65,7 @@ def test_explicit_repeat_variants(text):
 def test_conversation_uses_existing_provider_without_false_grounding(question, answer):
     public, parts, core = execute(question, answer, empty=False)
     assert public["response"] == answer and public["provider_status"] == "ollama"
-    assert public["grounding"] == {"enabled": True, "grounded": False, "reason": "not_evaluated"}
+    assert public["grounding"] == {"enabled": True, "grounded": False, "reason": "not_evaluated", "unsupported_sentences": []}
     assert public["evidence"] == [] and not public["trust"]["supports_claim"]
     assert public["session_id"] == "original-session"
     assert parts[4].calls == 1 and parts[5]["remembered"] == 1 and parts[5]["searched"] == 0

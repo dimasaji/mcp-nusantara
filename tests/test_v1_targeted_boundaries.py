@@ -25,7 +25,7 @@ _pure_names = {
 _nodes = [n for n in _tree.body if (
     isinstance(n, ast.FunctionDef) and n.name in _pure_names
 ) or (isinstance(n, ast.Assign) and any(
-    isinstance(t, ast.Name) and t.id in {'PRIVATE', 'ROOT_KEYS', 'TRUST_KEYS'} for t in n.targets
+    isinstance(t, ast.Name) and t.id in {'PRIVATE', 'ROOT_KEYS', 'TRUST_KEYS', 'GROUNDING_KEYS', 'EVIDENCE_KEYS'} for t in n.targets
 ))]
 routes = SimpleNamespace(_project_v1_chat_response=projection_and_helpers()[0])
 exec(compile(ast.Module(body=_nodes, type_ignores=[]), 'existing-v1-privacy-assertions', 'exec'), globals())

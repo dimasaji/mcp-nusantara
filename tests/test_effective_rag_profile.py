@@ -265,11 +265,18 @@ def test_actual_v1_chat_retrieval_and_filter_block(tmp_path):
                                             ast.Name(id='retrieval_capture', ctx=ast.Load())], ctx=ast.Load()))]
     fixture = ast.AsyncFunctionDef(name='fixture', args=ast.arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]),
                                    body=body, decorator_list=[])
-    ns = {'_evidence_math': __import__('math'), 'capture_retrieval': capture_retrieval, '_knowledge': KnowledgeEngine(rag=make_rag(tmp_path, store=FakeStore((.8,.55), (0,0)))),
+    _ke = KnowledgeEngine(rag=make_rag(tmp_path, store=FakeStore((.8,.55), (0,0))))
+
+    async def _run_sync_v1(fn, *a, **k):
+        return fn(*a, **k)
+
+    ns = {'_evidence_math': __import__('math'), 'capture_retrieval': capture_retrieval, '_knowledge': _ke,
+          'knowledge': _ke,
           'request': SimpleNamespace(user_input='alpha'),
-          # This fixture exercises evidence retrieval, not conversation/repeat.
           'conversation': False, 'repeated_text': None, 'turn': {'query':'alpha'},
-          'search_scope': {}, 'sop_hint': None}
+          'search_scope': {}, 'sop_hint': None, 'logging': __import__('logging'),
+          '_run_sync_v1': _run_sync_v1,
+          'HTTPException': __import__('fastapi').HTTPException}
     async def run_sync(fn, *args, **kwargs):
         return await asyncio.to_thread(fn, *args, **kwargs)
     ns['_run_sync_v1'] = run_sync
