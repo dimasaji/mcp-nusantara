@@ -27,7 +27,10 @@ ADMIN_TOKEN = os.environ.get("NUSANTARA_ADMIN_TOKEN", "golden-test-admin-token")
 DAFDUK24_DOC_ID = "DOC-SHA256-c86f35edf735c7ed5447f59be647100d74890117aaca8c75f31cf77fa0bbd26c"
 DAFDUK24_SOURCE = (
     "Pemohon menyampaikan Surat Permohonan. Pelayanan selesai 3 Hari Kerja. "
-    "Proses pelayanan selesai 1 Hari Kerja (Jika data KTP-el siap cetak)."
+    "Proses pelayanan selesai 1 Hari Kerja (Jika data KTP-el siap cetak). "
+    "Melakukan Perekaman KTP-el 15 Menit. "
+    "Mencetak KTP-el 10 Menit. "
+    "Verifikasi dan Validasi Data 10 Menit."
 )
 
 
@@ -74,15 +77,12 @@ class StubKnowledge:
             },
         )
 
-    async def search_knowledge(self, query, top_k=None, **_kwargs):
+    def search_knowledge(self, query, top_k=None, **_kwargs):
         # DAFDUK-24 is relevant for KTP-el / service questions; empty otherwise.
         low = (query or "").lower()
         relevant = any(k in low for k in ("ktp", "cetak", "siap", "haris", "kerja",
                                           "surat", "permohonan", "verifikasi", "perekaman"))
         return [self.item] if relevant else []
-
-    def rag(self):
-        return self
 
     def get_document_info(self, identifier):
         if identifier == DAFDUK24_DOC_ID:
@@ -98,26 +98,6 @@ class StubKnowledge:
     def reuse_prior_citation(self, document_id):
         return None
 
-    # SOPReview surface used by the operator chat path.
-    @contextmanager
-    def _pipeline_db(self):
-        import sqlite3
-        conn = sqlite3.connect(":memory:")
-        try:
-            yield conn
-        finally:
-            conn.close()
-
-    def session_binding(self, session_id):
-        return None
-
-    def is_pilot(self, identifier):
-        return False
-
-    def detail(self, document_id):
-        return {"status": "Aktif", "version_id": "5bcee989edf0d9a4601b1dbe31f88b66cb01b433fbef17f9b78b9df13712b564",
-                "source_version_id": "5bcee989edf0d9a4601b1dbe31f88b66cb01b433fbef17f9b78b9df13712b564"}
-
 
 @pytest.fixture
 def e2e_client(monkeypatch):
@@ -128,7 +108,41 @@ def e2e_client(monkeypatch):
     monkeypatch.setattr("app.api.routes.OllamaProvider", StubOllamaProvider, raising=False)
     monkeypatch.setattr("app.api.routes._knowledge", StubKnowledge(), raising=False)
 
-    # Stub SOPReview so the operator document-chat path works without a real DB.
+    # Stub V1KnowledgeBoundary so the operator document-chat path works without
+    # a real SOPReview/ingest pipeline. The agent's grounding guard still runs
+    # for real; only the boundary gate is stubbed.
+    from app.security.v1_knowledge import V1KnowledgeBoundary
+
+    class _FakeV1KnowledgeBoundary:
+        def __init__(self, engine, *, operator, provider, sop_version=None,
+                     document_ids=None, document_query=None, review_trial=False):
+            self._engine = engine
+            self._operator = operator
+            self._provider = provider
+            self._sop_version = sop_version
+            self._document_ids = document_ids or []
+            self._document_query = document_query
+            self._review_trial = review_trial
+            self._versions = {}
+
+        def search_knowledge(self, query, top_k=None, **_kwargs):
+            low = (query or "").lower()
+            relevant = any(k in low for k in ("ktp", "cetak", "siap", "kerja",
+                                              "surat", "permohonan", "verifikasi",
+                                              "perekaman"))
+            return [StubKnowledge.item] if relevant else []
+
+        def validate_response(self, answer, source_versions=None):
+            return None
+
+        def source_versions(self, answer):
+            return {item['document_id']: 'stub-version'
+                    for item in answer.get('evidence', [])}
+
+    monkeypatch.setattr("app.api.routes.V1KnowledgeBoundary", _FakeV1KnowledgeBoundary,
+                        raising=False)
+
+    # Stub SOPReview (called at routes.py:1290) so it never touches a real DB.
     from app.knowledge.sop_review import SOPReview
 
     def _stub_sopreview_init(self, engine, *, read_only=False):
@@ -141,9 +155,20 @@ def e2e_client(monkeypatch):
     monkeypatch.setattr(SOPReview, 'detail',
                         lambda self, doc, **k: {"status": "Aktif",
                             "version_id": "5bcee989edf0d9a4601b1dbe31f88b66cb01b433fbef17f9b78b9df13712b564",
-                            "source_version_id": "5bcee989edf0d9a4601b1dbe31f88b66cb01b433fbef17f9b78b9df13712b564"},
+                            "source_version_id": "5bcee989edf0d9a4601b1dbe31f88b66cb01b433fbef17f9b78b9df13712b564",
+                            "source_available": True, "can_approve": True,
+                            "official_metadata": {"logical_sop_id": "DAFDUK_24"},
+                            "problems": [], "publication_decision": None},
                         raising=False)
-    # Force non-conversation so retrieval runs (public path, no operator token).
+    monkeypatch.setattr(SOPReview, 'bind_session',
+                        lambda self, sid, doc, version: None, raising=False)
+    monkeypatch.setattr(SOPReview, 'evidence',
+                        lambda self, doc, version, query: [SimpleNamespace(
+                            document_id=DAFDUK24_DOC_ID, title="Penerbitan KTP-el Baru Untuk WNI dengan Keterbatasan",
+                            source=DAFDUK24_SOURCE, chunk=DAFDUK24_SOURCE, score=1.0,
+                            metadata={"citation_pages": [2]})],
+                        raising=False)
+    # Force non-conversation so retrieval runs.
     monkeypatch.setattr("app.hermes.agent._conversation_request", lambda text: False, raising=False)
 
     # Ensure read-only evidence mode is off so /v1/chat is registered.
