@@ -1,7 +1,6 @@
 """Knowledge Engine facade used by the API and Hermes."""
 from __future__ import annotations
 
-from typing import Any, Optional
 import hashlib
 import html
 import io
@@ -11,14 +10,24 @@ import sqlite3
 import subprocess
 import zipfile
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from pypdf import PdfReader
 from threading import Lock
+from typing import Any
+
+from pypdf import PdfReader
+
+from app.core.nusantara_config import NusantaraConfig
+from app.security.filesystem import (
+    FilesystemError,
+    allowed_extension,
+    check_size,
+    read_bytes_safe,
+    safe_resolve,
+)
 
 from .docling_config import tesseract_command
 from .rag import RAG, create_rag
-from app.core.nusantara_config import NusantaraConfig
 from .schemas import RetrievalEvidenceList
 
 
@@ -36,7 +45,7 @@ class KnowledgeEngine:
         match = re.search(r'Nama\s*S\.?O\.?P\.?\s*[:;\-]?\s+([A-Z][^\r\n|]*)', text, re.M | re.I)
         return match.group(1).strip()[:1024] if match else fallback
 
-    def __init__(self, rag: Optional[RAG] = None, *, nusantara_config: NusantaraConfig | None = None):
+    def __init__(self, rag: RAG | None = None, *, nusantara_config: NusantaraConfig | None = None):
         self.configuration = nusantara_config
         self._pipeline_initialized = False
         self._pipeline_schema_lock = Lock()
@@ -84,7 +93,7 @@ class KnowledgeEngine:
                 raise ValueError('KNOWLEDGE_DOCUMENT_SCOPE_INVALID')
         return scope
 
-    def search_knowledge(self, query: str, top_k: int | None = None, filter: Optional[dict] = None):
+    def search_knowledge(self, query: str, top_k: int | None = None, filter: dict | None = None):
         scope = self.document_scope(filter)
         result = self.rag.query(query_text=query, top_k=top_k,
                                 **({'document_ids': scope} if scope is not None else {}))
@@ -165,9 +174,9 @@ class KnowledgeEngine:
 
     def selected_document_evidence(self, document_id: str):
         """Exact operator selection can read the verified PDF table, without reindexing."""
-        from .sop_review import SOPReview
         from .pdf_sop import activity_rows, rows_text
         from .schemas import Evidence
+        from .sop_review import SOPReview
 
         doc = self.rag.get_document_info(document_id)
         if doc is None:
@@ -251,6 +260,7 @@ class KnowledgeEngine:
     def _extract_pdf_pages(raw: bytes) -> list[str]:
         """Read each physical page independently; native text cannot hide a scan."""
         import io
+
         from pypdf import PdfReader
 
         pages = [page.extract_text() or '' for page in PdfReader(io.BytesIO(raw)).pages]
@@ -281,7 +291,7 @@ class KnowledgeEngine:
 
     def _record_pipeline(self, filename: str, digest: str, status: str, reason: str | None = None,
                          document_id: str | None = None, source_path: str | None = None) -> dict[str, Any]:
-        now=datetime.now(timezone.utc).isoformat()
+        now=datetime.now(UTC).isoformat()
         run_id='kpr_'+hashlib.sha256(f'{digest}:{now}'.encode()).hexdigest()[:32]
         with self._pipeline_db() as conn:
             conn.execute('INSERT INTO knowledge_pipeline_runs (run_id,filename,source_sha256,status,reason,document_id,created_at,source_path) VALUES (?,?,?,?,?,?,?,?)',
@@ -291,14 +301,16 @@ class KnowledgeEngine:
 
     def _store_uploaded_source(self, filename: str, raw: bytes, digest: str) -> Path:
         """Keep the uploaded original beside Chat's active index without overwriting it."""
-        suffix=Path(filename).suffix.lower()
-        if suffix not in {'.pdf','.docx','.txt','.md','.html','.htm'}:
+        if not allowed_extension(filename):
             raise ValueError('FORMAT_NOT_SUPPORTED')
-        folder=(Path(self.rag._store.db_path).resolve().parent/'source-documents').resolve()
-        folder.mkdir(parents=True,exist_ok=True)
-        target=folder/f'{digest}{suffix}'
+        check_size(len(raw))
+        root = Path(self.rag._store.db_path).resolve().parent
+        folder = safe_resolve(root / 'source-documents', root=root)
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / f'{digest}{Path(filename).suffix.lower()}'
+        target = safe_resolve(target, root=root)
         if target.exists():
-            if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:
+            if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('STORED_SOURCE_INTEGRITY_MISMATCH')
             return target
         try:
@@ -307,7 +319,7 @@ class KnowledgeEngine:
                 handle.flush()
                 os.fsync(handle.fileno())
         except FileExistsError:
-            if hashlib.sha256(target.read_bytes()).hexdigest()!=digest:
+            if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('STORED_SOURCE_INTEGRITY_MISMATCH')
         except OSError as exc:
             raise ValueError(f'ORIGINAL_FILE_SAVE_FAILED:{type(exc).__name__}') from exc
@@ -396,7 +408,7 @@ class KnowledgeEngine:
                       'knowledge_preparation':None,
                       'source_pages':[],
                       'source_page_count': len(PdfReader(io.BytesIO(raw)).pages) if is_pdf else None,
-                      'indexed_at':datetime.now(timezone.utc).isoformat()}
+                      'indexed_at':datetime.now(UTC).isoformat()}
             if not text:
                 metadata['allow_empty_index'] = True
             metadata['text_cleaning'] = persist_intake_text(
@@ -430,21 +442,26 @@ class KnowledgeEngine:
             row=conn.execute('SELECT * FROM knowledge_pipeline_runs WHERE run_id=?',(run_id,)).fetchone()
         if row is None or row['status']!='FAILED' or not row['source_path']:
             raise ValueError('RETRY_SOURCE_UNAVAILABLE')
-        source=Path(row['source_path']).resolve()
-        folder=(Path(self.rag._store.db_path).resolve().parent/'source-documents').resolve()
-        if source.parent!=folder or source.is_symlink() or not source.is_file():
+        source=Path(row['source_path'])
+        root = Path(self.rag._store.db_path).resolve().parent
+        try:
+            source = safe_resolve(source, root=root)
+        except FilesystemError:
             raise ValueError('RETRY_SOURCE_UNAVAILABLE')
-        if source.stat().st_size>20*1024*1024:
-            raise ValueError('FILE_TOO_LARGE_MAX_20MB')
-        raw=source.read_bytes()
-        if hashlib.sha256(raw).hexdigest()!=row['source_sha256']:
+        if not source.is_file() or source.is_symlink():
+            raise ValueError('RETRY_SOURCE_UNAVAILABLE')
+        try:
+            raw = read_bytes_safe(source, root=root)
+        except FilesystemError:
+            raise ValueError('RETRY_SOURCE_UNAVAILABLE')
+        if hashlib.sha256(raw).hexdigest() != row['source_sha256']:
             raise ValueError('STORED_SOURCE_INTEGRITY_MISMATCH')
         return self.intake_document(row['filename'], raw)
 
     def set_knowledge_watch(self, enabled: bool) -> dict[str, Any]:
         folder=(Path(self.rag._store.db_path).resolve().parent/'inbox').resolve()
         folder.mkdir(parents=True,exist_ok=True)
-        now=datetime.now(timezone.utc).isoformat()
+        now=datetime.now(UTC).isoformat()
         with self._pipeline_db() as conn:
             conn.execute('UPDATE knowledge_pipeline_config SET watch_enabled=?, watch_folder=?, updated_at=? WHERE singleton=1',
                          (int(enabled),folder.as_posix(),now))
@@ -457,29 +474,45 @@ class KnowledgeEngine:
             config=conn.execute('SELECT * FROM knowledge_pipeline_config WHERE singleton=1').fetchone()
         if not config or not config['watch_enabled']:
             return 0
-        folder=Path(config['watch_folder']).resolve()
+        folder = safe_resolve(
+            Path(self.rag._store.db_path).resolve().parent / 'inbox',
+            root=Path(self.rag._store.db_path).resolve().parent,
+        )
         # The configured folder is the fixed inbox beside the active Chat DB.
-        expected=(Path(self.rag._store.db_path).resolve().parent/'inbox').resolve()
-        if folder != expected:
+        expected = folder
+        if Path(config['watch_folder']).resolve() != expected:
             return 0
-        done=0
+        done = 0
+        root = Path(self.rag._store.db_path).resolve().parent
         for path in sorted(folder.iterdir()):
             try:
-                if path.is_symlink() or not path.is_file(): continue
-                if path.stat().st_size>20*1024*1024:
-                    digest=hashlib.sha256(f'{path.name}:{path.stat().st_size}'.encode()).hexdigest()
-                    with self._pipeline_db() as conn:
-                        seen=conn.execute('SELECT 1 FROM knowledge_pipeline_runs WHERE source_sha256=?',(digest,)).fetchone()
-                    if not seen:self._record_pipeline(path.name,digest,'FAILED','FILE_TOO_LARGE_MAX_20MB')
+                if path.is_symlink() or not path.is_file():
                     continue
-                raw=path.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
+                try:
+                    safe_path = safe_resolve(path, root=root)
+                except FilesystemError:
+                    continue
+                if not allowed_extension(safe_path.name):
+                    continue
+                check_size(safe_path.stat().st_size)
+                try:
+                    raw = read_bytes_safe(safe_path, root=root)
+                except FilesystemError:
+                    self._record_pipeline(
+                        path.name, '0' * 64, 'FAILED', 'FILE_READ_FAILED:CONTAINMENT'
+                    )
+                    continue
+                digest = hashlib.sha256(raw).hexdigest()
                 with self._pipeline_db() as conn:
-                    seen=conn.execute('SELECT 1 FROM knowledge_pipeline_runs WHERE source_sha256=?',(digest,)).fetchone()
+                    seen = conn.execute(
+                        'SELECT 1 FROM knowledge_pipeline_runs WHERE source_sha256=?',
+                        (digest,),
+                    ).fetchone()
                 if not seen:
                     self.intake_document(path.name, raw)
                     done += 1
             except OSError as exc:
-                self._record_pipeline(path.name,'0'*64,'FAILED',f'FILE_READ_FAILED:{type(exc).__name__}')
+                self._record_pipeline(path.name, '0' * 64, 'FAILED', f'FILE_READ_FAILED:{type(exc).__name__}')
         return done
 
     def knowledge_pipeline_status(self) -> dict[str, Any]:
@@ -503,4 +536,4 @@ class KnowledgeEngine:
         return enrich_pipeline_status(self, {'source':'Chat RAG SQLite store','database':str(Path(self.rag._store.db_path).resolve()),
                 'documents_indexed':document_count,'pipeline_ready_documents':ready,'documents':inventory,
                 'watch':{'enabled':bool(config['watch_enabled']),'folder':config['watch_folder'],
-                         'updated_at':config['updated_at']},'runs':runs,'checked_at':datetime.now(timezone.utc).isoformat()})
+                         'updated_at':config['updated_at']},'runs':runs,'checked_at':datetime.now(UTC).isoformat()})

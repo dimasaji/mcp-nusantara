@@ -4,12 +4,15 @@ Provider-independent: mendukung multiple embedding model.
 """
 from typing import List, Optional
 import numpy as np
+from app.core.nusantara_config import ConfigurationError
 
 
 class EmbeddingProvider:
     """
     Abstraksi provider embedding.
     Mendukung multiple backend: sentence-transformers, OpenAI, dll.
+    Method ini abstract; subclass wajib override. Hash/placeholder embedding
+    dilarang di production runtime (kontrak F-04 / G3).
     """
 
     def __init__(self, model: str = "sentence-transformers/all-MiniLM-L6-v2"):
@@ -40,24 +43,15 @@ class EmbeddingProvider:
 
     def embed(self, text: str) -> List[float]:
         """
-        Generate embedding dasar yang deterministik.
+        Generate embedding dasar.
 
-        Base provider menyediakan fallback agar komponen/evaluator yang
-        membutuhkan EmbeddingProvider langsung tetap dapat berjalan.
-        Provider nyata seperti SentenceTransformerEmbedder dan
-        OpenAIEmbeddingProvider tetap melakukan override method ini.
+        Method ini abstract; subclass wajib override (contoh
+        SentenceTransformerEmbedder, OpenAIEmbeddingProvider). Hash/placeholder
+        embedding dilarang di production runtime (kontrak F-04 / G3).
         """
-        import hashlib
-
-        text = "" if text is None else str(text)
-        result: List[float] = []
-
-        for i in range(self._dimension):
-            digest = hashlib.sha256(f"{text}|{i}".encode("utf-8")).digest()
-            value = int.from_bytes(digest[:4], "big") / 4294967295.0
-            result.append(value)
-
-        return result
+        raise ConfigurationError(
+            "EMBEDDING_PROVIDER_ABSTRACT: EmbeddingProvider.embed() harus di-override "
+            "oleh subclass konkret; hash/placeholder embedding dihapus dari production runtime.")
 
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
         """Generate embedding batch."""
@@ -96,32 +90,22 @@ class SentenceTransformerEmbedder(EmbeddingProvider):
     def embed(self, text: str) -> List[float]:
         """Generate embedding menggunakan sentence transformers."""
         if self._client is None:
-            # Fallback: hash-based embedding
-            return self._fallback_embedding(text)
-
+            raise ConfigurationError(
+                "SENTENCE_TRANSFORMERS_NOT_AVAILABLE: client tidak tersedia; "
+                "pasang sentence-transformers atau gunakan provider lain. Hash/placeholder "
+                "embedding dihapus dari production runtime (kontrak F-04 / G3).")
         embedding = self._client.encode(text)
         return embedding.tolist()
 
     def embed_batch(self, texts: List[str]) -> List[List[float]]:
         """Embed batch menggunakan sentence transformers."""
         if self._client is None:
-            return [self._fallback_embedding(text) for text in texts]
-
+            raise ConfigurationError(
+                "SENTENCE_TRANSFORMERS_NOT_AVAILABLE: client tidak tersedia; "
+                "pasang sentence-transformers atau gunakan provider lain. Hash/placeholder "
+                "embedding dihapus dari production runtime (kontrak F-04 / G3).")
         embeddings = self._client.encode(texts)
         return embeddings.tolist()
-
-    def _fallback_embedding(self, text: str) -> List[float]:
-        """Fallback embedding menggunakan hash."""
-        import hashlib
-        hash_bytes = hashlib.md5(text.encode()).digest()
-        dim = self._dimension
-        result = []
-        for i in range(dim):
-            if i < len(hash_bytes):
-                result.append(float(hash_bytes[i]) / 255.0)
-            else:
-                result.append(0.0)
-        return result
 
 
 class OpenAIEmbeddingProvider(EmbeddingProvider):

@@ -42,7 +42,7 @@ from app.knowledge.parser import (
 logger = logging.getLogger(__name__)
 from app.knowledge.indobert_embedding import IndoBERTEmbeddingAdapter
 from app.knowledge.store import SQLiteVectorStore
-from app.core.nusantara_config import ConfigurationError, NusantaraConfig
+from app.core.nusantara_config import ConfigurationError, NusantaraConfig, load_nusantara_config
 
 
 class MemoriaVectorStore:
@@ -170,18 +170,10 @@ class ChunkProcessor:
         self._config = config or KnowledgeBaseConfig()
 
     def default_embedding(self, text: str) -> List[float]:
-        "Embedding default (placeholder - nanti diganti dengan model nyata)."
-        # Placeholder: hash-based embedding (bukan semantic)
-        # Diimplementasi nanti dengan model embedding nyata
-        return self._hash_embedding(text)
-
-    def _hash_embedding(self, text: str) -> List[float]:
-        """Generate pseudo-embedding dari hash (untuk testing tanpa model)."""
-        import hashlib
-        import struct
-
-        hash_bytes = hashlib.md5(text.encode()).digest()
-        return [float(b) / 255.0 for b in hash_bytes[:384]]
+        "Embedding default (IndoBERT wajib dikonfigurasi; hash placeholder dihapus)."
+        raise ConfigurationError(
+            "EMBEDDING_NOT_CONFIGURED: ChunkProcessor membutuhkan embedding_func IndoBERT; "
+            "hash placeholder telah dihapus dari production runtime (kontrak F-04 / G3).")
 
     def set_embedding_func(self, func) -> None:
         """Set fungsi embedding custom."""
@@ -254,13 +246,10 @@ class RAG:
             self._embedding = self._embedding_adapter
 
     def default_embedding(self, text: str) -> List[float]:
-        """Embedding default (hash-based placeholder - nanti diganti dengan model nyata)."""
-        import hashlib
-        import struct
-
-        # Simple hash-based embedding untuk testing
-        hash_bytes = hashlib.md5(text.encode()).digest()
-        return [float(b) / 255.0 for b in hash_bytes[:self._config.embedding_dimension]]
+        """Embedding default (IndoBERT wajib dikonfigurasi; hash placeholder dihapus)."""
+        raise ConfigurationError(
+            "EMBEDDING_NOT_CONFIGURED: RAG membutuhkan IndoBERTEmbeddingAdapter; "
+            "hash placeholder telah dihapus dari production runtime (kontrak F-04 / G3).")
 
     def set_embedding_func(self, func) -> None:
         """Set fungsi embedding custom."""
@@ -926,9 +915,14 @@ def create_rag(
     *,
     nusantara_config: NusantaraConfig | None = None,
 ) -> RAG:
-    """Factory function untuk membuat RAG instance."""
+    """Factory function untuk membuat RAG instance.
+
+    Selalu menggunakan konfigurasi IndoBERT sebagai default; tidak pernah
+    fallback ke hash embedding (placeholder dihapus dari production runtime
+    per kontrak F-04 / G3).
+    """
     if nusantara_config is None:
-        return RAG(config=config, vector_store=vector_store)
+        nusantara_config = load_nusantara_config()
     return RAG(config=config, vector_store=vector_store, nusantara_config=nusantara_config)
 
 # ---------------------------------------------------------------------------

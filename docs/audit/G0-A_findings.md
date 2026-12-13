@@ -5,7 +5,7 @@
 **Gate ID:** G0-A  
 **Executed by:** coding agent (OpenCode)  
 **Date:** 2026-12-13  
-**Status of this gate:** NOT YET REVIEWED — evidence only; no acceptance claimed.
+**Status of this gate:** EXECUTION COMPLETE (agent side) — evidence only; no acceptance claimed. Awaits owner review. Baseline manifest: docs/audit/G0-A_baseline_manifest.md.
 
 ---
 

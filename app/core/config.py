@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     llm_context_tokens: int = 4096
     context_window_size: int = 10
     session_timeout_minutes: int = 30
-    embedding_model: str = 'local-hash'
+    embedding_model: str = 'indobenchmark/indobert-base-p1'
     vector_store_type: str = 'memory'
     chunk_size: int = 512
     chunk_overlap: int = 64

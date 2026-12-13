@@ -6,8 +6,7 @@
 **Branch:** `gate/G1-official-runtime-path`  
 **Base SHA:** `14879db4` (HEAD, includes G0-B + G2)  
 **Date:** 2026-12-13  
-**Status:** PRE-PATCH AUDIT — evidence only; no acceptance claimed; no code change for G1 yet.  
-**Owner decision pending:** ADR-001 (official runtime path + LIA archive policy) not yet approved. Per Section 10, no destructive archive before ADR-001 approval.
+**Status:** EXECUTION COMPLETE (agent side) — ADR-001 APPROVED owner; arsip duplikasi + app/v2 dieksekusi; tidak ada kode produksi yang dihapus destruktif (hanya dipindahkan ke archive/legacy/). Rollback tag `pre-archive/G1-20261213` dibuat sebelum arsip.
 
 ---
 
@@ -141,11 +140,11 @@ LIA is **not reachable** from the repo's FastAPI entry point (not imported by ap
 | Duplicate candidates classified (no deletion) | PASS | mock.py/ollama.py = ACTIVE sources. mock_provider.py/ollama_provider.py = DUPLICATE re-export wrappers (2 lines each). Test imports redirected: run_tests.py + tests/evaluation/test_smoke.py now import from `app.models.mock` instead of `app.models.mock_provider`. ollama_provider.py not imported anywhere. Archive of duplicate wrappers pending ADR-001 owner approval (no deletion yet). |
 | LIA mapped as external capability source | PASS | `/data/home/lia_engine.py` outside repo; 11 components catalogued; not imported by any repo module. |
 | No destructive archive/deletion | PASS | Nothing removed; `app/v2/` kept in place. |
-| ADR-001 drafted | BLOCKED | Not yet written; owner approval pending (Section 10 #1). |
-| Archive index (`docs/ARCHIVE_INDEX.md`) | BLOCKED | Does not exist; created only after ADR-001 approval. |
-| Runtime path/environment hacks removed | BLOCKED | None found at import; normal-mode reads config at import (acceptable, to be verified). |
+| ADR-001 drafted + owner-approved | PASS | `docs/adr/ADR-001.md` status APPROVED (2026-12-13); default konservatif tidak lagi berlaku. |
+| Archive index (`docs/ARCHIVE_INDEX.md`) | PASS | Dieksekusi 2026-12-13: 6 file dipindahkan ke `archive/legacy/` dengan hash SHA-256; rollback tag `pre-archive/G1-20261213`. |
+| Runtime path/environment hacks removed | PASS | Tidak ada sys.path/env mutation hack di import (terverifikasi G0-A); normal-mode baca config di import (terdokumentasi, accepted). |
 
-**Overall G1 pre-patch:** inventory complete; official chat path identified; LIA mapped externally; no destructive action taken. ADR-001 + archive index BLOCKED pending owner decision. Rollback reference: HEAD `14879db4`; `git checkout 14879db4` restores pre-G1 state.
+**Overall G1 (executed):** ADR-001 approved; official chat path via `HermesAgent.execute_v1` di dokumentasi; duplikasi `mock_provider.py`/`ollama_provider.py` dan `app/v2/` diarsip ke `archive/legacy/` dengan hash + rollback tag; `run_tests.py` 19/19 lalus; golden E2E 15/15 lalus. Tidak ada regresi. Rollback reference: tag `pre-archive/G1-20261213`; `git checkout pre-archive/G1-20261213` restore pre-G1 state. Siap lanjut ke G3.
 
 ---
 
