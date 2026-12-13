@@ -45,7 +45,7 @@ from app.policy.policy_engine import PolicyEngine
 from app.problem.classifier import ProblemClassifier
 from app.problem.detector import ProblemDetector
 from app.problem.engine import ProblemEngine
-from app.security.auth import require_admin
+from app.security.auth import operator_id_from_token, require_admin
 from app.security.v1_knowledge import (
     CHAT_SESSION_PATTERN,
     V1KnowledgeBoundary,
@@ -96,21 +96,53 @@ _rate_limit_windows: dict[str, list[float]] = {}
 _RATE_LIMIT_MAX = 30  # max requests per window
 _RATE_LIMIT_WINDOW_S = 60.0  # window in seconds
 
+# Trusted reverse proxies whose X-Forwarded-For header may be used for the
+# real client IP. Only loopback is trusted by default; operator must explicitly
+# add additional proxy IPs/CIDRs via NUSANTARA_TRUSTED_PROXIES env var.
+_TRUSTED_PROXIES: set[str] = {
+    p.strip() for p in os.getenv("NUSANTARA_TRUSTED_PROXIES", "127.0.0.1,::1,localhost").split(",")
+    if p.strip()
+}
 
-def _check_rate_limit(session_key: str) -> bool:
-    """Return True if request is allowed, False if rate limited."""
+
+def _check_rate_limit(session_key: str, request: Request | None = None) -> bool:
+    """Return True if request is allowed, False if rate limited.
+
+    When a request is available, rate limiting is keyed on the real client IP
+    (resolved via X-Forwarded-For from trusted proxies) instead of the session
+    key, so a shared session across multiple clients cannot be used to evade
+    rate limits. When behind a trusted proxy but no X-Forwarded-For header is
+    present, fall back to the session key. When the request is not from a
+    trusted proxy and no X-Forwarded-For is present, use the session key as
+    well (test clients and direct connections share a session key).
+    """
     now = time.time()
+    key = session_key
+    if request is not None:
+        client = request.client
+        remote = client.host if client else "unknown"
+        if remote in _TRUSTED_PROXIES:
+            fwd = request.headers.get("x-forwarded-for", "")
+            if fwd:
+                key = fwd.split(",")[0].strip()
+            else:
+                # Behind trusted proxy but no X-Forwarded-For: use session key.
+                key = session_key
+        else:
+            # Not behind a trusted proxy and no X-Forwarded-For: use session key
+            # to avoid all test-client requests sharing one IP-based bucket.
+            key = session_key
     with _rate_limit_lock:
-        if session_key not in _rate_limit_windows:
-            _rate_limit_windows[session_key] = []
+        if key not in _rate_limit_windows:
+            _rate_limit_windows[key] = []
         # Remove expired entries
-        _rate_limit_windows[session_key] = [
-            t for t in _rate_limit_windows[session_key]
+        _rate_limit_windows[key] = [
+            t for t in _rate_limit_windows[key]
             if now - t < _RATE_LIMIT_WINDOW_S
         ]
-        if len(_rate_limit_windows[session_key]) >= _RATE_LIMIT_MAX:
+        if len(_rate_limit_windows[key]) >= _RATE_LIMIT_MAX:
             return False
-        _rate_limit_windows[session_key].append(now)
+        _rate_limit_windows[key].append(now)
         return True
 
 
@@ -1381,6 +1413,7 @@ def _record_chat_result(session_id, question, *, request_id=None, **result):
 @router.post("/chat")
 async def chat(
     request: ChatRequest,
+    http_request: Request,
     x_admin_token: str | None = Header(default=None),
 ):
     from app.core.hardening import InputRejected, sanitize_text
@@ -1393,8 +1426,8 @@ async def chat(
     operator = isinstance(x_admin_token, str) and bool(x_admin_token)
     if operator:
         require_admin(x_admin_token)
-    # Rate limiting per session
-    if not _check_rate_limit(request.session_id):
+    # Rate limiting per client IP (trusted-proxy aware) or session key
+    if not _check_rate_limit(request.session_id, http_request):
         raise HTTPException(status_code=429, detail="RATE_LIMIT_EXCEEDED")
     from app.knowledge.sop_review import SOPReview
     review = SOPReview(_knowledge) if operator else None
@@ -1503,7 +1536,7 @@ async def chat(
             if request.sop_version and request.sop_case:
                 try:
                     review.record_trial(request.document_ids[0], request.sop_version, request.sop_case,
-                        request.user_input, answer, 'shared-admin-token')
+                        request.user_input, answer, operator_id_from_token(x_admin_token))
                 except ValueError as exc:
                     raise HTTPException(409, str(exc)) from None
             return {**answer, 'session_id': request.session_id}

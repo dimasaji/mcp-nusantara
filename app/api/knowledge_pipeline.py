@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.knowledge.sop_review import SOPReview
 from app.knowledge.sop_metadata import SOPMetadata
-from app.security.auth import require_admin
+from app.security.auth import operator_id_from_token, require_admin
 
 CorrectionCategory = Literal['unknown', 'extraction', 'retrieval', 'context', 'answer', 'claim_check', 'citation_viewer']
 
@@ -152,7 +152,7 @@ def create_knowledge_pipeline_router(run_sync):
         require_admin(x_admin_token)
         try:
             return SOPReview(knowledge).confirm_metadata(document_id, body.version_id,
-                body.metadata.model_dump(), 'shared-admin-token', expected_event_id=body.expected_event_id)
+                body.metadata.model_dump(), operator_id_from_token(x_admin_token), expected_event_id=body.expected_event_id)
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from None
 
@@ -189,7 +189,8 @@ def create_knowledge_pipeline_router(run_sync):
         require_admin(x_admin_token)
         try:
             return SOPReview(knowledge).decide(document_id, body.version_id, body.action,
-                'shared-admin-token', body.note, body.problem_id, category=body.category)
+                operator_id_from_token(x_admin_token), body.note, body.problem_id, category=body.category,
+                role='admin' if x_admin_token else 'viewer')
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from None
 
@@ -198,7 +199,8 @@ def create_knowledge_pipeline_router(run_sync):
         require_admin(x_admin_token)
         try:
             return SOPReview(knowledge).rate(document_id, body.version_id, trial_id,
-                body.ok, body.note, 'shared-admin-token', category=body.category)
+                body.ok, body.note, operator_id_from_token(x_admin_token), category=body.category,
+                role='admin' if x_admin_token else 'viewer')
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from None
 
