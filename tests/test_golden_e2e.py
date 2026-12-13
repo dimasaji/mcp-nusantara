@@ -60,11 +60,15 @@ def run_case(client, case, monkeypatch):
     _stub_item = StubKnowledge().item
 
     # Deterministic stub provider content (no real Ollama needed for CI).
+    # Stored in a mutable cell so each run_case sets it and _stub_generate
+    # reads it at generation time (no class-attribute leakage between cases).
+    _stub_cell = {"content": None}
+
     monkeypatch.setattr(routes_mod, 'OllamaProvider', StubOllamaProvider, raising=False)
     # Stub generate on all provider classes so any code path returns the
-    # deterministic stub content.
+    # deterministic stub content read from _stub_cell at call time.
     async def _stub_generate(self, request):
-        return {"content": StubOllamaProvider._content}
+        return {"content": _stub_cell["content"]}
     monkeypatch.setattr(StubOllamaProvider, 'generate', _stub_generate, raising=False)
     from app.models.ollama import OllamaProvider as _RealOllamaProvider
     monkeypatch.setattr(_RealOllamaProvider, 'generate', _stub_generate, raising=False)
@@ -74,17 +78,17 @@ def run_case(client, case, monkeypatch):
     except Exception:
         pass
     if case["must_abstain"]:
-        StubOllamaProvider._content = "SOP ini tidak menyebutkan informasi sebagai..."
+        _stub_cell["content"] = "SOP ini tidak menyebutkan informasi sebagai contoh."
     else:
         q = case["user_question"].lower()
         if "perekaman" in q:
-            StubOllamaProvider._content = "15 Menit"
+            _stub_cell["content"] = "15 Menit"
         elif "mencetak" in q:
-            StubOllamaProvider._content = "10 Menit"
+            _stub_cell["content"] = "10 Menit"
         elif "verifikasi" in q or "validasi" in q:
-            StubOllamaProvider._content = "10 Menit"
+            _stub_cell["content"] = "10 Menit"
         else:
-            StubOllamaProvider._content = "1 Hari Kerja (jika data KTP-el siap cetak)"
+            _stub_cell["content"] = "1 Hari Kerja (jika data KTP-el siap cetak)"
 
     # Stub V1KnowledgeBoundary so the operator document-chat path works without
     # a real SOPReview/ingest pipeline. The agent's grounding guard still runs

@@ -76,6 +76,15 @@ class StubKnowledge:
                 "docling_blocks": [],
             },
         )
+        # `.rag` must be an object (not a method) with get_document_info,
+        # matching the real KnowledgeEngine.rag attribute used at
+        # app/api/routes.py:1314.
+        self.rag = SimpleNamespace(
+            get_document_info=lambda identifier: (
+                SimpleNamespace(metadata={}, title=self.item.title, source=DAFDUK24_SOURCE)
+                if identifier == DAFDUK24_DOC_ID else None
+            ),
+        )
 
     def search_knowledge(self, query, top_k=None, **_kwargs):
         # DAFDUK-24 is relevant for KTP-el / service questions; empty otherwise.
