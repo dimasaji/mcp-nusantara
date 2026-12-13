@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2024-10/schema",
+  "$id": "https://nusantara.example/golden-set/v1",
+  "title": "Nusantara V1 Versioned Golden-Set Schema",
+  "description": "Schema for reviewed chat evaluation cases used by the G2 HTTP-level E2E harness. One record per line (JSONL).",
+  "version": "1.0.0",
+  "effective_date": "2026-12-13",
+  "type": "object",
+  "required": [
+    "case_id", "sop_id", "sop_version", "sop_version_hash", "audience",
+    "user_question", "expected_facts", "expected_page_references",
+    "must_abstain", "case_type", "human_reviewed", "reviewer",
+    "reviewed_at", "source_document", "source_document_hash",
+    "source_document_pages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Unique case identifier, e.g. DAFDUK-24-IG-024."
+    },
+    "sop_id": {
+      "type": "string",
+      "description": "SOP identifier, e.g. DAFDUK-24."
+    },
+    "sop_version": {
+      "type": "string",
+      "description": "SOP version id."
+    },
+    "sop_version_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the approved SOP version binding."
+    },
+    "audience": {
+      "enum": ["citizen", "operator"],
+      "description": "Citizen (public-safe path) or operator (privileged route)."
+    },
+    "user_question": {
+      "type": "string",
+      "description": "Natural-language user question in Indonesian (paraphrases allowed)."
+    },
+    "expected_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["fact", "page"],
+        "properties": {
+          "fact": { "type": "string" },
+          "page": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "description": "Expected facts that must appear in a grounded answer."
+    },
+    "expected_page_references": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "description": "Expected source page numbers cited."
+    },
+    "must_abstain": {
+      "type": "boolean",
+      "description": "True when the correct response is abstention (insufficient/missing evidence)."
+    },
+    "case_type": {
+      "enum": [
+        "positive_fact", "negative_abstain", "missing_sop",
+        "ambiguous_request", "prompt_injection_in_source",
+        "unsupported_claim", "cross_session_leakage", "page_mismatch",
+        "wrong_sop", "paraphrase"
+      ],
+      "description": "Case category for metric slicing."
+    },
+    "human_reviewed": {
+      "type": "boolean",
+      "description": "True only after a human reviewer has verified expected_facts/pages against the source."
+    },
+    "reviewer": {
+      "type": "string",
+      "description": "Operator/owner identity who reviewed the case."
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 review timestamp."
+    },
+    "source_document": {
+      "type": "string",
+      "description": "Path or name of the approved source PDF/document."
+    },
+    "source_document_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the source document file."
+    },
+    "source_document_pages": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Physical page count of the source document."
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Optional free-form tags."
+    }
+  }
+}
