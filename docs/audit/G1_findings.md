@@ -138,7 +138,7 @@ LIA is **not reachable** from the repo's FastAPI entry point (not imported by ap
 | Entry points inventoried | PASS | app/main.py + 3 routers + knowledge_pipeline + control_plane + skills + runtime_readiness/verification. |
 | Official V1 chat path identified | PASS | `app/api/routes.py:1272` `/v1/chat` → `HermesAgent.execute_v1` (app/hermes/agent.py:407). |
 | Module inventory compiled | PASS | 30+ `app/` modules classified; `app/v2/` legacy candidate not imported. |
-| Duplicate candidates classified (no deletion) | PASS | mock.py/mock_provider.py → mock.py AKTIF, mock_provider.py DUPLIKAT (re-export, impor tes saja). ollama.py/ollama_provider.py → ollama.py AKTIF, ollama_provider.py DUPLIKAT (re-export, tidak diimpor). problem/schemas.py vs problem_schema.py → tidak ada. |
+| Duplicate candidates classified (no deletion) | PASS | mock.py/ollama.py = ACTIVE sources. mock_provider.py/ollama_provider.py = DUPLICATE re-export wrappers (2 lines each). Test imports redirected: run_tests.py + tests/evaluation/test_smoke.py now import from `app.models.mock` instead of `app.models.mock_provider`. ollama_provider.py not imported anywhere. Archive of duplicate wrappers pending ADR-001 owner approval (no deletion yet). |
 | LIA mapped as external capability source | PASS | `/data/home/lia_engine.py` outside repo; 11 components catalogued; not imported by any repo module. |
 | No destructive archive/deletion | PASS | Nothing removed; `app/v2/` kept in place. |
 | ADR-001 drafted | BLOCKED | Not yet written; owner approval pending (Section 10 #1). |
