@@ -238,6 +238,15 @@ def normalize_activity_grids(payload, source: Path):
                                'table_data': {'headers': headers, 'rows': body, 'num_rows': len(body),
                                               'num_cols': len(headers), 'source_cells': [r.cells for r in table.rows]},
                                'flowchart_nodes': nodes})
+    # Halaman yang memiliki region grid tetapi tidak menghasilkan blok tabel
+    # valid, tetap memerlukan native text blocks agar isi tidak hilang dan
+    # blok dapat ditelusuri ke halaman asli.
+    output_pages = {b['page_numbers'][0] for b in blocks if b.get('page_numbers') and len(b['page_numbers']) == 1}
+    for page_number, page_regions in regions.items():
+        if page_number not in output_pages:
+            for b in payload['blocks']:
+                if page_number in b['page_numbers']:
+                    blocks.append(dict(b))
     pages = sorted({r['page'] for r in activities})
     for block in blocks:
         if block['type'] == 'table':

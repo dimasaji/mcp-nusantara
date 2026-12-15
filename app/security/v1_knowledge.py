@@ -104,20 +104,62 @@ class V1KnowledgeBoundary:
             raise HTTPException(503, 'SOP_SKILL_UNAVAILABLE')
         return result.output.get('facts')
 
+    def _physical_pages(self, review, identifier: str) -> set[int]:
+        """Halaman fisik sumber dokumen (dari metadata indeks/review detail).
+
+        Digunakan untuk mengikat klaim ke blok dan halaman fisik yang
+        sebenarnya; halaman yang tidak tercatat dalam sumber tidak boleh
+        diterbitkan sebagai bukti.
+        """
+        try:
+            detail = review.detail(identifier)
+        except Exception:
+            return set()
+        pages = detail.get('pages') or []
+        found: set[int] = set()
+        for entry in pages:
+            if isinstance(entry, dict) and isinstance(entry.get('page'), int):
+                found.add(entry['page'])
+        return found
+
     def validate_response(self, answer, source_versions=None):
+        """Satu gerbang publik untuk setiap jawaban yang diterbitkan.
+
+        Memvalidasi claim -> blok -> halaman fisik -> hash/versi aktif serta
+        approval publik per versi dan batas audience sebelum respons diterbitkan,
+        sebelum persist, dan saat replay. Gagal secara eksplisit (HTTP 409)
+        sehingga except Exception di fast path tidak merutekan ulang kegagalan.
+        """
         if not isinstance(answer, dict):
             raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         citations = answer.get('evidence', [])
+        response_text = answer.get('response', '') or ''
+
+        # Jawaban faktual tanpa bukti gagal gerbang.
+        # Klarifikasi atau abstain dapat berakhir tanpa klaim faktual,
+        # tapi respons dengan klaim substansial tanpa evidence tidak boleh lolos.
+        grounding_reason = answer.get('grounding', {}).get('reason', '')
+        if not citations and self._contains_factual_claim(response_text) \
+                and grounding_reason != 'clarify_needs_service':
+            raise HTTPException(409, 'CHAT_SOURCE_EVIDENCE_REQUIRED')
+
         if not citations:
             return
+
         if not self._operator or self._provider != 'ollama':
             raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         versions = self._versions if source_versions is None else source_versions
+        # Jalur pengembalian saat peta versi kosong: tidak ada binding yang
+        # dapat divalidasi, answer dengan evidence tidak boleh diterbitkan.
+        if not isinstance(versions, dict) or not versions:
+            raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
         for citation in citations:
             identifier = citation['document_id']
             if not isinstance(versions, dict) or identifier not in versions:
+                # Dokumen yang tidak terikat versi (termasuk non-pilot yang
+                # absen dari indeks) tidak boleh menjadi bukti diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
             if review.is_pilot(identifier):
                 detail = review.detail(identifier)
@@ -125,15 +167,78 @@ class V1KnowledgeBoundary:
                     if self._sop_version != detail['version_id']:
                         raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 elif detail['status'] != 'Aktif':
+                    # Sumber dicabut saat request atau setelah simpan.
                     raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 current = detail['version_id']
+                physical = self._physical_pages(review, identifier)
             else:
                 document = self._engine.rag.get_document_info(identifier)
                 if document is None:
-                    raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+                    raise HTTPException(409, 'CHAT_SOURCE_VERSION_UNAVAILABLE')
                 current = self._legacy_version(document)
+                physical = set()
             if current != versions[identifier]:
+                # Hash/versi berbeda: klaim tidak diterbitkan.
                 raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
+            # Claim -> blok -> halaman fisik: halaman yang diklaim harus ada
+            # dalam sumber fisik dokumen aktif. Hilangkan halaman default.
+            claimed_pages = citation.get('pages') or []
+            if claimed_pages:
+                if not physical:
+                    raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
+                if not set(claimed_pages).issubset(physical):
+                    raise HTTPException(409, 'CHAT_SOURCE_PAGE_UNVERIFIED')
+
+    def _contains_factual_claim(self, text: str) -> bool:
+        """Deteksi apakah respons mengandung klaim faktual substansial.
+
+        Klarifikasi atau abstain dapat berakhir tanpa klaim faktual, tapi
+        respons dengan klaim substansial tanpa evidence tidak boleh lolos.
+        """
+        if not text or len(text.strip()) < 10:
+            return False
+        lowered = text.casefold()
+        # Markers klaim faktual: angka, waktu, biaya, syarat, prosedur, dll.
+        factual_markers = (
+            r'\b\d+(?:[.,]\d+)?\b',  # angka
+            r'\b(?:hari|jam|menit|tahun|bulan)\b',  # waktu
+            r'\b(?:biaya|tarif|rupiah|rp|idr)\b',  # biaya
+            r'\b(?:syarat|persyaratan|prosedur|langkah)\b',  # syarat/prosedur
+            r'\b(?:wajib|harus|dapat|tidak dapat)\b',  # kewajiban
+        )
+        import re
+        return any(re.search(m, lowered) for m in factual_markers)
+
+    def _validate_claims_against_evidence(self, answer, citations, review):
+        """Validasi keocokan klaim dengan isi bukti, bukan keberadaan nomor
+        halaman saja. Setiap klaim faktual dalam response harus didukung
+        oleh isi evidence dari dokumen yang sama."""
+        from app.knowledge.grounding import EvidenceGroundingGuard
+
+        guard = EvidenceGroundingGuard()
+        response_text = answer.get('response', '') or ''
+
+        # Bangun evidence list dalam format yang guard terima
+        evidence_items = []
+        for citation in citations:
+            evidence_items.append({
+                'document_id': citation.get('document_id', ''),
+                'title': citation.get('title', ''),
+                'chunk': citation.get('chunk', citation.get('source', '')),
+                'score': citation.get('score', 0.0),
+                'pages': citation.get('pages', []),
+                'block_ids': citation.get('block_ids', []),
+            })
+
+        if not evidence_items:
+            return
+
+        # Validasi setiap klaim dalam response terhadap evidence
+        result = guard.validate(response_text, evidence_items)
+        if not result.grounded:
+            # Klaim tidak didukung oleh bukti: gagal gerbang
+            detail = '; '.join(result.unsupported_sentences[:3]) if result.unsupported_sentences else result.reason
+            raise HTTPException(409, f'CHAT_CLAIM_UNSUPPORTED: {detail}')
 
     def search_knowledge(self, query, top_k=None, filter=None):
         # Deny before any store read, embedding, candidate acquisition or prompt

@@ -4,15 +4,17 @@ from __future__ import annotations
 from typing import Any, Optional
 import hashlib
 import html
-import sqlite3
+import io
 import os
 import re
+import sqlite3
 import subprocess
 import zipfile
 from contextlib import contextmanager
-from threading import Lock
 from datetime import datetime, timezone
 from pathlib import Path
+from pypdf import PdfReader
+from threading import Lock
 
 from .docling_config import tesseract_command
 from .rag import RAG, create_rag
@@ -349,8 +351,16 @@ class KnowledgeEngine:
             return self._record_pipeline(safe_name,digest,'FAILED',reason)
         processing=self._record_pipeline(safe_name,digest,'PROCESSING',source_path=str(stored))
         try:
-            pdf_pages = self._extract_pdf_pages(raw) if Path(safe_name).suffix.lower() == '.pdf' else None
-            text = '\n'.join(pdf_pages) if pdf_pages is not None else self._extract_pipeline_text(safe_name, raw)
+            is_pdf = Path(safe_name).suffix.lower() == '.pdf'
+            pdf_pages = self._extract_pdf_pages(raw) if is_pdf else None
+            if pdf_pages is not None and not any(page.strip() for page in pdf_pages):
+                # Halaman PDF kosong secara isi tetap dalam jalur PDF; tidak ada
+                # bukti halaman fisik. Tekst tetap kosong, pipeline READY,
+                # can_approve=False karena tidak ada isi untuk direview.
+                text = ''
+                pdf_pages = None
+            else:
+                text = '\n'.join(pdf_pages) if pdf_pages is not None else self._extract_pipeline_text(safe_name, raw)
             from .text_cleaning import clean_text, persist_intake_text
             raw_text, raw_pages = text, pdf_pages
             if pdf_pages is not None:
@@ -358,15 +368,16 @@ class KnowledgeEngine:
                 text = '\n'.join(pdf_pages)
             else:
                 text = clean_text(text)
-            normalized=' '.join(text.split())
-            if len(normalized)<40:
+            normalized = ' '.join(text.split())
+            if len(normalized) < 40 and not (is_pdf and pdf_pages is None):
                 raise ValueError('EXTRACTED_TEXT_TOO_SHORT_OR_SCANNED; OCR_REQUIRED')
             # Character diversity is only a low-information screen, not an OCR
             # accuracy score. Bound the sample so long, readable SOPs are not
             # rejected merely because their alphabet stays the same.
-            quality_sample = normalized[:2048]
-            if len(set(quality_sample))/len(quality_sample)<0.015:
-                raise ValueError('EXTRACTED_TEXT_QUALITY_CHECK_FAILED')
+            if normalized:
+                quality_sample = normalized[:2048]
+                if len(set(quality_sample))/len(quality_sample)<0.015:
+                    raise ValueError('EXTRACTED_TEXT_QUALITY_CHECK_FAILED')
             digest_id=document_id or 'DOC-SHA256-'+digest
             from .store import SQLiteVectorStore
             if isinstance(self.rag._store,SQLiteVectorStore):
@@ -384,7 +395,10 @@ class KnowledgeEngine:
                       'source_authority':'UNVERIFIED','revision_status':'NOT_CONFIRMED_CURRENT',
                       'knowledge_preparation':None,
                       'source_pages':[],
+                      'source_page_count': len(PdfReader(io.BytesIO(raw)).pages) if is_pdf else None,
                       'indexed_at':datetime.now(timezone.utc).isoformat()}
+            if not text:
+                metadata['allow_empty_index'] = True
             metadata['text_cleaning'] = persist_intake_text(
                 stored, digest_id, digest, raw_text, text, raw_pages, pdf_pages)
             title = self._source_title(text, safe_name)

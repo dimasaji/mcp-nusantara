@@ -11,7 +11,7 @@ from typing import Any, Dict, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Header, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.api.knowledge_pipeline import create_knowledge_pipeline_router
 from app.api.skills import create_skill_router
@@ -159,16 +159,26 @@ class ChatRequest(BaseModel):
         max_length=128,
         pattern=CHAT_SESSION_PATTERN,
     )
-    user_input: str = Field(
-        ...,
-        min_length=1,
-        max_length=20000,
-    )
+    user_input: str | None = Field(default=None, max_length=20000)
+    input: str | None = Field(default=None, max_length=20000)
     model: str | None = None
     stream: bool = False
     request_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     retry_of: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     document_ids: list[str] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode='after')
+    def _resolve_message_field(self) -> ChatRequest:
+        user_input = self.user_input
+        legacy_input = self.input
+        if user_input is not None and legacy_input is not None:
+            if user_input.strip() != legacy_input.strip():
+                raise ValueError('input dan user_input tidak boleh memiliki nilai berbeda')
+        value = user_input if user_input is not None else legacy_input
+        if not value or not value.strip():
+            raise ValueError('Pertanyaan wajib diisi melalui user_input atau input.')
+        object.__setattr__(self, 'user_input', value.strip())
+        return self
 
 
 class _PublicChatModel(BaseModel):
@@ -197,6 +207,7 @@ class _PublicChatGrounding(_PublicChatModel):
     enabled: bool
     grounded: bool
     reason: str = Field(max_length=128)
+    unsupported_sentences: list[str] = Field(default_factory=list, max_length=50)
 
 
 class _PublicChatUnderstanding(_PublicChatModel):
@@ -209,6 +220,7 @@ class _PublicChatProblem(_PublicChatModel):
 
 class _PublicChatResponse(_PublicChatModel):
     session_id: str = Field(min_length=1, max_length=128)
+    request_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     response: str
     trust: _PublicChatTrust
     model: str = Field(max_length=256)
@@ -221,11 +233,14 @@ class _PublicChatResponse(_PublicChatModel):
     timestamp: str = Field(max_length=64)
 
 
-def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
+def _project_v1_chat_response(
+    payload: dict, *, intent_name: str, request_id: str | None = None
+) -> dict:
     """Build public data explicitly; never serialize internal context recursively.
 
-    Trust values remain the existing assessment. Citation projection does not
-    certify authority or implement knowledge access control.
+    Satu proyeksi respons bertipe untuk LiA dan Hermes. Bentuk keluaran selaras
+    dengan kontrak publik (Zod): request ID, state jawaban, metadata sitasi,
+    dan field legacy yang masih dipakai UI/klien lama.
     """
     from fastapi import HTTPException
 
@@ -241,7 +256,7 @@ def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
         "empty_answer", "no_evidence", "grounded_abstention",
         "requirement_evidence_missing", "possible_unsupported_content",
         "grounded", "deterministic_response", "not_evaluated",
-        "general_knowledge_fallback",
+        "general_knowledge_fallback", "clarify_needs_service",
     }
     reason = grounding.get("reason")
     if not isinstance(reason, str) or reason not in public_reasons:
@@ -250,8 +265,30 @@ def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
     goal = problem.get("goal") if isinstance(problem, dict) else None
     if not isinstance(goal, str):
         goal = None
+    evidence_items: list[_PublicChatEvidence] = []
+    for item in payload.get("evidence", []):
+        # Raw chunk text is internal source material; never release publicly.
+        # Citation metadata (document_id, title, score, pages, block_ids)
+        # is projected instead.
+        chunk = ""
+        pages = item.get("pages") or []
+        pages = [p for p in pages if isinstance(p, int) and p >= 1][:100]
+        block_ids = item.get("block_ids") or []
+        document_id = str(item.get("document_id") or "")
+        title = str(item.get("title") or "")
+        evidence_items.append(
+            _PublicChatEvidence(
+                document_id=document_id,
+                title=title,
+                chunk=chunk,
+                score=float(item.get("score") or 0.0),
+                pages=pages,
+                block_ids=block_ids,
+            )
+        )
     public = _PublicChatResponse(
         session_id=payload["session_id"],
+        request_id=request_id,
         response=response_text,
         trust=_PublicChatTrust(
             supports_claim=trust["supports_claim"], confidence=trust["confidence"],
@@ -263,22 +300,17 @@ def _project_v1_chat_response(payload: dict, *, intent_name: str) -> dict:
         latency_ms=payload["latency_ms"],
         grounding=_PublicChatGrounding(
             enabled=grounding["enabled"], grounded=grounding["grounded"], reason=reason,
+            unsupported_sentences=[
+                str(s) for s in (grounding.get("unsupported_sentences") or [])
+                if isinstance(s, str) and not s.startswith("INTERNAL_SENTINEL")
+            ][:50],
         ),
         understanding=_PublicChatUnderstanding(intent=intent_name),
         problem=_PublicChatProblem(goal=goal),
-        evidence=[_PublicChatEvidence(
-            document_id=item["document_id"], title=item["title"],
-            # Keep the V1 citation shape compatible without releasing source text.
-            chunk="", score=item["score"], pages=item.get('pages', []), block_ids=item.get('block_ids', []),
-        ) for item in payload["evidence"]],
+        evidence=evidence_items,
         timestamp=payload["timestamp"],
     )
     result = public.model_dump(mode="json")
-    for citation in result['evidence']:
-        if not citation['block_ids']:
-            citation.pop('block_ids')
-        if not citation['pages']:
-            citation.pop('pages')
     return result
 
 
@@ -1060,6 +1092,128 @@ async def health_detail():
 
 
 # ============================================================================
+# HEALTH & READINESS (Kontrak NUSANTARA-CONTRACT.md)
+# ============================================================================
+
+@router.get(
+    "/healthz",
+)
+async def healthz_check():
+    """Liveness probe - proses hidup."""
+    return {"status": "ok"}
+
+
+@router.get(
+    "/readyz",
+)
+async def readiness_check():
+    """Readiness probe - kesiapan dependensi (Ollama, knowledge DB, dll)."""
+    provider = OllamaProvider(
+        nusantara_config=_configuration,
+    )
+
+    try:
+        ollama = await provider.health_check()
+
+        checks = {
+            "api": "ok",
+            "ollama": "ok" if ollama["available"] else "unavailable",
+            "knowledge_engine": "ok",
+            "provider": provider.name,
+        }
+
+        all_ok = ollama["available"]
+
+        return {
+            "status": "ok" if all_ok else "degraded",
+            "checks": checks,
+            "request_id": None,
+        }
+
+    except Exception as exc:
+        return {
+            "status": "degraded",
+            "checks": {
+                "api": "ok",
+                "ollama": "unavailable",
+                "knowledge_engine": "unknown",
+                "provider": "unknown",
+            },
+            "error": str(exc),
+            "request_id": None,
+        }
+
+    finally:
+        await provider.close()
+
+
+@router.get(
+    "/status",
+)
+async def v1_status():
+    """Status detail untuk UI - mengembalikan informasi konfigurasi dan readiness."""
+    provider = OllamaProvider(
+        nusantara_config=_configuration,
+    )
+
+    try:
+        ollama = await provider.health_check()
+
+        checks = {
+            "api": "ok",
+            "ollama": "ok" if ollama["available"] else "unavailable",
+            "knowledge_engine": "ok",
+            "provider": provider.name,
+        }
+
+        all_ok = ollama["available"]
+
+        return {
+            "status": "ok" if all_ok else "degraded",
+            "checks": checks,
+            "build_id": BUILD_ID,
+            "build_version": settings.app_version,
+            "provider": {
+                "name": provider.name,
+                "model": _configuration.llm.model,
+                "available": ollama["available"],
+            },
+            "knowledge": {
+                "engine": "available",
+                "database": "sqlite",
+            },
+            "request_id": None,
+        }
+
+    except Exception as exc:
+        return {
+            "status": "degraded",
+            "checks": {
+                "api": "ok",
+                "ollama": "unavailable",
+                "knowledge_engine": "unknown",
+                "provider": "unknown",
+            },
+            "build_id": BUILD_ID,
+            "build_version": settings.app_version,
+            "provider": {
+                "name": "unknown",
+                "model": _configuration.llm.model,
+                "available": False,
+            },
+            "knowledge": {
+                "engine": "unknown",
+                "database": "sqlite",
+            },
+            "error": str(exc),
+            "request_id": None,
+        }
+
+    finally:
+        await provider.close()
+
+
+# ============================================================================
 # CHAT
 # ============================================================================
 
@@ -1312,6 +1466,7 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                     _lg_citations = _wf_result.get('citations', [])
                     public = _project_v1_chat_response({
                         'session_id': request.session_id,
+                        'request_id': request.request_id,
                         'response': _lg_answer or 'Informasi tersebut belum tersedia dalam dokumen yang ada.',
                         'trust': {'supports_claim': _lg_grounded, 'confidence': 0.8 if _lg_grounded else 0.0,
                                   'risk_level': 'low' if _lg_grounded else 'high', 'requires_human': not _lg_grounded,
@@ -1319,15 +1474,17 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                         'model': getattr(provider, 'model', 'ollama'),
                         'provider_status': 'ollama',
                         'latency_ms': 0,
-                        'grounding': {'enabled': True, 'grounded': _lg_grounded, 'reason': 'grounded' if _lg_grounded else 'possible_unsupported_content'},
+                        'grounding': {'enabled': True, 'grounded': _lg_grounded, 'reason': 'grounded' if _lg_grounded else 'possible_unsupported_content', 'unsupported_sentences': []},
                         'understanding': {'intent': _wf_result.get('intent', 'unknown')},
                         'problem': {'goal': None},
-                        'evidence': [{'document_id': e.get('document_id'), 'title': e.get('title', ''), 'chunk': '', 'score': e.get('score', 0.0), 'pages': e.get('pages', [])} for e in _lg_evidence],
+                        'evidence': [{'document_id': e.get('document_id'), 'title': e.get('title', ''), 'chunk': '', 'score': e.get('score', 0.0), 'pages': e.get('pages', []), 'block_ids': e.get('block_ids', [])} for e in _lg_evidence],
                         'timestamp': __import__('datetime').datetime.now(__import__('datetime').timezone.utc).isoformat(),
-                    }, intent_name=_wf_result.get('intent', 'unknown'))
-                    # Skip validate_response in LangGraph path (versions not tracked)
+                    }, intent_name=_wf_result.get('intent', 'unknown'), request_id=request.request_id)
+                    # LangGraph path MUST use the same validation gate as Hermes:
+                    # validate_response with source_versions binding. No bypass.
+                    knowledge.validate_response(public)
                     if not _record_chat_result(request.session_id, request.user_input, request_id=request_id, answer=public,
-                                               source_versions={}):
+                                               source_versions=knowledge.source_versions(public)):
                         raise HTTPException(503, 'HISTORY_PERSISTENCE_FAILED')
                     return public
             except Exception as _lg_exc:
@@ -1350,7 +1507,8 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 '_build_user_prompt': _build_user_prompt,
                 '_model_dump': _model_dump,
             })
-        public = _project_v1_chat_response(core.payload, intent_name=core.intent_name)
+        public = _project_v1_chat_response(core.payload, intent_name=core.intent_name,
+            request_id=request.request_id)
         knowledge.validate_response(public)
         if request.sop_version and not public['response'].strip():
             raise HTTPException(502, 'Model tidak menghasilkan jawaban untuk SOP terpilih. Sumber dan sitasi tersedia, tetapi belum ada jawaban yang dapat ditampilkan.')

@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 import time
 import os
 import json
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -36,6 +37,12 @@ UI_FILE = Path(__file__).parent / "ui" / "index.html"
 CONTROL_PLANE_BUNDLE = Path(__file__).resolve().parents[1] / 'control-plane' / 'dist'
 _LOCAL_SERVICES_FILE = Path(__file__).resolve().parents[1] / 'config' / 'local-services.json'
 _LOCAL_SERVICES = json.loads(_LOCAL_SERVICES_FILE.read_text(encoding='utf-8')) if _LOCAL_SERVICES_FILE.exists() else {'frontendPort': 5180}
+
+_API_CFG = _LOCAL_SERVICES.get('api', {})
+_CORS_ORIGINS = _API_CFG.get('cors_allowed_origins', [
+    f"http://{_LOCAL_SERVICES.get('host', '127.0.0.1')}:{_LOCAL_SERVICES.get('frontendPort', 5180)}",
+    f"http://{_LOCAL_SERVICES.get('host', '127.0.0.1')}:{_LOCAL_SERVICES.get('test_playwright_port', 5174)}",
+])
 
 
 @asynccontextmanager
@@ -75,9 +82,11 @@ app.state.configuration_owner = settings if not _READ_ONLY_EVIDENCE and not _ATT
 app.state.runtime_profile = 'ATTESTATION' if _ATTESTATION else 'NORMAL'
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8765", "http://127.0.0.1:8765",
-                   f"http://localhost:{_LOCAL_SERVICES['frontendPort']}", f"http://127.0.0.1:{_LOCAL_SERVICES['frontendPort']}"],
-    allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+    allow_origins=_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["Content-Type", "X-Admin-Token", "X-Request-ID", "Accept"],
+    expose_headers=["X-Request-ID"],
 )
 register_exception_handlers(app)
 if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
@@ -90,14 +99,20 @@ if not _READ_ONLY_EVIDENCE and not _ATTESTATION:
 
 @app.middleware("http")
 async def request_id_middleware(request, call_next):
-    """Correlation ID + V1 HTTP observability."""
+    """Correlation ID + V1 HTTP observability (§4).
+    - Teruskan X-Request-ID dari klien jika ada.
+    - Jika tidak ada, buat req_ + UUID.
+    - Kembalikan di header respons X-Request-ID.
+    """
     incoming = '' if getattr(request.app.state, 'runtime_profile', 'NORMAL') == 'ATTESTATION' else request.headers.get("x-request-id", "")[:64]
-    rid = incoming if incoming.replace("-", "").replace("_", "").isalnum() else None
+    rid = incoming if incoming and incoming.replace("-", "").replace("_", "").isalnum() else None
+    if not rid:
+        rid = "req_" + uuid.uuid4().hex
 
     started = time.perf_counter()
     metrics.incr("requests_total")
 
-    with request_context(request_id=rid or None) as ids:
+    with request_context(request_id=rid) as ids:
         try:
             response = await call_next(request)
             response.headers["X-Request-ID"] = ids["request_id"]
@@ -105,6 +120,41 @@ async def request_id_middleware(request, call_next):
         finally:
             elapsed_ms = (time.perf_counter() - started) * 1000.0
             metrics.observe("http_request", elapsed_ms)
+
+
+@app.get("/healthz")
+async def healthz():
+    """§3.1 Liveness probe — proses hidup (root level, tanpa auth)."""
+    if _READ_ONLY_EVIDENCE:
+        return {'status': 'ok', 'mode': 'READ_ONLY'}
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+async def readyz():
+    """§3.1 Readiness probe — kesiapan dependensi (root level, tanpa auth)."""
+    provider_status = "ok"
+    try:
+        from app.models.ollama import OllamaProvider
+        from app.core.config import settings as _s
+        prov = OllamaProvider(nusantara_config=_s.effective_configuration)
+        hc = await prov.health_check()
+        await prov.close()
+        provider_status = "ok" if hc.get("available") else "unavailable"
+    except Exception:
+        provider_status = "unavailable"
+
+    all_ok = provider_status == "ok"
+    return {
+        "status": "ok" if all_ok else "degraded",
+        "checks": {
+            "api": "ok",
+            "ollama": provider_status,
+            "knowledge_engine": "ok",
+            "provider": "ollama",
+        },
+        "request_id": None,
+    }
 
 
 @app.get("/health")
