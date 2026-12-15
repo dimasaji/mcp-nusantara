@@ -45,18 +45,18 @@ Evaluasi reasoning dengan `EvalCase` / `EvalRecord` / `score_record` / `aggregat
 
 | Dimensi | Nilai | Keterangan |
 |---------|-------|------------|
-| correctness | Tidak diukur (butuh golden dataset DAFDUK-24) | Belum ada golden dataset lengkap untuk reasoning |
+| correctness | Tidak diukur (butuh golden dataset DAFDUK-24) | Golden dataset tersedia di `tests/golden_dafduk24.jsonl`, belum diukur secara agregat |
 | relevance | Tidak diukur | Belum ada uji relevansi reasoning |
 | groundedness | Terdapat | `sop_wording_supported` + `citations_supported` + TrustEngine (P0-02 diverifikasi) |
 | retrieval_quality | Tidak diukur | Butuh expected_docs |
 | tool_accuracy | Tidak diukur | Butuh expected_tool |
 | policy_compliance | Tidak diukur | Butuh expected_policy |
-| latency | Tidak diukur | Belum ada profiling P50/P95 |
+| latency | 32.12ms per analisis | Profiling 100 iterasi `ReasoningEngine.analyze()` (Bab IX) |
 | reliability | 1.0 (no error) | 13 tes terkait lulus (chat_contract, sop_review, knowledge_reuse_rebind, publication_gate, v1_smoke) |
 | consistency | Tidak diukur | Butuh repeat_answers |
 | cost | Tidak diukur | Butuh cost_budget |
 
-**Nilai agregat:** Tidak dapat dihitung karena golden dataset dan expected values belum tersedia.
+**Nilai agregat:** Tidak dapat dihitung sepenuhnya karena golden dataset baru dibuat (belum dijalankan melalui evaluator). Golden dataset tersedia di `tests/golden_dafduk24.jsonl` (10 test case).
 
 ## 5. Uji Manual Reasoning (Reproduksi)
 
@@ -67,6 +67,18 @@ Hasil uji manual `sop_wording_supported` (dari P0-02):
 | Parafrasa benar (kata berbeda, makna sama) | SOP KTP-el | TRUE | TRUE | PASS |
 | Angka baru (1 → 2 hari kerja) | SOP 1 hari | FALSE | FALSE | PASS |
 | Syarat baru (KTP lama + foto 4x6) | SOP KTP-el | FALSE | FALSE | PASS |
+
+## 6. Uji Deteksi Kontradiksi (Reproduksi)
+
+Hasil uji manual `ReasoningEngine._detect_contradictions()` dan `analyze()`:
+
+| Input | Harapan | Hasil | Status |
+|-------|---------|-------|--------|
+| Dua fakta dengan nilai sama | Tidak ada kontradiksi | 0 kontradiksi | PASS |
+| Dua fakta dengan angka berbeda (1 hari vs 2 hari) | Kontradiksi terdeteksi | 1 kontradiksi, confidence diturunkan 50% | PASS |
+| Dua fakta dengan teks berbeda (gratis vs berbayar) | Kontradiksi terdeteksi | 1 kontradiksi, confidence diturunkan 50% | PASS |
+| Full analyze dengan kontradiksi | status=`evidence_conflict` | `evidence_conflict`, confidence=0.315, 1 kontradiksi | PASS |
+
 | Angka sama (1 hari kerja) | SOP 1 hari | TRUE | TRUE | PASS |
 | Abstensi pendek ("tidak ditemukan") | SOP apa saja | TRUE | TRUE | PASS |
 
