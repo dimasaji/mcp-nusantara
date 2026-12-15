@@ -5,7 +5,7 @@ from urllib.parse import unquote
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from app.knowledge.excel_parser import parse_excel
+from app.knowledge.excel_parser import parse_excel, _OPENPYXL_AVAILABLE
 from app.knowledge.sop_review import SOPReview
 from app.knowledge.sop_metadata import SOPMetadata
 from app.security.auth import operator_id_from_token, require_admin
@@ -221,6 +221,8 @@ def create_knowledge_pipeline_router(run_sync):
             raise HTTPException(422, 'DOCUMENT_EMPTY')
         # Excel (.xlsx/.xls) diproses langsung oleh excel_parser tanpa ingestion pipeline
         if filename.lower().endswith(('.xlsx', '.xls')):
+            if not _OPENPYXL_AVAILABLE:
+                raise HTTPException(503, 'EXCEL_PARSER_UNAVAILABLE: openpyxl tidak terpasang')
             import tempfile
             from pathlib import Path
             suffix = Path(filename).suffix
