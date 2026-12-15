@@ -38,18 +38,18 @@ Prioritas: P0 (sistem tidak berjalan / loop / grounding salah / kebocoran data /
 - **Status:** TERIDENTIFIKASI (belum ditindaklanjuti, audit only)
 - **Commit Reference:** —
 
-### RC-003 — Overlap devcore vs developer_core
+### RC-003 — Overlap devcore vs developer_core (DITUTUP: komplementer, bukan duplikasi)
 - **Modul:** `app/devcore/`, `app/developer_core/`
 - **Deskripsi:** Dua package dengan konsep overlap (approval, execution, core, grounding, router, tools). Kemungkinan duplikasi fungsional.
-- **Root Cause:** Evolusi kode tanpa konsolidasi paket.
-- **Evidence:** `app/devcore/core.py` != `app/developer_core/engine.py` (beda); masing-masing memiliki `core.py`/`engine.py`, `grounding.py`, `router.py`, `tools.py`.
-- **Dampak:** Konsolusi sulit, konsumsi sumber daya, konsistensi mencurigai.
-- **Prioritas:** P1
-- **Solusi:** Audit fungsional lebih lanjut apakah komplementer atau duplikasi. Jika duplikasi, konsolidasikan secara incremental (Bab XVIII aturan 7, 13).
+- **Root Cause:** Evolusi kode tanpa konsolidasi paket — ternyata **bukan duplikasi**, melainkan komplementer.
+- **Evidence:** `app/devcore/` = DevCore (file ops/inspection, ringan), `app/developer_core/` = DeveloperCoreEngine (approval/execution/runtime, berat). Tidak ada bentrokan symbol. Kedua-duanya aktif diimpor modul berbeda.
+- **Dampak:** Tidak ada duplikasi konsumsi sumber daya; tidak perlu konsolidasi.
+- **Prioritas:** P1 (ditutup)
+- **Solusi:** Tidak ada tindakan. Dokumentasikan sebagai komplementer di peta arsitektur.
 - **File Terdampak:** Semua file di `app/devcore/` dan `app/developer_core/`
-- **Dependency:** `app/main.py` mengimpor `app.developer_core.graph_bridge`
-- **Test Case:** run_tests.py Phase 1-15 impor lulus (termasuk `app.developer_core.*`? verifikasi)
-- **Status:** NOT VERIFIED (perlu audit fungsional)
+- **Dependency:** `app/main.py` (tidak langsung), `app/api/routes.py` (developer_core), `app/api/inspection_preview.py` (devcore)
+- **Test Case:** run_tests.py Phase 1-15 impor lulus.
+- **Status:** DITUTUP (komplementer, bukan duplikasi)
 - **Commit Reference:** —
 
 ### RC-004 — grounding_result overwrite ke FALSE (Hermes)
