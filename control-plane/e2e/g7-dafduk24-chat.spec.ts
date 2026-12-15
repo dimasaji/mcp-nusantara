@@ -1,5 +1,5 @@
 /**
- * G7 Frontend acceptance — DAFDUK-24 citizen and operator chat flows.
+ * G7 Frontend Acceptance — DAFDUK-24 citizen and operator chat flows.
  *
  * Browser E2E against the official V1 runtime (FastAPI + Ollama IndoBERT).
  *
