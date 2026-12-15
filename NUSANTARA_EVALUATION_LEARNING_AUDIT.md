@@ -137,7 +137,7 @@ Test `test_p2_evaluation.py` (5 tes) lulus. Test `test_research_persistence.py` 
 
 | Gap | Dampak | Prioritas | Rekomendasi |
 |-----|--------|-----------|-------------|
-| Tidak ada golden dataset evaluasi lengkap | Tidak dapat menghitung metrik agregat (correctness, relevance, dll) secara objektif | P1 | Buat golden dataset DAFDUK-24 dengan expected_contains, expected_docs, expected_tool, expected_policy |
+| Tidak ada golden dataset evaluasi lengkap | **TERATASI** — `tests/golden_dafduk24.jsonl` (10 test case DAFDUK-24) | Tidak dapat menghitung metrik agregat (correctness, relevance, dll) secara objektif | P1 | Golden dataset dibuat di `tests/golden_dafduk24.jsonl`, siap digunakan oleh `evaluator.py` |
 | Citation accuracy tidak ada dimensi terpisah | Kesulitan memisahkan kesalahan sitasi dari groundedness umum | P2 | Pertimbangkan menambahkan dimensi citation accuracy terpisah (jika diperlukan) |
 | Completeness dan Naturalness tidak ada dimensi eksplisit | Kesulitan mengukur kelengkapan dan naturalitas jawaban | P2 | Pertimbangkan menambahkan dimensi (jika diperlukan) |
 | Fine-tuning tidak ada pipeline | Tidak ada fine-tuning (per Bab IX: jangan menyebut training jika hanya ingestion) | P2 | Tidak perlu tindakan kecuali terbukti diperlukan melalui evaluasi objektif |
