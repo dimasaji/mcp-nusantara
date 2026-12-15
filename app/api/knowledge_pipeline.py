@@ -5,6 +5,7 @@ from urllib.parse import unquote
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
+from app.knowledge.excel_parser import parse_excel
 from app.knowledge.sop_review import SOPReview
 from app.knowledge.sop_metadata import SOPMetadata
 from app.security.auth import operator_id_from_token, require_admin
@@ -218,6 +219,19 @@ def create_knowledge_pipeline_router(run_sync):
         raw = await request.body()
         if not raw:
             raise HTTPException(422, 'DOCUMENT_EMPTY')
+        # Excel (.xlsx/.xls) diproses langsung oleh excel_parser tanpa ingestion pipeline
+        if filename.lower().endswith(('.xlsx', '.xls')):
+            import tempfile
+            from pathlib import Path
+            suffix = Path(filename).suffix
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:
+                tmp.write(raw)
+                tmp_path = tmp.name
+            try:
+                result = parse_excel(tmp_path)
+                return {'status': 'READY', 'document_id': f'EXCEL-{result["file_sha256"][:16]}', 'filename': filename, 'parser': 'excel_parser', **result}
+            finally:
+                Path(tmp_path).unlink(missing_ok=True)
         try:
             return await run_sync(knowledge.intake_document, filename, raw, timeout_s=90)
         except HTTPException:
