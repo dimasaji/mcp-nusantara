@@ -58,7 +58,7 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 | NOT VERIFIED | Tersedia tapi belum diuji runtime | app/v2/*, app/api/v2_routes.py (dinonaktifkan) |
 
 ## 4. Duplikasi yang Ditemukan (bukti)
-1. `app/knowledge/production_kb.before_authority_patch.py` == `app/knowledge/production_kb.before_metadata_authority_patch.py` (identik, 26.297 bytes, `diff -q` exit 0).
+1. `app/knowledge/production_kb.before_authority_patch.py` == `app/knowledge/production_kb.before_metadata_authority_patch.py` (identik, 26.297 bytes) — **DIPINDAHKAN ke `archive/legacy/knowledge-backup/`** (tidak dihapus, keluar dari paket aktif) — DEPRECATED
 2. `app/knowledge/production_kb.before_authority_patch.py` != `app/knowledge/production_kb.py` (versi produksi vs backup).
 3. `app/knowledge/production_semantic_retriever.before_authority_hydration.py` adalah backup versi lama.
 4. `app/knowledge/schemas.py.backup-20261013-150417` adalah backup.
@@ -93,7 +93,7 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 Impor aktual terverifikasi melalui `run_tests.py` (Phase 1-15 imports lulus) dan pytest 43 tes lulus. Tidak ada impor yang gagal pada tes yang dijalankan.
 
 ## 10. File Cadangan / Backup (tidak dihapus per Bab XVIII aturan 5)
-Semua file `*.backup-*` dan `production_*.before_*.py` dipertahankan. Tidak ada file yang dihapus dalam audit ini.
+File cadangan yang masih dalam paket aktif: `*.backup-*`. File `production_*.before_*.py` dipindahkan ke `archive/legacy/knowledge-backup/` (dipertahankan, tidak lagi dalam paket aktif). Tidak ada file yang dihapus dalam audit ini.
 
 ## 11. Batasan Audit Fase 1
 Audit ini bersifat statis (struktur file + impor + tes yang sudah lulus). Verifikasi runtime lengkap (P50/P95 latency, PDF/Excel upload end-to-end, frontend terhubung backend) ditunda ke Fase 4 dan Fase 7 per Bab XXII.
