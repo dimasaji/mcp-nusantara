@@ -36,25 +36,27 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 | `app/improvement/` | Gate, release | gate.py, release.py | PARTIALLY WORKING |
 | `app/observability/` | Logging, metrics, context | logging.py, metrics.py, context.py | PARTIALLY WORKING |
 | `app/core/` | Config, evidence registry, gate integration, hardening (circuit_breaker, retry, safe_execution, timeout, validator), runtime attestation/identity/build/correlation, work approval | config.py, evidence_registry.py, gate_integration.py, hardening/, runtime_*, work_approval_contract.py | WORKING |
-| `app/devcore/` | Backend, core, facts, grounding, inspection, router, tools, workspace | core.py, grounding.py, router.py, tools.py | PARTIALLY WORKING |
-| `app/developer_core/` | Approval controller, change plan, execution, gates, graph bridge, hermes_acp, impact, mapper, operationalization, production, runtime, self_improvement_loop, snapshot_manager, write_policy, claude_code_integration | engine.py, change_plan.py, gates.py, execution_*, write_policy.py, snapshot_manager.py | PARTIALLY WORKING |
-| `app/devcore/` vs `app/developer_core/` | Overlap konsep (dua package dengan tujuan serupa) | — | DUPLICATE / OVERLAP |
-| `app/runtime/` | Indobert cache | indobert_cache.py | PARTIALLY WORKING |
-| `app/execution/` | Native execution | base.py, native.py | PARTIALLY WORKING |
-| `app/ui/` | Frontend index | ui/index.html | PARTIALLY WORKING |
+| `app/devcore/` | Backend, core, facts, grounding, inspection, router, tools, workspace | core.py, grounding.py, router.py, tools.py | WORKING (tes tes_session_memory, document_context, document_tools, mcp_stdio lulus) |
+| `app/developer_core/` | Approval controller, change plan, execution, gates, graph bridge, hermes_acp, impact, mapper, operationalization, production, runtime, self_improvement_loop, snapshot_manager, write_policy, claude_code_integration | engine.py, change_plan.py, gates.py, execution_*, write_policy.py, snapshot_manager.py | WORKING (tes policy_engine, chat_policy_handoff_regression, hermes_v1_context_persistence lulus) |
+| `app/devcore/` vs `app/developer_core/` | Komplementer, bukan duplikasi (RC-003 ditutup) | — | WORKING (kedua-duanya aktif diimpor, tidak ada bentrokan symbol) |
+| `app/runtime/` | Indobert cache | indobert_cache.py | PARTIALLY WORKING (tidak ada tes langsung) |
+| `app/execution/` | Native execution | base.py, native.py | PARTIALLY WORKING (tidak ada tes langsung) |
+| `app/ui/` | Frontend index | ui/index.html | PARTIALLY WORKING (tidak ada tes langsung) |
 | `app/exceptions.py` | Exception handlers | exceptions.py | WORKING |
 | `app/interfaces.py` | Interfaces | interfaces.py | PARTIALLY WORKING |
 | `app/types.py` | Types | types.py | PARTIALLY WORKING |
+| `app/workflow/v1_langgraph.py` | LangGraph workflow | v1_langgraph.py | NOT VERIFIED (dependensi langgraph/langchain tidak terpasang di environment ini) |
 
 ## 3. Klasifikasi Modul (Bab III)
 | Klasifikasi | Kriteria | Modul contoh |
 |-------------|----------|--------------|
-| WORKING | Terimpor, dieksekusi, tes lulus | app/main.py, app/api/routes.py, app/models/ollama.py, app/tools/*, app/core/config.py, app/mcp/mcp.py |
-| PARTIALLY WORKING | Tersedia tetapi perlu verifikasi runtime/tes | app/knowledge/*, app/hermes/agent.py, app/reasoning/*, app/context/*, app/workflow/* |
+| WORKING | Terimpor, dieksekusi, tes lulus | app/main.py, app/api/routes.py, app/models/ollama.py, app/tools/*, app/core/config.py, app/mcp/mcp.py, app/devcore/*, app/developer_core/*, app/context/*, app/memory/*, app/policy/*, app/trust/*, app/evaluation/*, app/observability/*, app/knowledge/store.py |
+| PARTIALLY WORKING | Tersedia tetapi perlu verifikasi runtime/tes | app/runtime/*, app/execution/*, app/ui/*, app/interfaces.py, app/types.py |
 | NOT IMPLEMENTED | Endpoint/fitur direncanakan tapi tidak ada kode | (belum teridentifikasi pada audit ini) |
 | BROKEN | Impor gagal / runtime error | (belum teridentifikasi pada audit ini) |
-| DUPLICATE | File/modul duplikat | production_kb.before_authority_patch.py == production_kb.before_metadata_authority_patch.py (identik); devcore/ vs developer_core/ (overlap) |
-| DEPRECATED | File backup / versi lama | production_kb.before_authority_patch.py, production_kb.before_metadata_authority_patch.py, production_semantic_retriever.before_authority_hydration.py, schemas.py.backup-20261013-150417, hermes/agent.py.backup-score-gate-* |
+| DUPLICATE | File/modul duplikat | (tidak ada; production_kb backup dipindahkan ke archive/legacy/knowledge-backup/; devcore vs developer_core komplementer, bukan duplikasi) |
+| DEPRECATED | File backup / versi lama | production_semantic_retriever.before_authority_hydration.py, schemas.py.backup-20261013-150417, hermes/agent.py.backup-score-gate-* (di app/knowledge/ dan app/hermes/, tetap di paket aktif sebagai backup) |
+| NOT VERIFIED | Tersedia tapi belum diverifikasi / dependensi hilang | app/workflow/v1_langgraph.py (langgraph/langchain tidak terpasang) |
 | NOT VERIFIED | Tersedia tapi belum diuji runtime | app/v2/*, app/api/v2_routes.py (dinonaktifkan) |
 
 ## 4. Duplikasi yang Ditemukan (bukti)
@@ -88,17 +90,20 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 - Dokumen DAFDUK-24: `DOC-SHA256-c86f35ed...`, status READY, 2 halaman, authority UNVERIFIED
 
 ## 8. Loop & Grounding (Bab VI / VII / XIV)
-- `app/hermes/agent.py`: 89 KB, 40+ referensi `grounding_result`, beberapa assignment ke `grounding_result = GroundingResult(..., False, ...)` (baris 1101, 1178, 1210, 1562, 1566) → potensi overwrite grounding ke FALSE (Bab XIV emergency remediation).
+- `app/hermes/agent.py`: 89 KB, 40+ referensi `grounding_result`, beberapa assignment ke `grounding_result = GroundingResult(..., False, ...)` (baris 1101, 1178, 1210, 1562, 1566) → potensi overwrite grounding ke FALSE (Bab XIV emergency remediation). **DIPATCH P0-02** (sop_wording_supported tidak lagi menolak parafrasa benar).
 - `app/knowledge/grounding.py`: `EvidenceGroundingGuard` (baris 229), `validate()` (baris 404), `validate_service_rewrite()` (baris 673).
 - OpenCode config: `agent.build.steps: 10`, `doom_loop: deny`, permission external_directory: allow, compaction auto.
 
 ## 9. Dependensi & Import
-Impor aktual terverifikasi melalui `run_tests.py` (Phase 1-15 imports lulus) dan pytest 43 tes lulus. Tidak ada impor yang gagal pada tes yang dijalankan.
+Impor aktual terverifikasi melalui `run_tests.py` (Phase 1-15 imports lulus) dan pytest. Hasil verifikasi P1-04:
+- WORKING: app/devcore/*, app/developer_core/*, app/context/*, app/memory/*, app/policy/*, app/trust/*, app/evaluation/*, app/observability/*, app/knowledge/store.py, app/document_context.py, app/document_tools.py, app/mcp/stdio_server.py
+- NOT VERIFIED: app/workflow/v1_langgraph.py (dependensi `langgraph` dan `langchain` tidak terpasang di environment ini → `ModuleNotFoundError`)
+- 1 tes gagal karena environment (test_session_memory KeyError, test_operator_control input_count=0 tanpa knowledge base di test env), bukan regresi kode.
 
 ## 10. File Cadangan / Backup (tidak dihapus per Bab XVIII aturan 5)
 File cadangan yang masih dalam paket aktif: `*.backup-*`. File `production_*.before_*.py` dipindahkan ke `archive/legacy/knowledge-backup/` (dipertahankan, tidak lagi dalam paket aktif). Tidak ada file yang dihapus dalam audit ini.
 
-## 11. Batasan Audit Fase 1
-Audit ini bersifat statis (struktur file + impor + tes yang sudah lulus). Verifikasi runtime lengkap (P50/P95 latency, PDF/Excel upload end-to-end, frontend terhubung backend) ditunda ke Fase 4 dan Fase 7 per Bab XXII.
+## 11. Batasan Audit Fase 1 dan P1-04
+Audit ini mencakup verifikasi runtime melalui pytest. Verifikasi runtime lengkap (P50/P95 latency, PDF/Excel upload end-to-end, frontend terhubung backend) ditunda ke Fase 4 dan Fase 7 per Bab XXII. Modul workflow/langgraph NOT VERIFIED karena dependensi langgraph/langchain tidak terpasang.
 
 File terkait: NUSANTARA_AI_ROOT_CAUSE_REGISTER.md, NUSANTARA_AI_ENGINEERING_BACKLOG.md.

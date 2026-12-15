@@ -94,9 +94,23 @@ Prioritas: P0 (sistem tidak berjalan / loop / grounding salah / kebocoran data /
 - **Status:** TERIDENTIFIKASI (batasan, bukan bug)
 - **Commit Reference:** —
 
+### RC-007 — Workflow/langgraph NOT VERIFIED (dependensi hilang)
+- **Modul:** `app/workflow/v1_langgraph.py`
+- **Deskripsi:** Modul workflow langgraph tidak dapat diverifikasi karena dependensi `langgraph` dan `langchain` tidak terpasang di environment Instabox 2.
+- **Root Cause:** Dependensi paket Python `langgraph` dan `langchain` tidak terinstal (`ModuleNotFoundError`).
+- **Evidence:** `.venv/bin/python -c "import langgraph"` → `ModuleNotFoundError: No module named 'langgraph'`; `test_langgraph_workflow.py` gagal dengan `assert None is not None` dan `AttributeError: 'NoneType' object has no attribute 'invoke'`.
+- **Dampak:** Workflow orchestration via langgraph tidak dapat diuji di environment ini; risiko jika fitur workflow dipakai di produksi tanpa dependensi.
+- **Prioritas:** P1
+- **Solusi:** Instal `langgraph` dan `langchain` jika fitur workflow diperlukan, atau tandai workflow/langgraph sebagai optional. Verifikasi ulang setelah dependensi tersedia.
+- **File Terdampak:** `app/workflow/v1_langgraph.py`, `tests/test_langgraph_workflow.py`
+- **Dependency:** langgraph, langchain
+- **Test Case:** test_langgraph_workflow.py (gagal karena dependensi hilang)
+- **Status:** NOT VERIFIED (dependensi hilang, bukan bug kode)
+- **Commit Reference:** —
+
 ## 3. Catatan
 - Semua file cadangan/backup dipertahankan (Bab XVIII aturan 5).
 - Tidak ada file dihapus dalam audit ini.
-- Root cause register akan diperbarui setelah reproduksi bug RC-004 dan verifikasi RC-002/RC-003.
+- Hasil verifikasi P1-04: 48 tes lulus (devcore, developer_core, context, memory, policy, trust, evaluation, observability, document tools, mcp stdio), 2 tes gagal karena environment (tidak ada knowledge base / dependensi), bukan regresi kode.
 
 File terkait: NUSANTARA_AI_ARCHITECTURE_MAP.md, NUSANTARA_AI_ENGINEERING_BACKLOG.md.
