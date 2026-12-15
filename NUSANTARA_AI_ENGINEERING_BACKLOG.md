@@ -21,8 +21,8 @@ Status: FASE 1 — AUDIT ONLY (backlog awal, urutan eksekusi per Bab XXII)
 
 | ID | Masalah | Aksi | File Terdampak | Status | Estimasi |
 |----|---------|------|----------------|--------|----------|
-| P1-01 | Duplicate knowledge module `production_kb` backup | Pindahkan file cadangan ke direktori cadangan terpisah atau tandai DEPRECATED; pastikan impor hanya ke `production_kb.py` | `app/knowledge/production_kb.before_authority_patch.py`, `app/knowledge/production_kb.before_metadata_authority_patch.py` | TERIDENTIFIKASI (belum ditindaklanjuti) | 1 siklus |
-| P1-02 | Overlap `app/devcore/` vs `app/developer_core/` | Audit fungsional apakah komplementer atau duplikasi; konsolidasikan incremental jika duplikasi | Semua file di `app/devcore/` dan `app/developer_core/` | NOT VERIFIED | 2–3 siklus |
+| P1-01 | Duplicate knowledge module `production_kb` backup | Pindahkan file cadangan ke direktori cadangan terpisah atau tandai DEPRECATED; pastikan impor hanya ke `production_kb.py` | `app/knowledge/production_kb.before_authority_patch.py`, `app/knowledge/production_kb.before_metadata_authority_patch.py` | SELESAI (dipindahkan ke `archive/legacy/knowledge-backup/`, tidak dihapus) | — |
+| P1-02 | Overlap `app/devcore/` vs `app/developer_core/` | Audit fungsional apakah komplementer atau duplikasi; konsolidasikan incremental jika duplikasi | Semua file di `app/devcore/` dan `app/developer_core/` | DITUTUP (komplementer, bukan duplikasi; RC-003 ditutup) | — |
 | P1-03 | Model variant Nemotron hanya `low` | Tetap `low` sebagai utama; evaluasi apakah perlu variant lebih tinggi setelah uji terpisah; Ollama cadangan lokal | `/data/home/.config/opencode/opencode.json` | TERIDENTIFIKASI (batasan, bukan bug) | Evaluasi |
 | P1-04 | Klasifikasi modul yang NOT VERIFIED | Verifikasi runtime modul yang ditandai PARTIALLY WORKING / NOT VERIFIED di peta arsitektur | Semua modul yang belum diverifikasi | BELUM DIMULAI | Berjalan |
 | P1-05 | Regression test lengkap | Jalankan seluruh test suite mcp-nusantara (selain yang sudah lulus) | `tests/` | 43 tes lulus (subset); sisa belum dijalankan | 1–2 siklus |

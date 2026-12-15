@@ -63,7 +63,10 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 3. `app/knowledge/production_semantic_retriever.before_authority_hydration.py` adalah backup versi lama.
 4. `app/knowledge/schemas.py.backup-20261013-150417` adalah backup.
 5. `app/hermes/agent.py.backup-score-gate-20261013-151720` adalah backup.
-6. Overlap konsep antara `app/devcore/` dan `app/developer_core/` (kedua-duanya menangani approval, execution, core, grounding, router, tools) — perlu klasifikasi lebih lanjut apakah benar-benar duplikasi fungsional atau komplementer.
+6. Overlap konsep antara `app/devcore/` dan `app/developer_core/` — **TIDAK duplikasi** (ditutup RC-003): komplementer dan keduanya aktif diimpor.
+   - `app/devcore/` (DevCore): backend, core, grounding, inspection, router, tools, workspace. Dipakai `inspection_preview.py`, `v2_routes.py`, `verify_docker_runtime.py`, `integration/agent_with_devcore.py`.
+   - `app/developer_core/` (DeveloperCoreEngine): engine, graph_bridge, runtime, mapper, impact, approval, execution, change_plan, write_policy. Dipakai `routes.py`, `control_plane.py`, dan semua gate scripts.
+   - Tidak ada bentrokan symbol (devcore: DevCore/RegistryBackend/...; developer_core: DeveloperCoreEngine/GraphifyBridge/...).
 
 ## 5. FastAPI Endpoints (tertera di app/api/routes.py)
 - `GET /health`, `GET /v1/health`
