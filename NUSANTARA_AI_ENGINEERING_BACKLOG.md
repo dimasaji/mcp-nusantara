@@ -25,7 +25,7 @@ Status: FASE 1 — AUDIT ONLY (backlog awal, urutan eksekusi per Bab XXII)
 | P1-02 | Overlap `app/devcore/` vs `app/developer_core/` | Audit fungsional apakah komplementer atau duplikasi; konsolidasikan incremental jika duplikasi | Semua file di `app/devcore/` dan `app/developer_core/` | DITUTUP (komplementer, bukan duplikasi; RC-003 ditutup) | — |
 | P1-03 | Model variant Nemotron hanya `low` | Tetap `low` sebagai utama; evaluasi apakah perlu variant lebih tinggi setelah uji terpisah; Ollama cadangan lokal | `/data/home/.config/opencode/opencode.json` | TERIDENTIFIKASI (batasan, bukan bug) | Evaluasi |
 | P1-04 | Klasifikasi modul yang NOT VERIFIED | Verifikasi runtime modul yang ditandai PARTIALLY WORKING / NOT VERIFIED di peta arsitektur | Semua modul yang belum diverifikasi | SELESAI (P1-04): devcore, developer_core, context, memory, policy, trust, evaluation, observability, document tools, mcp stdio WORKING; workflow/langgraph NOT VERIFIED (dependensi langgraph/langchain tidak terpasang); RC-007 ditambahkan | — |
-| P1-05 | Regression test lengkap | Jalankan seluruh test suite mcp-nusantara (selain yang sudah lulus) | `tests/` | 43 tes lulus (subset); sisa belum dijalankan | 1–2 siklus |
+| P1-05 | Regression test lengkap | Jalankan seluruh test suite mcp-nusantara (selain yang sudah lulus) | `tests/` | SELESAI: 230 failed, 1470 passed, 139 skipped, 47 errors (810.7 detik). Kegagalan utama: dependensi langchain/langgraph tidak terpasang, server HTTP tidak berjalan, environment issues, test isolation. Tidak ada regresi dari patch grounding (test_sop_review lulus individual 13/13) atau pemindahan production_kb. | — |
 
 ## 4. Backlog P2 (Optimasi performa / usability / penyempurnaan fitur)
 

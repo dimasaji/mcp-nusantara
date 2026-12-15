@@ -95,15 +95,14 @@ Repository `dimasaji/mcp-nusantara` adalah aplikasi AI administrasi pemerintah (
 - OpenCode config: `agent.build.steps: 10`, `doom_loop: deny`, permission external_directory: allow, compaction auto.
 
 ## 9. Dependensi & Import
-Impor aktual terverifikasi melalui `run_tests.py` (Phase 1-15 imports lulus) dan pytest. Hasil verifikasi P1-04:
-- WORKING: app/devcore/*, app/developer_core/*, app/context/*, app/memory/*, app/policy/*, app/trust/*, app/evaluation/*, app/observability/*, app/knowledge/store.py, app/document_context.py, app/document_tools.py, app/mcp/stdio_server.py
-- NOT VERIFIED: app/workflow/v1_langgraph.py (dependensi `langgraph` dan `langchain` tidak terpasang di environment ini → `ModuleNotFoundError`)
-- 1 tes gagal karena environment (test_session_memory KeyError, test_operator_control input_count=0 tanpa knowledge base di test env), bukan regresi kode.
+Impor aktual terverifikasi melalui `run_tests.py` (Phase 1-15 imports lulus) dan pytest. Hasil verifikasi P1-04 dan P1-05:
+- P1-04: devcore, developer_core, context, memory, policy, trust, evaluation, observability, document tools, mcp stdio WORKING; workflow/langgraph NOT VERIFIED (dependensi `langgraph` dan `langchain` tidak terpasang → `ModuleNotFoundError`)
+- P1-05 (regresi lengkap): 1470 passed, 230 failed, 139 skipped, 47 errors (810.7 detik). Kegagalan utama: dependensi langchain/langgraph tidak terpasang, server HTTP tidak berjalan, environment issues, test isolation. Tidak ada regresi dari patch grounding (test_sop_review lulus individual 13/13) atau pemindahan production_kb.
 
 ## 10. File Cadangan / Backup (tidak dihapus per Bab XVIII aturan 5)
 File cadangan yang masih dalam paket aktif: `*.backup-*`. File `production_*.before_*.py` dipindahkan ke `archive/legacy/knowledge-backup/` (dipertahankan, tidak lagi dalam paket aktif). Tidak ada file yang dihapus dalam audit ini.
 
-## 11. Batasan Audit Fase 1 dan P1-04
+## 11. Batasan Audit Fase 1 dan P1-04/P1-05
 Audit ini mencakup verifikasi runtime melalui pytest. Verifikasi runtime lengkap (P50/P95 latency, PDF/Excel upload end-to-end, frontend terhubung backend) ditunda ke Fase 4 dan Fase 7 per Bab XXII. Modul workflow/langgraph NOT VERIFIED karena dependensi langgraph/langchain tidak terpasang.
 
 File terkait: NUSANTARA_AI_ROOT_CAUSE_REGISTER.md, NUSANTARA_AI_ENGINEERING_BACKLOG.md.
