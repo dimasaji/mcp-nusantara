@@ -11,7 +11,8 @@ from typing import Any, Callable
 from app.rag.store import tokenize
 
 DIMENSIONS = ("correctness", "relevance", "groundedness", "retrieval_quality", "tool_accuracy",
-              "policy_compliance", "latency", "reliability", "consistency", "cost")
+              "policy_compliance", "latency", "reliability", "consistency", "cost",
+              "completeness", "naturalness")
 
 
 @dataclass
@@ -24,6 +25,8 @@ class EvalCase:
     expected_tool: str | None = None      # None = tidak dinilai; "none" = harus tanpa tool
     expected_policy: str | None = None
     requires_evidence: bool = False
+    expected_complete: list[str] = field(default_factory=list)  # komponen yang harus ada dalam jawaban
+    naturalness_expect: str | None = None  # "conversational" | "formal" | "simple"
 
 
 @dataclass
@@ -38,6 +41,8 @@ class EvalRecord:
     error: bool = False
     cost: float = 0.0
     repeat_answers: list[str] = field(default_factory=list)
+    completeness_components_found: list[str] = field(default_factory=list)
+    naturalness_score: float | None = None
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -73,7 +78,46 @@ def score_record(case: EvalCase, rec: EvalRecord, *, latency_target_ms: float = 
         s["consistency"] = norm.most_common(1)[0][1] / len(rec.repeat_answers)
     if cost_budget:
         s["cost"] = 1.0 if rec.cost <= 0 else min(1.0, cost_budget / rec.cost)
+    if case.expected_complete:
+        found = [c for c in case.expected_complete if c.casefold() in ans]
+        rec.completeness_components_found = found
+        s["completeness"] = len(found) / len(case.expected_complete)
+    else:
+        s["completeness"] = None
+    if case.naturalness_expect:
+        rec.naturalness_score = _score_naturalness(rec.answer, case.naturalness_expect)
+        s["naturalness"] = rec.naturalness_score
+    else:
+        s["naturalness"] = None
     return s
+
+
+def _score_naturalness(answer: str, expect: str) -> float:
+    """Skor naturalness sederhana: 1.0 = natural, 0.0 = terasa robotic/template."""
+    if not answer or not answer.strip():
+        return 0.0
+    a = answer.strip()
+    score = 1.0
+    # Penalti jika terlalu pendek (hanya kata tunggal)
+    if len(a.split()) < 3:
+        score -= 0.3
+    # Penalti jika mengandung kata template AI
+    template_markers = [
+        "seperti yang telah disebutkan",
+        "berdasarkan informasi yang tersedia",
+        "sebagai model bahasa",
+        "saya adalah model",
+        "tidak dapat memberikan",
+        "mohon maaf",
+    ]
+    for marker in template_markers:
+        if marker in a.casefold():
+            score -= 0.2
+    # Bonus jika ada kalimat penutup yang natural
+    closers = ["semoga membantu", "jika ada pertanyaan", "terima kasih", "silakan"]
+    if any(c in a.casefold() for c in closers):
+        score += 0.1
+    return max(0.0, min(1.0, score))
 
 
 def aggregate(scores: list[dict[str, float | None]]) -> dict[str, float | None]:

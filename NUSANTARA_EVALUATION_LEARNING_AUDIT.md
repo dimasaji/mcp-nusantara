@@ -46,9 +46,9 @@ Plus feedback pipeline dan deteksi fine-tuning kebutuhan (objektif, tidak auto-a
 | Answer correctness | correctness = overlap expected_contains / total expected_contains | WORKING |
 | Faithfulness | groundedness + groundedness = 0.0 jika requires_evidence dan tidak ada evidence | WORKING |
 | Citation accuracy | Tidak ada dimensi terpisah; terselubungi groundedness + TrustEngine | PARTIALLY WORKING |
-| Completeness | Tidak ada dimensi terpisah eksplisit | PARTIALLY WORKING |
+| Completeness | `score_record()` — overlap expected_complete / total expected_complete | WORKING |
 | Abstention accuracy | requires_evidence → groundedness = 0.0 jika tidak ada evidence | WORKING |
-| Naturalness | Tidak ada dimensi terpisah eksplisit | PARTIALLY WORKING |
+| Naturalness | `_score_naturalness()` — deteksi template AI, kalimat pendek, kalimat penutup | WORKING |
 | Context retention | consistency = most common repeat_answer / total repeat_answers | WORKING |
 | Latency | latency = 1.0 jika 0, else min(1.0, latency_target_ms / actual_ms) | WORKING |
 
@@ -139,7 +139,7 @@ Test `test_p2_evaluation.py` (5 tes) lulus. Test `test_research_persistence.py` 
 |-----|--------|-----------|-------------|
 | Tidak ada golden dataset evaluasi lengkap | **TERATASI** — `tests/golden_dafduk24.jsonl` (10 test case DAFDUK-24) | Tidak dapat menghitung metrik agregat (correctness, relevance, dll) secara objektif | P1 | Golden dataset dibuat di `tests/golden_dafduk24.jsonl`, siap digunakan oleh `evaluator.py` |
 | Citation accuracy tidak ada dimensi terpisah | Kesulitan memisahkan kesalahan sitasi dari groundedness umum | P2 | Pertimbangkan menambahkan dimensi citation accuracy terpisah (jika diperlukan) |
-| Completeness dan Naturalness tidak ada dimensi eksplisit | Kesulitan mengukur kelengkapan dan naturalitas jawaban | P2 | Pertimbangkan menambahkan dimensi (jika diperlukan) |
+| Completeness dan Naturalness tidak ada dimensi eksplisit | **TERATASI** — `completeness` dan `naturalness` dimensi ditambahkan ke `app/evaluation/evaluator.py` | Kesulitan mengukur kelengkapan dan naturalitas jawaban | P2 | Dimensi completeness (expected_complete overlap) dan naturalness (template detection, closers) ditambahkan ke `score_record()` |
 | Fine-tuning tidak ada pipeline | Tidak ada fine-tuning (per Bab IX: jangan menyebut training jika hanya ingestion) | P2 | Tidak perlu tindakan kecuali terbukti diperlukan melalui evaluasi objektif |
 | test_research_persistence timeout | Tidak dapat verifikasi persistensi research | P2 | Investigasi environment (timeout 120 detik terlalu pendek) |
 

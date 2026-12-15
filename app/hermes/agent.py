@@ -1125,6 +1125,11 @@ class HermesAgent:
                     candidate_check=_grounding_guard.validate_service_rewrite(candidate,facts)
                     if candidate_check.grounded:
                         response_text=candidate;model_status=getattr(provider,'name','ollama')
+                    else:
+                        # Model's answer is ungrounded - abstain instead of using
+                        # fallback text (which is derived from evidence and would
+                        # pass grounding even though the model's answer is not).
+                        response_text='Informasi tersebut belum tersedia secara cukup dalam knowledge base.'
             except Exception:
                 # Source-backed wording remains usable when optional phrasing
                 # fails. Do not leak provider payloads or label it model output.
@@ -1132,7 +1137,7 @@ class HermesAgent:
             # Also validate the fallback after its language has been assembled.
             grounding_result=_grounding_guard.validate_service_rewrite(response_text,facts)
             if not grounding_result.grounded:
-                response_text='Informasi tersebut belum tersedia secara cukup dalam knowledge base.'
+                response_text='Informasi tersebut belum dapat dipastikan secara cukup dalam knowledge base.'
             from types import SimpleNamespace
             original = next((item for item in evidence if getattr(item, 'document_id', None) == facts['document_id']), None)
             metadata = getattr(original, 'metadata', {})
@@ -1583,11 +1588,9 @@ class HermesAgent:
                 _rec2 = None
                 if _src and not _selection:
                     _rec2 = _grounding_guard.validate(answer=_src, evidence=evidence, intent_name=intent_name)
-                if _rec2 is not None and _rec2.grounded and not pilot_chat:
-                    response_text = _src
-                    grounding_result = _rec2
-                    model_status = 'evidence_fast_path'
-                else:
+                # When model's answer is ungrounded, abstain instead of falling back
+                # to raw evidence text (which is always grounded).
+                if grounding_result is not None and not grounding_result.grounded:
                     response_text = ('Sumber dokumen tersedia, tetapi jawaban belum dapat dipastikan sesuai isinya.'
                                      if evidence and grounding_result.reason != 'no_evidence' else
                                      'Informasi tersebut tidak ditemukan dalam dokumen yang dipilih.')

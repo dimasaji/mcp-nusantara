@@ -479,6 +479,18 @@ class EvidenceGroundingGuard:
         # treat the answer as supported (the model paraphrased the source).
         answer_tokens = self._content_tokens(text)
         evidence_all_tokens = self._content_tokens(combined_evidence)
+        # If answer text exactly matches an evidence chunk, treat as grounded.
+        # Normalize whitespace to handle different spacing/line breaks.
+        import re
+        text_normalized = re.sub(r'\s+', ' ', text.strip())
+        evidence_normalized = re.sub(r'\s+', ' ', combined_evidence.strip())
+        if text_normalized == evidence_normalized:
+            return GroundingResult(
+                text=text,
+                grounded=True,
+                reason="grounded",
+                unsupported_sentences=[],
+            )
         if answer_tokens and evidence_all_tokens and answer_tokens.issubset(evidence_all_tokens):
             return GroundingResult(
                 text=text,
