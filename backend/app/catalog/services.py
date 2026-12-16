@@ -115,6 +115,10 @@ class SourceInventoryService:
 
         Diperbolehkan hanya setelah migrasi skema disetujui.
         """
+        # Track (content_id, source_filename) untuk menghindari duplikasi
+        # saat beberapa record memiliki SHA-256 dan nama file yang sama.
+        added_source_pairs: set[tuple[str, str]] = set()
+
         for rec in records:
             content = self.repo.get_content_by_sha256(rec["content_sha256"])
             if content is None:
@@ -131,6 +135,14 @@ class SourceInventoryService:
                 content = self.repo.get_content_by_sha256(rec["content_sha256"])
             assert content is not None
             content_id = content["content_id"]
+
+            # Hanya tambah source file jika kombinasi (content_id, source_filename)
+            # belum ada — mencegah duplikasi saat inventory mengembalikan
+            # beberapa record dengan SHA-256 dan nama file yang sama.
+            pair = (content_id, rec["source_filename"])
+            if pair in added_source_pairs:
+                continue
+            added_source_pairs.add(pair)
 
             source_id = _new_id()
             self.repo.add_source_file(
