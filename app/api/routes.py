@@ -271,18 +271,28 @@ def _project_v1_chat_response(
         # Raw chunk text is internal source material; never release publicly.
         # Citation metadata (document_id, title, score, pages, block_ids)
         # is projected instead.
+        # item can be dict (from Hermes agent) or Evidence object (Pydantic model
+        # from kb.search_knowledge). Support both access patterns.
         chunk = ""
-        pages = item.get("pages") or []
+        if isinstance(item, dict):
+            pages = item.get("pages") or []
+            block_ids = item.get("block_ids") or []
+            document_id = str(item.get("document_id") or "")
+            title = str(item.get("title") or "")
+            score = float(item.get("score") or 0.0)
+        else:
+            pages = getattr(item, 'pages', None) or []
+            block_ids = getattr(item, 'block_ids', None) or []
+            document_id = str(getattr(item, 'document_id', '') or "")
+            title = str(getattr(item, 'title', '') or "")
+            score = float(getattr(item, 'score', 0.0) or 0.0)
         pages = [p for p in pages if isinstance(p, int) and p >= 1][:100]
-        block_ids = item.get("block_ids") or []
-        document_id = str(item.get("document_id") or "")
-        title = str(item.get("title") or "")
         evidence_items.append(
             _PublicChatEvidence(
                 document_id=document_id,
                 title=title,
                 chunk=chunk,
-                score=float(item.get("score") or 0.0),
+                score=score,
                 pages=pages,
                 block_ids=block_ids,
             )

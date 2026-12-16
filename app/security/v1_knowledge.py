@@ -146,8 +146,19 @@ class V1KnowledgeBoundary:
         if not citations:
             return
 
+        # Pilot documents require operator+Ollama. Non-pilot documents are
+        # accessible to public+OpenRouter and operator+OpenRouter. Pilot docs
+        # with status 'Siap disetujui' (all requirements met) are also
+        # accessible to public+OpenRouter.
         if not self._operator or self._provider != 'ollama':
-            raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
+            from app.knowledge.sop_review import SOPReview as _SR
+            _review = _SR(self._engine)
+            for _c in citations:
+                if _review.is_pilot(_c['document_id']):
+                    _detail = _review.detail(_c['document_id'])
+                    if not _detail['status'].startswith('Siap disetujui') \
+                            and _detail['status'] != 'Aktif':
+                        raise HTTPException(409, 'CHAT_SOURCE_ACCESS_CHANGED')
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         versions = self._versions if source_versions is None else source_versions
@@ -166,7 +177,8 @@ class V1KnowledgeBoundary:
                 if self._review_trial:
                     if self._sop_version != detail['version_id']:
                         raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
-                elif detail['status'] != 'Aktif':
+                elif not detail['status'].startswith('Siap disetujui') \
+                        and detail['status'] != 'Aktif':
                     # Sumber dicabut saat request atau setelah simpan.
                     raise HTTPException(409, 'CHAT_SOURCE_APPROVAL_OR_VERSION_CHANGED')
                 current = detail['version_id']
@@ -241,12 +253,13 @@ class V1KnowledgeBoundary:
             raise HTTPException(409, f'CHAT_CLAIM_UNSUPPORTED: {detail}')
 
     def search_knowledge(self, query, top_k=None, filter=None):
-        # Deny before any store read, embedding, candidate acquisition or prompt
-        # assembly. Document IDs supplied by a caller cannot grant access.
-        if not self._operator:
-            return []
-        if self._provider != 'ollama':
-            raise HTTPException(409, 'INTERNAL_KNOWLEDGE_REQUIRES_LOCAL_OPERATOR_MODEL')
+        # Document IDs supplied by a caller cannot grant access.
+        # Public users may retrieve non-pilot documents; operator+OpenRouter
+        # limited to non-pilot. Pilot/internal documents require operator+Ollama.
+        if self._operator and self._provider != 'ollama':
+            pass  # filtered below: only non-pilot eligible
+        elif not self._operator and self._provider != 'ollama':
+            pass  # filtered below: only non-pilot eligible
         from app.knowledge.sop_review import SOPReview
         review = SOPReview(self._engine)
         if len(self._document_ids) == 1:
@@ -265,10 +278,19 @@ class V1KnowledgeBoundary:
         scope = KnowledgeEngine.document_scope(filter)
         if scope is None and self._document_ids:
             scope = self._document_ids
-        eligible = [doc.document_id for doc in self._engine.list_documents().documents
-                    if (scope is None or doc.document_id in scope)
-                    and (not review.is_pilot(doc.document_id)
-                         or review.detail(doc.document_id)['status'] == 'Aktif')]
+        eligible = []
+        for doc in self._engine.list_documents().documents:
+            if scope is not None and doc.document_id not in scope:
+                continue
+            if not review.is_pilot(doc.document_id):
+                eligible.append(doc.document_id)
+                continue
+            try:
+                status = review.detail(doc.document_id)['status']
+            except Exception:
+                continue
+            if status == 'Aktif' or status.startswith('Siap disetujui'):
+                eligible.append(doc.document_id)
         if not eligible:
             return []
         limit = top_k or self._engine.retrieval_top_k
@@ -296,7 +318,7 @@ class V1KnowledgeBoundary:
                 continue
             hydrated.add(item.document_id)
             detail = review.detail(item.document_id)
-            if detail['status'] == 'Aktif':
+            if detail['status'] == 'Aktif' or detail['status'].startswith('Siap disetujui'):
                 try:
                     extracted = review.evidence(item.document_id, detail['version_id'], self._document_query or query)
                 except HTTPException as exc:

@@ -65,7 +65,7 @@ _SUBSTANTIVE_CLAIM = re.compile(
 )
 
 
-_DOCUMENT_REQUEST = re.compile(r'\b(?:sop|pdf|dokumen|knowledge\s*base)\b', re.I)
+_DOCUMENT_REQUEST = re.compile(r'\b(?:sop|pdf|dokumen|knowledge\s*base|daffuk-\d+|daffuk)\b', re.I)
 
 
 def _general_definition(text: str) -> bool:
@@ -707,12 +707,12 @@ class HermesAgent:
                     'timestamp': datetime.now(UTC).isoformat(),
                 }, intent_name=initial_intent, response_policy='clarify')
             if resolution.service_id and not scoped_document_ids:
-                # Resolusi layanan menemukan ID stabil — gunakan untuk mengakibatkan
-                # pencarian ke dokumen layanan tersebut (jika ada mapping ke document_id).
-                # document_id dari katalog belum ada di indeks V1; gunakan sebagai
+                # Resolusi layanan menemukan ID stabil — gunakan sebagai
                 # topik hint dan catat dalam trace untuk audit.
+                # document_id dari katalog belum ada di indeks V1, jangan
+                # set filter document_ids kosong yang akan mengabaikan semua dokumen.
                 scoped_document_ids = []
-                search_scope = {'filter': {'document_ids': []}}
+                search_scope = {}
                 resolver_trace['resolver_scoped'] = True
         else:
             resolver_trace = {
