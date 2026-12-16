@@ -1539,15 +1539,21 @@ async def _chat_completed(request: ChatRequest, *, operator: bool = False):
                 'approved': _e.get('approved'),
                 'physical_page': _pages[0] if _pages else None,
             })
-        _smart5_result = _smart5_verifier.verify(public['response'], _evidence_for_verify)
-        if _smart5_result.should_abstain or _smart5_result.overall_status == VerificationStatus.INSUFFICIENT:
-            public['response'] = _smart5_result.final_answer or (
-                "Maaf, informasi yang cukup untuk menjawab pertanyaan ini belum "
-                "tersedia dalam sumber yang terverifikasi."
-            )
+        try:
+            _smart5_result = _smart5_verifier.verify(public['response'], _evidence_for_verify)
+            if _smart5_result.should_abstain or _smart5_result.overall_status == VerificationStatus.INSUFFICIENT:
+                public['response'] = _smart5_result.final_answer or (
+                    "Maaf, informasi yang cukup untuk menjawab pertanyaan ini belum "
+                    "tersedia dalam sumber yang terverifikasi."
+                )
+                public['grounding']['grounded'] = False
+                public['grounding']['reason'] = _smart5_result.abstain_reason or (
+                    'bukti tidak cukup untuk klaim yang diajukan')
+        except Exception as _smart5_exc:
+            import logging
+            logging.getLogger(__name__).warning('Smart5 verification failed: %s', type(_smart5_exc).__name__)
             public['grounding']['grounded'] = False
-            public['grounding']['reason'] = _smart5_result.abstain_reason or (
-                'bukti tidak cukup untuk klaim yang diajukan')
+            public['grounding']['reason'] = 'verification_error'
         knowledge.validate_response(public)
         if request.sop_version and not public['response'].strip():
             raise HTTPException(502, 'Model tidak menghasilkan jawaban untuk SOP terpilih. Sumber dan sitasi tersedia, tetapi belum ada jawaban yang dapat ditampilkan.')
